@@ -65,8 +65,8 @@ for (const response of [{ success: false }, { success: true, data: {} }]) {
     assert.strictEqual(result.href, 'https://example.org/form');
 }
 result = scenario({ success: true, data: { persisted: false } });
-assert.strictEqual(result.events.length, 0);
-assert.strictEqual(result.href, 'https://example.org/gracias/');
+assert.deepStrictEqual(result.events.map(event => event.name), ['error']);
+assert.strictEqual(result.href, 'https://example.org/form');
 assert.deepStrictEqual(result.delays, []);
 result = scenario({ success: true, data: { persisted: true } }, true);
 assert.strictEqual(result.href, 'https://example.org/gracias/');
@@ -83,7 +83,8 @@ assert.strictEqual(pending.userData.em, 'hash');
 assert.strictEqual(pending.pid, '7');
 storage = memoryStorage();
 result = scenario({ success: true, data: { persisted: false } }, false, storage);
-assert.strictEqual(result.events.length, 0);
+assert.deepStrictEqual(result.events.map(event => event.name), ['error']);
+assert.strictEqual(result.href, 'https://example.org/form');
 assert(!storage.map.has('flacsoLeadPendiente'), 'persisted:false no guarda Lead');
 // Script de /gracias.
 const graciasScript = source.split('// flacso-lead-pendiente:')[1].split('// /flacso-lead-pendiente')[0].replace(/^.*/, '');
