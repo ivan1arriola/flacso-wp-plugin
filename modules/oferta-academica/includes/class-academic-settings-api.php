@@ -115,8 +115,8 @@ final class FLACSO_Academic_Settings_API {
             update_option("flacso_oferta_consulta_endpoint_url", esc_url_raw($payload["flacso_oferta_consulta_endpoint_url"]));
         }
         if (isset($payload["fc_telegram_bot_token"])) {
-            $new_val = sanitize_text_field($payload["fc_telegram_bot_token"]);
-            if ($new_val !== "********") {
+            $new_val = trim((string) sanitize_text_field($payload["fc_telegram_bot_token"]));
+            if ($new_val !== "" && $new_val !== "********") {
                 update_option("fc_telegram_bot_token", $new_val);
             }
         }
@@ -124,23 +124,26 @@ final class FLACSO_Academic_Settings_API {
             update_option("fc_telegram_chat_id", sanitize_text_field($payload["fc_telegram_chat_id"]));
         }
         if (isset($payload["fc_recaptcha_site_key"])) {
-            update_option("fc_recaptcha_site_key", sanitize_text_field($payload["fc_recaptcha_site_key"]));
+            $new_site = trim((string) sanitize_text_field($payload["fc_recaptcha_site_key"]));
+            if ($new_site !== "" || get_option("fc_use_recaptcha", "0") !== "1") {
+                update_option("fc_recaptcha_site_key", $new_site);
+            }
         }
         if (isset($payload["fc_recaptcha_secret_key"])) {
-            $new_val = sanitize_text_field($payload["fc_recaptcha_secret_key"]);
-            if ($new_val !== "********") {
+            $new_val = trim((string) sanitize_text_field($payload["fc_recaptcha_secret_key"]));
+            if ($new_val !== "" && $new_val !== "********") {
                 update_option("fc_recaptcha_secret_key", $new_val);
             }
         }
         if (isset($payload["flacso_mailjet_api_key"])) {
-            $new_val = sanitize_text_field($payload["flacso_mailjet_api_key"]);
-            if ($new_val !== "********") {
+            $new_val = trim((string) sanitize_text_field($payload["flacso_mailjet_api_key"]));
+            if ($new_val !== "" && $new_val !== "********") {
                 update_option("flacso_mailjet_api_key", $new_val);
             }
         }
         if (isset($payload["flacso_mailjet_secret_key"])) {
-            $new_val = sanitize_text_field($payload["flacso_mailjet_secret_key"]);
-            if ($new_val !== "********") {
+            $new_val = trim((string) sanitize_text_field($payload["flacso_mailjet_secret_key"]));
+            if ($new_val !== "" && $new_val !== "********") {
                 update_option("flacso_mailjet_secret_key", $new_val);
             }
         }
@@ -160,8 +163,8 @@ final class FLACSO_Academic_Settings_API {
             update_option("flacso_meta_pixel_id", sanitize_text_field($payload["flacso_meta_pixel_id"]));
         }
         if (isset($payload["flacso_meta_access_token"])) {
-            $new_val = sanitize_text_field($payload["flacso_meta_access_token"]);
-            if ($new_val !== "********") {
+            $new_val = trim((string) sanitize_text_field($payload["flacso_meta_access_token"]));
+            if ($new_val !== "" && $new_val !== "********") {
                 update_option("flacso_meta_access_token", $new_val);
             }
         }

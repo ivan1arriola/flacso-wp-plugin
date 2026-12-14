@@ -67,7 +67,10 @@ function fc_send_general_inquiry(array $payload): array {
         // we cannot know whether the transport has already handed off email.
         $result = ['ok' => false, 'status' => 'acceptance_unknown', 'acceptance_unknown' => true, 'error' => 'No fue posible confirmar la entrega en Mautic.'];
     }
+    $result['reception_email_id'] = (int) ($result['email_id'] ?? 0);
     $result['acuse'] = 'skipped';
+    $result['acuse_email_id'] = 0;
+    $result['acuse_acceptance_unknown'] = false;
 
     // El acuse sale sólo si recepción ya aceptó la consulta: no se confirma al
     // consultante algo que el equipo no recibió.
@@ -82,9 +85,12 @@ function fc_send_general_inquiry(array $payload): array {
                 fc_render_inquiry_template($ack_text !== '' ? $ack_text : FC_DEFAULT_ACK_TEXT, $payload)
             );
             $result['acuse'] = !empty($ack['ok']) ? 'sent' : 'failed';
+            $result['acuse_email_id'] = (int) ($ack['email_id'] ?? 0);
+            $result['acuse_acceptance_unknown'] = !empty($ack['acceptance_unknown']);
             $result['acuse_error'] = (string) ($ack['error'] ?? '');
         } catch (Throwable $error) {
             $result['acuse'] = 'failed';
+            $result['acuse_acceptance_unknown'] = true;
             $result['acuse_error'] = 'No fue posible enviar el acuse.';
         }
     }

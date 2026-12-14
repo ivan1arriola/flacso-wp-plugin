@@ -29,6 +29,8 @@ final class FLACSO_Page_Cache {
         'flacso_meta_test_event_code',
         'fc_use_recaptcha',
         'fc_recaptcha_site_key',
+        'fc_recaptcha_secret_key',
+        'fc_destinatario_email',
         'fc_cargar_bootstrap',
         'sticky_posts',
         'blogname',

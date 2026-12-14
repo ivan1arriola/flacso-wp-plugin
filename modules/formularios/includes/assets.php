@@ -33,30 +33,24 @@ function fc_enqueue_assets() {
 	wp_enqueue_style( 'fc-styles' );
 	wp_enqueue_script( 'fc-scripts' );
 
-	// Cargar reCAPTCHA v3 si está activo
+	// Cargar reCAPTCHA v3 si está activo y configurado con ambas claves
 	if ( get_option( 'fc_use_recaptcha', '0' ) === '1' ) {
-		$site_key = get_option( 'fc_recaptcha_site_key', '' );
-		if ( ! empty( $site_key ) ) {
-			wp_enqueue_script( 'fc-recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . esc_attr( $site_key ), [], null, true );
+		$site_key   = trim( (string) get_option( 'fc_recaptcha_site_key', '' ) );
+		$secret_key = trim( (string) get_option( 'fc_recaptcha_secret_key', '' ) );
+		if ( '' !== $site_key && '' !== $secret_key ) {
+			wp_enqueue_script( 'fc-recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . rawurlencode( $site_key ), [], null, true );
 			wp_add_inline_script( 'fc-recaptcha', '
-				document.addEventListener("DOMContentLoaded", function() {
-					const form = document.getElementById("fc-form");
-					if (form) {
-						form.addEventListener("submit", function(e) {
-							e.preventDefault();
-							grecaptcha.ready(function() {
-								grecaptcha.execute("' . esc_js( $site_key ) . '", {action: "fc_submit"}).then(function(token) {
-									let input = document.createElement("input");
-									input.type = "hidden";
-									input.name = "fc_recaptcha_token";
-									input.value = token;
-									form.appendChild(input);
-									form.submit();
-								});
-							});
+				window.fcAcquireRecaptchaToken = function() {
+					return new Promise(function(resolve, reject) {
+						if (typeof grecaptcha === "undefined" || !grecaptcha.ready) {
+							reject(new Error("reCAPTCHA unavailable"));
+							return;
+						}
+						grecaptcha.ready(function() {
+							grecaptcha.execute("' . esc_js( $site_key ) . '", {action: "fc_submit"}).then(resolve, reject);
 						});
-					}
-				});
+					});
+				};
 			' );
 		}
 	}
