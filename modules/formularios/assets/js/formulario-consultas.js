@@ -2,6 +2,7 @@
   document.addEventListener('DOMContentLoaded', function(){
     var form = document.getElementById('fc-form');
     if(!form) return;
+    form.setAttribute('data-fc-js-v2', '1');
 
     var submitUI = function(isLoading){
       var btn = form.querySelector('button[type="submit"]');

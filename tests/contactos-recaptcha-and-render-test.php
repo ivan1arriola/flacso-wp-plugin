@@ -39,8 +39,9 @@ function add_action(...$a) {}
 function add_filter(...$a) {}
 function get_transient($k) { return $GLOBALS['transients'][$k] ?? false; }
 function fc_confirmation_key(string $t): string { return 'fc_conf_' . md5($t); }
+$GLOBALS['registered_scripts'] = [];
 function wp_register_style(...$a) {}
-function wp_register_script(...$a) {}
+function wp_register_script($handle, $src = '', $deps = [], $ver = false, $in_footer = false) { $GLOBALS['registered_scripts'][$handle] = $ver; }
 function wp_enqueue_style(...$a) {}
 function wp_enqueue_script($handle, $src = '') { $GLOBALS['enqueued_scripts'][$handle] = $src; }
 function wp_add_inline_script($handle, $code) { $GLOBALS['inline_scripts'][$handle] = $code; }
@@ -109,8 +110,19 @@ rc_check(strpos($html_ok, 'fc-unavailable-notice') === false && strpos($html_ok,
 rc_check(isset($GLOBALS['enqueued_scripts']['fc-recaptcha']) && strpos($GLOBALS['enqueued_scripts']['fc-recaptcha'], 'render=6LtestSiteKey') !== false, 'Enqueues Google reCAPTCHA script');
 rc_check(strpos($GLOBALS['inline_scripts']['fc-recaptcha'] ?? '', 'fcAcquireRecaptchaToken') !== false && strpos($GLOBALS['inline_scripts']['fc-recaptcha'] ?? '', 'grecaptcha.execute') !== false, 'Inline script defines fcAcquireRecaptchaToken and grecaptcha.execute');
 
-// 5. Contrato JS frente a página cacheada sin script fcAcquireRecaptchaToken.
+// 5. Cache-busting por filemtime y respaldo inline ante JS cacheado.
+fc_register_assets();
+rc_check(
+    isset($GLOBALS['registered_scripts']['fc-scripts'])
+        && (string) $GLOBALS['registered_scripts']['fc-scripts'] !== FC_PLUGIN_VERSION
+        && ctype_digit((string) $GLOBALS['registered_scripts']['fc-scripts']),
+    'fc-scripts uses filemtime version instead of static FC_PLUGIN_VERSION'
+);
+rc_check(strpos($GLOBALS['inline_scripts']['fc-recaptcha'] ?? '', 'data-fc-js-v2') !== false, 'Inline reCAPTCHA script includes fallback for cached JS');
+
+// 6. Contrato JS frente a página cacheada sin script fcAcquireRecaptchaToken.
 $js = (string) file_get_contents($root . '/modules/formularios/assets/js/formulario-consultas.js');
 rc_check(strpos($js, "typeof window.fcAcquireRecaptchaToken !== 'function'") !== false && strpos($js, 'fc-client-error') !== false, 'Client JS handles missing reCAPTCHA script on cached HTML without submitting');
+rc_check(strpos($js, 'data-fc-js-v2') !== false, 'Client JS marks data-fc-js-v2');
 
 echo "OK contactos reCAPTCHA, render and cached-script resilience\n";
