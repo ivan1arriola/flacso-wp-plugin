@@ -907,7 +907,7 @@ $form.find('input, select').each(function() {
 						return;
 					}
 					// Sólo una consulta guardada puede registrar un Lead de Meta.
-					if (!response.data || typeof response.data.persisted !== 'boolean') {
+					if (!response.data || response.data.persisted !== true) {
 						showMessage('No se pudo confirmar la consulta. Intentá de nuevo.', 'danger');
 						return;
 					}
