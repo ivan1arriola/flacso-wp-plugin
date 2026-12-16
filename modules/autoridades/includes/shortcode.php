@@ -74,7 +74,7 @@ add_shortcode('flacso_autoridades', function () {
             $cv_raw           = $cv_manual;
 
             $iniciales = function_exists('dp_iniciales') ? dp_iniciales($nombre_manual ?: 'Autoridad', '') : mb_substr($nombre_manual ?: 'FL', 0, 2);
-            $avatar_html = '<div class="flacso-autoridad__avatar-img" style="background: linear-gradient(135deg, #1d3a72 0%, #0f1e3b 100%); color: #fed222;">' . esc_html($iniciales) . '</div>';
+            $avatar_html = '<div class="flacso-autoridad__avatar-img">' . esc_html($iniciales) . '</div>';
         }
 
         $out = '<article class="flacso-autoridad-card">';
@@ -119,14 +119,14 @@ add_shortcode('flacso_autoridades', function () {
 
     <style>
         .flacso-autoridades-wrapper {
-            --p1: var(--global-palette1, #1d3a72);
-            --p2: var(--global-palette2, #fed222);
-            --p3: var(--global-palette3, #2563eb);
-            --text-main: var(--global-palette4, #1f2937);
-            --text-muted: var(--global-palette5, #64748b);
-            --bg-card: var(--global-palette8, #ffffff);
-            --bg-page: var(--global-palette9, #f8fafc);
-            --border-color: #e2e8f0;
+            --p1: var(--global-palette1);
+            --p2: var(--global-palette2);
+            --p3: var(--global-palette3);
+            --text-main: var(--global-palette4);
+            --text-muted: var(--global-palette5);
+            --bg-card: var(--global-palette9);
+            --bg-page: var(--global-palette8);
+            --border-color: var(--global-palette6);
             --radius-lg: 20px;
             --radius-md: 14px;
             --radius-sm: 8px;
@@ -136,56 +136,12 @@ add_shortcode('flacso_autoridades', function () {
             margin: 2rem 0 4rem;
         }
 
-        .flacso-autoridades-hero {
-            position: relative;
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(29, 58, 114, 0.92) 100%),
-                        url("<?php echo esc_url($data['imagen_fondo']); ?>");
-            background-size: cover;
-            background-position: center;
-            padding: 4.5rem 3rem;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(29, 58, 114, 0.15);
-            margin-bottom: 3rem;
-        }
-
-        .flacso-autoridades-hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 50% 50%, rgba(254, 210, 34, 0.15), transparent 70%);
-            pointer-events: none;
-        }
-
-        .flacso-autoridades-hero h1 {
-            position: relative;
-            z-index: 2;
-            color: #ffffff;
-            font-size: clamp(2.25rem, 4vw, 3.5rem);
-            font-weight: 850;
-            line-height: 1.15;
-            margin: 0 0 1rem;
-            letter-spacing: -0.025em;
-        }
-
-        .flacso-autoridades-hero p {
-            position: relative;
-            z-index: 2;
-            color: #cbd5e1;
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            max-width: 700px;
-            margin: 0 auto;
-            line-height: 1.5;
-        }
-
-        .flacso-hero-accent {
-            display: inline-block;
-            width: 80px;
-            height: 4px;
-            background: var(--p2);
-            border-radius: 4px;
-            margin-bottom: 1.5rem;
+        .flacso-autoridades-hero.flacso-page-header--light {
+            margin: 0 0 2rem;
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+            background: var(--global-palette7);
+            border: 1px solid var(--global-palette6);
+            border-radius: 1rem;
         }
 
         .flacso-autoridades-tabs-nav {
@@ -195,10 +151,9 @@ add_shortcode('flacso_autoridades', function () {
             gap: 1rem;
             margin-bottom: 3rem;
             padding: 0.5rem;
-            background: rgba(241, 245, 249, 0.8);
-            backdrop-filter: blur(12px);
+            background: var(--global-palette7);
             border-radius: 999px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--global-palette6);
             max-width: fit-content;
             margin-inline: auto;
         }
@@ -207,6 +162,7 @@ add_shortcode('flacso_autoridades', function () {
             background: transparent;
             border: none;
             color: var(--text-muted);
+            min-height: 44px;
             font-weight: 700;
             font-size: 1.05rem;
             padding: 0.85rem 1.75rem;
@@ -218,14 +174,19 @@ add_shortcode('flacso_autoridades', function () {
 
         .flacso-tab-btn:hover {
             color: var(--p1);
-            background: rgba(255, 255, 255, 0.6);
+            background: var(--global-palette9);
         }
 
         .flacso-tab-btn.active {
             background: var(--p1);
-            color: #ffffff;
-            box-shadow: 0 10px 25px rgba(29, 58, 114, 0.3);
-            transform: translateY(-2px);
+            color: var(--global-palette9);
+            text-decoration: underline;
+            text-underline-offset: .2em;
+        }
+
+        .flacso-tab-btn:focus-visible {
+            outline: 3px solid var(--global-palette1);
+            outline-offset: 2px;
         }
 
         .flacso-tab-panel {
@@ -244,28 +205,27 @@ add_shortcode('flacso_autoridades', function () {
 
         .flacso-autoridades-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
             gap: 2.5rem;
             align-items: start;
         }
 
         .flacso-direccion-hero-grid {
             display: grid;
-            grid-template-columns: minmax(320px, 600px);
+            grid-template-columns: minmax(0, 600px);
             justify-content: center;
             margin-bottom: 3rem;
         }
 
         .flacso-autoridad-card {
             background: var(--bg-card);
-            border-radius: var(--radius-lg);
+            border-radius: 1rem;
             border: 1px solid var(--border-color);
             padding: 2.5rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             position: relative;
             overflow: hidden;
@@ -287,9 +247,7 @@ add_shortcode('flacso_autoridades', function () {
         }
 
         .flacso-autoridad-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(29, 58, 114, 0.12);
-            border-color: rgba(29, 58, 114, 0.2);
+            border-color: var(--global-palette1);
         }
 
         .flacso-autoridad-card:hover::after {
@@ -306,7 +264,6 @@ add_shortcode('flacso_autoridades', function () {
             padding: 0.4rem 1rem;
             border-radius: 999px;
             margin-bottom: 1.5rem;
-            box-shadow: 0 4px 12px rgba(254, 210, 34, 0.25);
         }
 
         .flacso-autoridad__avatar {
@@ -319,8 +276,7 @@ add_shortcode('flacso_autoridades', function () {
             height: 140px;
             border-radius: 50%;
             object-fit: cover;
-            border: 4px solid #ffffff;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 4px solid var(--global-palette9);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -357,8 +313,8 @@ add_shortcode('flacso_autoridades', function () {
         }
 
         .flacso-autoridad__programa {
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
+            background: var(--global-palette7);
+            border: 1px solid var(--global-palette6);
             border-radius: var(--radius-sm);
             padding: 0.75rem 1rem;
             font-size: 0.9rem;
@@ -377,9 +333,8 @@ add_shortcode('flacso_autoridades', function () {
 
         a.flacso-autoridad__programa:hover {
             background: var(--p1);
-            color: #ffffff;
+            color: var(--global-palette9);
             border-color: var(--p1);
-            transform: scale(1.02);
         }
 
         .flacso-autoridad__cv {
@@ -389,7 +344,7 @@ add_shortcode('flacso_autoridades', function () {
             text-align: left;
             font-size: 0.98rem;
             line-height: 1.7;
-            color: #334155;
+            color: var(--global-palette4);
             width: 100%;
         }
 
@@ -412,7 +367,7 @@ add_shortcode('flacso_autoridades', function () {
         }
 
         .flacso-contact-tag {
-            background: #f1f5f9;
+            background: var(--global-palette7);
             color: var(--p1);
             font-size: 0.82rem;
             font-weight: 700;
@@ -426,14 +381,11 @@ add_shortcode('flacso_autoridades', function () {
 
         .flacso-contact-tag:hover {
             background: var(--p1);
-            color: #ffffff;
+            color: var(--global-palette9);
             transform: translateY(-2px);
         }
 
         @media (max-width: 768px) {
-            .flacso-autoridades-hero {
-                padding: 3rem 1.5rem;
-            }
             .flacso-autoridades-tabs-nav {
                 border-radius: var(--radius-md);
                 padding: 0.75rem;
@@ -453,11 +405,17 @@ add_shortcode('flacso_autoridades', function () {
     </style>
 
     <div class="flacso-autoridades-wrapper">
-        <section class="flacso-autoridades-hero" aria-label="<?php esc_attr_e('Cabecera de Autoridades', 'flacso-uruguay'); ?>">
-            <div class="flacso-hero-accent"></div>
-            <h1><?php esc_html_e('Autoridades de FLACSO Uruguay', 'flacso-uruguay'); ?></h1>
-            <p><?php esc_html_e('Conoce el equipo directivo, académico y administrativo que guía nuestra misión en la docencia e investigación.', 'flacso-uruguay'); ?></p>
-        </section>
+        <header class="flacso-autoridades-hero flacso-page-header flacso-page-header--light">
+            <div class="flacso-page-header__body">
+                <nav class="flacso-page-header__breadcrumb" aria-label="<?php esc_attr_e('Navegación', 'flacso-uruguay'); ?>">
+                    <a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Inicio', 'flacso-uruguay'); ?></a>
+                    <span aria-hidden="true">/</span>
+                    <span aria-current="page"><?php esc_html_e('Autoridades', 'flacso-uruguay'); ?></span>
+                </nav>
+                <h1 class="flacso-page-header__title"><?php esc_html_e('Autoridades de FLACSO Uruguay', 'flacso-uruguay'); ?></h1>
+                <p class="flacso-page-header__lede"><?php esc_html_e('Conocé el equipo directivo, académico y administrativo de FLACSO Uruguay.', 'flacso-uruguay'); ?></p>
+            </div>
+        </header>
 
         <nav class="flacso-autoridades-tabs-nav" role="tablist" aria-label="<?php esc_attr_e('Navegación de Secciones', 'flacso-uruguay'); ?>">
             <button
@@ -477,6 +435,7 @@ add_shortcode('flacso_autoridades', function () {
                     class="flacso-tab-btn"
                     role="tab"
                     aria-selected="false"
+                    tabindex="-1"
                     aria-controls="flacso-tabpanel-<?php echo esc_attr($i); ?>"
                     id="flacso-tab-<?php echo esc_attr($i); ?>"
                     data-tab-target="flacso-tabpanel-<?php echo esc_attr($i); ?>"
@@ -521,19 +480,35 @@ add_shortcode('flacso_autoridades', function () {
         const wrapper = document.querySelector('.flacso-autoridades-wrapper');
         if (!wrapper) return;
 
-        const tabBtns = wrapper.querySelectorAll('.flacso-tab-btn');
+        const tabBtns = Array.from(wrapper.querySelectorAll('.flacso-tab-btn'));
         const tabPanels = wrapper.querySelectorAll('.flacso-tab-panel');
 
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetId = btn.getAttribute('data-tab-target');
-                tabBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-                tabPanels.forEach(p => p.classList.remove('active'));
+        function activate(btn) {
+            const targetId = btn.getAttribute('data-tab-target');
+            tabBtns.forEach(candidate => {
+                const selected = candidate === btn;
+                candidate.classList.toggle('active', selected);
+                candidate.setAttribute('aria-selected', String(selected));
+                candidate.tabIndex = selected ? 0 : -1;
+            });
+            tabPanels.forEach(panel => panel.classList.toggle('active', panel.id === targetId));
+        }
 
-                btn.classList.add('active');
-                btn.setAttribute('aria-selected', 'true');
-                const targetPanel = document.getElementById(targetId);
-                if (targetPanel) targetPanel.classList.add('active');
+        tabBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => activate(btn));
+            btn.addEventListener('keydown', event => {
+                const last = tabBtns.length - 1;
+                const destinations = {
+                    ArrowLeft: (index + last) % tabBtns.length,
+                    ArrowRight: (index + 1) % tabBtns.length,
+                    Home: 0,
+                    End: last,
+                };
+                if (!Object.hasOwn(destinations, event.key)) return;
+                event.preventDefault();
+                const target = tabBtns[destinations[event.key]];
+                activate(target);
+                target.focus();
             });
         });
     })();

@@ -63,6 +63,7 @@ final class FLACSO_Preguntas_Frecuentes {
             'titulo'       => __('Preguntas frecuentes', 'flacso-uruguay'),
             'intro'        => '',
             'nivel_titulo' => 'h2',
+            'mostrar_encabezado' => true,
         ]);
 
         $questions = get_posts([
@@ -87,6 +88,7 @@ final class FLACSO_Preguntas_Frecuentes {
         ob_start();
         ?>
         <section class="flacso-faq" id="<?php echo esc_attr($root_id); ?>" data-flacso-faq>
+            <?php if ($args['mostrar_encabezado']) : ?>
             <header class="flacso-faq__header">
                 <<?php echo tag_escape($heading_tag); ?> class="flacso-faq__title">
                     <?php echo esc_html($args['titulo']); ?>
@@ -95,6 +97,7 @@ final class FLACSO_Preguntas_Frecuentes {
                     <p class="flacso-faq__intro"><?php echo esc_html($args['intro']); ?></p>
                 <?php endif; ?>
             </header>
+            <?php endif; ?>
 
             <?php if (!empty($questions)) : ?>
                 <div class="flacso-faq__grid" aria-label="<?php echo esc_attr($args['titulo']); ?>">
