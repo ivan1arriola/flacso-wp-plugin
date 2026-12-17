@@ -48,13 +48,22 @@ class FLACSO_Meta_Tracking {
             'before'
         );
 
-        // Lleva los utm_* de la campaña al formulario de preinscripción (otro subdominio).
+        $settings = self::get_settings();
+
+        // Lleva los utm_* de la campaña y el fbclid/_fbc al formulario de preinscripción (otro subdominio).
         wp_enqueue_script(
             'flacso-utm-links',
             FLACSO_URUGUAY_URL . 'includes/core/assets/utm-links.js',
             [],
             FLACSO_URUGUAY_VERSION,
             true
+        );
+        wp_add_inline_script(
+            'flacso-utm-links',
+            'window.flacsoUtmConfig = ' . wp_json_encode([
+                'writeFbc' => $settings['enabled'] && $settings['pixel_id'] !== '',
+            ]) . ';',
+            'before'
         );
 
         wp_register_script(
@@ -65,7 +74,6 @@ class FLACSO_Meta_Tracking {
             false
         );
 
-        $settings = self::get_settings();
         $config = [
             'enabled' => $settings['enabled'] && $settings['pixel_id'] !== '',
             'pixelId' => $settings['pixel_id'],
