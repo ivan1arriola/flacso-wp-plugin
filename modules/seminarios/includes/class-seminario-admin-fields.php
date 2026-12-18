@@ -165,6 +165,11 @@ final class FLACSO_Seminario_Admin_Fields {
                     <p><?php esc_html_e('Información estable del Seminario. Las fechas, modalidad, docentes, precios y preinscripción se editan dentro de cada Edición.', 'flacso-uruguay'); ?></p>
                 </div>
                 <div class="flacso-seminar-grid">
+                    <label class="flacso-seminar-field flacso-seminar-field--full">
+                        <span><?php esc_html_e('Denominación', 'flacso-uruguay'); ?></span>
+                        <input type="text" name="flacso_seminario[denominacion]" value="<?php echo esc_attr((string) get_post_meta($post->ID, 'denominacion', true)); ?>" autocomplete="off">
+                        <small><?php esc_html_e('Opcional. Se muestra sobre el título junto al año de la edición, por ejemplo «Seminario de posgrado sobre Subjetividad y Trabajo». Si queda vacía, la página dice «Seminario».', 'flacso-uruguay'); ?></small>
+                    </label>
                     <label class="flacso-seminar-field flacso-seminar-field--wide">
                         <span><?php esc_html_e('Programa académico', 'flacso-uruguay'); ?></span>
                         <select name="flacso_seminario[programa_academico_id]">
@@ -324,6 +329,7 @@ final class FLACSO_Seminario_Admin_Fields {
         }
 
         self::save_scalar($post_id, 'correo', sanitize_email((string) ($raw['correo'] ?? '')));
+        self::save_scalar($post_id, 'denominacion', sanitize_text_field((string) ($raw['denominacion'] ?? '')));
 
         // Si el formulario no incluye el campo, conservar el valor existente.
         if (array_key_exists('correo_seminario', $raw)) {

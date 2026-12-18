@@ -131,6 +131,7 @@ Tiene los mismos campos académicos estables de OfertaAcademica y además:
 | `acredita_maestria` | boolean | dato estable |
 | `acredita_doctorado` | boolean | dato estable |
 | `componentes` | object[] | `{seminario_id, orden}` |
+| `denominacion` | string | opcional; se muestra sobre el título junto al año de la edición |
 
 `Seminario` no guarda docentes; el equipo docente pertenece exclusivamente a la
 `Edicion`. `componentes` describe que un seminario se compone académicamente de
@@ -152,8 +153,12 @@ CPT interno: `edicion`. No tiene URL pública propia.
 | `fecha_inicio`, `fecha_fin` | date | `YYYY-MM-DD` |
 | `estado` | enum | igual que Cohorte |
 | `modalidad` | string | modalidad de esta edición |
-| `encuentros_sincronicos` | object[] | `{fecha, hora_inicio, hora_fin, zona_horaria}` |
+| `encuentros_sincronicos` | object[] | `{fecha, hora_inicio, hora_fin, zona_horaria, titulo?}`; `titulo` solo en encuentros con nombre propio |
 | `docentes` | integer[] | docentes efectivos de la edición |
+| `coordinacion_academica` | integer[] | subconjunto de `docentes` que coordina |
+| `fecha_cierre_inscripcion` | date | opcional; cierra la preinscripción al terminar ese día y reemplaza la regla de días desde el inicio |
+| `fecha_descuento_anticipado` | date | opcional e informativa; no cambia precios |
+| `requisitos_ingreso` | HTML | opcional; cupos y requisitos |
 | `tabla_precio_id` | integer/null | referencia a TablaPrecio |
 | `link_preinscripcion` | URL | debe usar `https://preinscripciones.flacso.edu.uy` |
 | `mostrar_en_formulario` | boolean | inclusión en catálogo externo |

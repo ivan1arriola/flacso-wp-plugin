@@ -56,6 +56,7 @@ final class FLACSO_Edicion_Admin_Fields {
 
     public static function render($post): void {
         $docentes = self::get_selected_ids($post->ID, 'docentes');
+        $coordinacion = self::get_selected_ids($post->ID, 'coordinacion_academica');
         $encuentros = get_post_meta($post->ID, 'encuentros_sincronicos', true);
         $encuentros = is_array($encuentros) ? $encuentros : [];
         $mostrar = metadata_exists('post', $post->ID, 'mostrar_en_formulario')
@@ -93,11 +94,12 @@ final class FLACSO_Edicion_Admin_Fields {
             .flacso-edicion-field input[type="text"], .flacso-edicion-field input[type="date"], .flacso-edicion-field input[type="time"], .flacso-edicion-field input[type="number"], .flacso-edicion-field select, .flacso-edicion-field textarea { width:100%; }
             .flacso-selector-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-bottom:10px; }
             .flacso-selected-list { margin:0; display:grid; gap:6px; }
+            #flacso-docentes-seleccionados .flacso-selected-item { grid-template-columns:28px minmax(0,1fr) auto auto; }
             .flacso-selected-item { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:8px; border:1px solid #dcdcde; border-radius:6px; padding:8px 10px; background:#f6f7f7; }
             .flacso-selected-item .dashicons-menu { cursor:grab; color:#646970; }
             .flacso-selected-item strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             .flacso-empty { color:#646970; margin:8px 0 0; }
-            .flacso-meeting-row { display:grid; grid-template-columns:minmax(150px,1fr) 130px 130px minmax(190px,1fr) auto; gap:8px; align-items:end; margin-bottom:8px; }
+            .flacso-meeting-row { display:grid; grid-template-columns:minmax(140px,1fr) 110px 110px minmax(170px,1fr) minmax(170px,1fr) auto; gap:8px; align-items:end; margin-bottom:8px; }
             .flacso-edicion-switch { display:flex; align-items:center; gap:8px; font-weight:600; }
             @media (max-width: 782px) {
                 .flacso-meeting-row { grid-template-columns:1fr 1fr; }
@@ -108,7 +110,7 @@ final class FLACSO_Edicion_Admin_Fields {
         <div class="flacso-edicion-admin">
             <section class="flacso-edicion-card" id="flacso-edicion-docentes">
                 <h3><?php esc_html_e('Docentes de esta edición', 'flacso-uruguay'); ?></h3>
-                <p><?php esc_html_e('Buscá y agregá docentes. Podés ordenar la lista arrastrando; ese orden se conserva.', 'flacso-uruguay'); ?></p>
+                <p><?php esc_html_e('Buscá y agregá docentes. Podés ordenar la lista arrastrando; ese orden se conserva. Marcá «Coordina» en quienes tienen la coordinación académica: se muestran aparte del equipo docente.', 'flacso-uruguay'); ?></p>
                 <div class="flacso-selector-toolbar">
                     <select id="flacso-docente-selector">
                         <option value=""><?php esc_html_e('Buscar o seleccionar docente…', 'flacso-uruguay'); ?></option>
@@ -129,6 +131,7 @@ final class FLACSO_Edicion_Admin_Fields {
                         <li class="flacso-selected-item" data-id="<?php echo esc_attr((string) $docente_id); ?>">
                             <span class="dashicons dashicons-menu" aria-hidden="true"></span>
                             <strong><?php echo esc_html($title); ?></strong>
+                            <label><input type="checkbox" name="flacso_coordinacion[]" value="<?php echo esc_attr((string) $docente_id); ?>" <?php checked(in_array($docente_id, $coordinacion, true)); ?>> <?php esc_html_e('Coordina', 'flacso-uruguay'); ?></label>
                             <button type="button" class="button-link-delete flacso-remove-docente"><?php esc_html_e('Quitar', 'flacso-uruguay'); ?></button>
                             <input type="hidden" name="flacso_docentes[]" value="<?php echo esc_attr((string) $docente_id); ?>">
                         </li>
@@ -139,7 +142,7 @@ final class FLACSO_Edicion_Admin_Fields {
 
             <section class="flacso-edicion-card">
                 <h3><?php esc_html_e('Encuentros sincrónicos', 'flacso-uruguay'); ?></h3>
-                <p><?php esc_html_e('Cada encuentro puede tener fecha, horario y zona horaria. Se usa para mostrar correctamente la programación de la edición.', 'flacso-uruguay'); ?></p>
+                <p><?php esc_html_e('Cada encuentro puede tener fecha, horario, zona horaria y un nombre, por ejemplo «Encuentro inaugural». Dejá el nombre vacío en los encuentros regulares.', 'flacso-uruguay'); ?></p>
                 <div id="flacso-encuentros-list">
                     <?php foreach ($encuentros as $index => $encuentro) : ?>
                         <?php self::render_meeting_row((int) $index, is_array($encuentro) ? $encuentro : []); ?>
@@ -157,6 +160,27 @@ final class FLACSO_Edicion_Admin_Fields {
                             <?php esc_html_e('Mostrar esta edición en formularios y selectores públicos', 'flacso-uruguay'); ?>
                         </label>
                     </div>
+                    <div class="flacso-edicion-field">
+                        <label for="flacso-fecha-cierre-inscripcion"><?php esc_html_e('Inscripciones hasta', 'flacso-uruguay'); ?></label>
+                        <input type="date" id="flacso-fecha-cierre-inscripcion" name="fecha_cierre_inscripcion" value="<?php echo esc_attr((string) get_post_meta($post->ID, 'fecha_cierre_inscripcion', true)); ?>" aria-describedby="flacso-fecha-cierre-ayuda">
+                        <p class="description" id="flacso-fecha-cierre-ayuda"><?php
+                            printf(
+                                /* translators: %d: días después del inicio. */
+                                esc_html__('La preinscripción se cierra sola al terminar ese día. Si queda vacía, se cierra %d días después del inicio.', 'flacso-uruguay'),
+                                (int) FLACSO_Edicion::get_days_after_start_limit((int) $post->ID)
+                            );
+                        ?></p>
+                    </div>
+                    <div class="flacso-edicion-field">
+                        <label for="flacso-fecha-descuento"><?php esc_html_e('Descuento por inscripción anticipada hasta', 'flacso-uruguay'); ?></label>
+                        <input type="date" id="flacso-fecha-descuento" name="fecha_descuento_anticipado" value="<?php echo esc_attr((string) get_post_meta($post->ID, 'fecha_descuento_anticipado', true)); ?>" aria-describedby="flacso-fecha-descuento-ayuda">
+                        <p class="description" id="flacso-fecha-descuento-ayuda"><?php esc_html_e('Solo informa la fecha en la página; no cambia los precios. Deja de mostrarse cuando vence.', 'flacso-uruguay'); ?></p>
+                    </div>
+                </div>
+                <div class="flacso-edicion-field" style="margin-top:12px;">
+                    <label for="flacso-requisitos-ingreso"><?php esc_html_e('Cupos y requisitos de ingreso', 'flacso-uruguay'); ?></label>
+                    <textarea id="flacso-requisitos-ingreso" name="requisitos_ingreso" rows="3" aria-describedby="flacso-requisitos-ayuda"><?php echo esc_textarea((string) get_post_meta($post->ID, 'requisitos_ingreso', true)); ?></textarea>
+                    <p class="description" id="flacso-requisitos-ayuda"><?php esc_html_e('Se muestra en la página junto a las fechas de inscripción y el correo de contacto del seminario.', 'flacso-uruguay'); ?></p>
                 </div>
             </section>
 
@@ -208,6 +232,10 @@ final class FLACSO_Edicion_Admin_Fields {
                 var $item = $('<li class="flacso-selected-item" data-id="' + id + '"></li>');
                 $item.append('<span class="dashicons dashicons-menu" aria-hidden="true"></span>');
                 $('<strong></strong>').text(label).appendTo($item);
+                $('<label></label>').append(
+                    $('<input>', {type:'checkbox', name:'flacso_coordinacion[]', value:id}),
+                    document.createTextNode(' <?php echo esc_js(__('Coordina', 'flacso-uruguay')); ?>')
+                ).appendTo($item);
                 $item.append('<button type="button" class="button-link-delete flacso-remove-docente"><?php echo esc_js(__('Quitar', 'flacso-uruguay')); ?></button>');
                 $('<input>', {type:'hidden', name:'flacso_docentes[]', value:id}).appendTo($item);
                 $docList.append($item);
@@ -279,6 +307,7 @@ final class FLACSO_Edicion_Admin_Fields {
         $fecha = (string) ($meeting['fecha'] ?? '');
         $inicio = sanitize_text_field((string) ($meeting['hora_inicio'] ?? ''));
         $fin = sanitize_text_field((string) ($meeting['hora_fin'] ?? ''));
+        $titulo = sanitize_text_field((string) ($meeting['titulo'] ?? ''));
         $tz = sanitize_text_field((string) ($meeting['zona_horaria'] ?? 'America/Montevideo')) ?: 'America/Montevideo';
         ?>
         <div class="flacso-meeting-row">
@@ -286,6 +315,7 @@ final class FLACSO_Edicion_Admin_Fields {
             <div class="flacso-edicion-field"><label><?php esc_html_e('Desde', 'flacso-uruguay'); ?></label><input type="time" name="encuentros_sincronicos[<?php echo esc_attr((string) $index); ?>][hora_inicio]" value="<?php echo esc_attr($inicio); ?>"></div>
             <div class="flacso-edicion-field"><label><?php esc_html_e('Hasta', 'flacso-uruguay'); ?></label><input type="time" name="encuentros_sincronicos[<?php echo esc_attr((string) $index); ?>][hora_fin]" value="<?php echo esc_attr($fin); ?>"></div>
             <div class="flacso-edicion-field flacso-meeting-timezone"><label><?php esc_html_e('Zona horaria', 'flacso-uruguay'); ?></label><input type="text" name="encuentros_sincronicos[<?php echo esc_attr((string) $index); ?>][zona_horaria]" value="<?php echo esc_attr($tz); ?>"></div>
+            <div class="flacso-edicion-field"><label><?php esc_html_e('Nombre (opcional)', 'flacso-uruguay'); ?></label><input type="text" name="encuentros_sincronicos[<?php echo esc_attr((string) $index); ?>][titulo]" value="<?php echo esc_attr($titulo); ?>"></div>
             <button type="button" class="button-link-delete flacso-remove-encuentro" style="margin-bottom:6px;"><?php esc_html_e('Quitar', 'flacso-uruguay'); ?></button>
         </div>
         <?php
@@ -307,6 +337,17 @@ final class FLACSO_Edicion_Admin_Fields {
             : [];
         update_post_meta($post_id, 'docentes', $docentes);
 
+        $coordinacion = isset($_POST['flacso_coordinacion']) && is_array($_POST['flacso_coordinacion'])
+            ? FLACSO_Seminario::sanitize_ids(wp_unslash($_POST['flacso_coordinacion']))
+            : [];
+        // Solo coordina quien integra el equipo de la edición.
+        self::save_optional($post_id, 'coordinacion_academica', array_values(array_intersect($coordinacion, $docentes)));
+
+        foreach (['fecha_cierre_inscripcion', 'fecha_descuento_anticipado'] as $field) {
+            self::save_optional($post_id, $field, FLACSO_Edicion::sanitize_date(wp_unslash($_POST[$field] ?? '')));
+        }
+        self::save_optional($post_id, 'requisitos_ingreso', trim(wp_kses_post(wp_unslash((string) ($_POST['requisitos_ingreso'] ?? '')))));
+
         $encuentros = isset($_POST['encuentros_sincronicos']) && is_array($_POST['encuentros_sincronicos'])
             ? FLACSO_Edicion::sanitize_meetings(wp_unslash($_POST['encuentros_sincronicos']))
             : [];
@@ -318,5 +359,14 @@ final class FLACSO_Edicion_Admin_Fields {
             ? FLACSO_Edicion::sanitize_components(wp_unslash($_POST['ediciones_componentes']))
             : [];
         update_post_meta($post_id, 'ediciones_componentes', $componentes);
+    }
+
+    /** @param string|array $value */
+    private static function save_optional(int $post_id, string $field, $value): void {
+        if (empty($value)) {
+            delete_post_meta($post_id, $field);
+        } else {
+            update_post_meta($post_id, $field, $value);
+        }
     }
 }

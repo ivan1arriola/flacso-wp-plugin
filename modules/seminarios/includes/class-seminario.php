@@ -21,6 +21,7 @@ final class FLACSO_Seminario {
             self::META_PROGRAM_ID => ['type' => 'integer', 'sanitize_callback' => 'absint'],
             self::META_OFERTA_ID => ['type' => 'integer', 'sanitize_callback' => 'absint'],
             'correo' => ['type' => 'string', 'sanitize_callback' => 'sanitize_email'],
+            'denominacion' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
             'correo_seminario' => ['type' => 'array', 'sanitize_callback' => [FLACSO_Notification_Emails::class, 'sanitize']],
             'presentacion' => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
             'objetivo_general' => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],

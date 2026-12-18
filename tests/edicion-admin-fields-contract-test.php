@@ -25,4 +25,9 @@ edicion_admin_assert(strpos($admin, 'ediciones_componentes') !== false, 'se edit
 $edicion = file_get_contents($root . '/modules/seminarios/includes/class-edicion.php');
 edicion_admin_assert(strpos($edicion, 'name="es_gratuito"') !== false && strpos($edicion, "'es_gratuito', isset(") !== false, 'se edita y guarda es_gratuito');
 
+foreach (['name="flacso_coordinacion[]"', 'name="fecha_cierre_inscripcion"', 'name="fecha_descuento_anticipado"', 'name="requisitos_ingreso"', '][titulo]"'] as $field) {
+    edicion_admin_assert(strpos($admin, $field) !== false, "el editor incluye {$field}");
+}
+edicion_admin_assert(strpos($admin, 'array_intersect($coordinacion, $docentes)') !== false, 'solo coordina quien integra el equipo');
+
 echo "OK: contrato del editor de Edición\n";
