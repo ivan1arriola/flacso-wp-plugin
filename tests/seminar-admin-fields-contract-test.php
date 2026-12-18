@@ -17,7 +17,7 @@ seminar_admin_assert(strpos($init, 'FLACSO_Seminario_Admin_Fields::init()') !== 
 seminar_admin_assert(strpos($admin, 'flacso_seminario_academico_box') !== false, 'se registra el metabox académico');
 seminar_admin_assert(strpos($admin, "'save_post_' . FLACSO_Seminario::POST_TYPE") !== false, 'se guardan los campos desde wp-admin');
 seminar_admin_assert(strpos($admin, '_seminario_presentacion_seminario') !== false, 'se leen presentaciones históricas');
-seminar_admin_assert(strpos($admin, '_seminario_seminarios_componentes') !== false, 'se leen componentes históricos');
+seminar_admin_assert(strpos($admin, 'componentes') === false && strpos($admin, "'acreditacion'") === false, 'no quedan campos de seminario integrado ni el texto libre de acreditación');
 seminar_admin_assert(strpos($admin, 'Información académica del Seminario') !== false, 'el formulario identifica los campos académicos');
 seminar_admin_assert(strpos($admin, 'Las fechas, modalidad, docentes, precios y preinscripción se editan dentro de cada Edición.') !== false, 'el formulario explica la propiedad operativa');
 seminar_admin_assert(strpos($admin, "wp_enqueue_script('jquery-ui-sortable')") !== false, 'los campos ordenables cargan su dependencia');

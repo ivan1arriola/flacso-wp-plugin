@@ -165,61 +165,15 @@ final class FLACSO_Preinscription_Links_Admin {
      * Calcula los links esperados sin escribir en la base.
      *
      * Edición:  /seminario/<slug-seminario>/
-     *
-     * Las Ediciones componentes de un Seminario Integrado heredan el link de la
-     * Edición integrada, de acuerdo con el modelo académico vigente.
      */
     private static function expected_links(): array {
         $result = ['edicion' => []];
-
-        $integrated = [];
-        $component_ids = [];
         foreach (self::post_ids('edicion') as $id) {
             $seminar_id = absint(get_post_meta($id, FLACSO_Edicion::META_PARENT_ID, true));
             $result['edicion'][$id] = self::canonical_parent_url($seminar_id, 'seminario');
-            if ($seminar_id && FLACSO_Seminario_Integrado::is_integrated($seminar_id)) {
-                $integrated[] = $id;
-                foreach (FLACSO_Seminario_Integrado::component_edition_ids($id) as $component_id) {
-                    $component_ids[(int) $component_id] = true;
-                }
-            }
-        }
-
-        // Propagar primero desde Ediciones integradas raíz. Así una integración
-        // anidada hereda el URL de la raíz y después lo transmite a sus componentes.
-        $visited = [];
-        foreach ($integrated as $edition_id) {
-            if (!isset($component_ids[$edition_id])) {
-                self::inherit_integrated_expected_url($edition_id, $result['edicion'], $visited);
-            }
-        }
-        // Protección ante datos legacy/cíclicos sin raíz detectable.
-        foreach ($integrated as $edition_id) {
-            self::inherit_integrated_expected_url($edition_id, $result['edicion'], $visited);
         }
 
         return $result;
-    }
-
-    private static function inherit_integrated_expected_url(int $edition_id, array &$urls, array &$visited): void {
-        if (isset($visited[$edition_id])) {
-            return;
-        }
-        $visited[$edition_id] = true;
-
-        $url = $urls[$edition_id] ?? '';
-        if ($url === '') {
-            return;
-        }
-
-        foreach (FLACSO_Seminario_Integrado::component_edition_ids($edition_id) as $component_id) {
-            $component_id = (int) $component_id;
-            $urls[$component_id] = $url;
-            $seminar_id = absint(get_post_meta($component_id, FLACSO_Edicion::META_PARENT_ID, true));
-            if ($seminar_id && FLACSO_Seminario_Integrado::is_integrated($seminar_id)) {
-                self::inherit_integrated_expected_url($component_id, $urls, $visited);
-            }
-        }
     }
 
     private static function canonical_parent_url(int $parent_id, string $kind): string {

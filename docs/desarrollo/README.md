@@ -67,6 +67,6 @@ Esta es la entrada común para mantener el sitio WordPress de FLACSO Uruguay. Us
 ## Lecturas según el trabajo
 
 - [Referencia rápida para agentes](../agent-reference.md) y [reglas del plugin](../../AGENTS.md).
-- [Modelo académico](../modelo-academico-final.md), [API del plugin](../../API.md) y [seminarios integrados](../seminarios-integrados.md).
+- [Modelo académico](../modelo-academico-final.md) y [API del plugin](../../API.md).
 - [Protocolo F0 en staging](../architecture/f0-staging-protocol.md), [operación de consultas](../operations/consultas-transaccionales.md) y [contrato Mautic](../mautic/data-contract.md).
 - [Línea base y plan T3 de Kadence](../auditoria-ui-ux/baseline/2026-11-22-kadence/README.md). El plan identifica mejoras futuras y pruebas que todavía requieren staging.

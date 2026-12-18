@@ -11,7 +11,7 @@ WordPress carga `flacso-uruguay.php`. La carga principal registra componentes de
 | Núcleo y administración | `modules/core/init.php`, `includes/core/` | Configuración transversal, navegación administrativa, componentes técnicos y recursos compartidos. En `class-flacso-admin-menu.php` y `class-flacso-admin-panel.php`, rastrear registro real y destino del menú. |
 | Consultas | `modules/consultas/init.php`, `modules/consultas/services/`, `includes/database/` | Bandeja, servicios de ingreso, persistencia PostgreSQL y entregas transaccionales. |
 | Personas y organización | `modules/docentes/`, `modules/autoridades/` | Perfiles, roles, red de personas, autoridades, bloques y edición administrativa de cada dominio. |
-| Seminarios | `modules/seminarios/includes/class-seminario-cpt.php`, `class-edicion.php`, `class-seminario-integrado.php` | Seminario, edición temporal y composición de seminarios integrados. |
+| Seminarios | `modules/seminarios/includes/class-seminario-cpt.php`, `class-edicion.php` | Seminario y su edición temporal. |
 | Eventos y convenios | `modules/eventos/`, `modules/convenios/` | Tipos, campos, reglas y componentes de cada dominio. |
 | Oferta académica | `modules/oferta-academica/includes/` | Programa, oferta, cohorte, tabla de precios, catálogo, API académica, textos de Carta y administración académica. |
 | Formularios, mailing y FAQ | `modules/formularios/`, `modules/mailing/`, `modules/preguntas-frecuentes/` | Contacto general, suscripción/comunicaciones y edición/render de preguntas y respuestas. |
@@ -25,7 +25,7 @@ Orden de carga verificado de `load_modules()`: core, consultas, docentes, autori
 ### Modelo académico
 
 - **Programa académico** agrupa ofertas y aporta contexto institucional. **Oferta académica** define una propuesta. **Cohorte** representa su ocurrencia temporal, incluida su fecha y estado. Su etiqueta se deriva del número de cohorte.
-- **Seminario** es otra propuesta. **Edición de seminario** representa su ocurrencia temporal. Un seminario integrado tiene reglas de composición y su relación con componentes se resuelve desde el módulo.
+- **Seminario** es otra propuesta. **Edición de seminario** representa su ocurrencia temporal.
 - **Tabla de precios** centraliza aranceles. Cohorte y edición referencian la tabla. Seguí las clases de entidad para constantes, claves y normalización. El catálogo alimenta a la ficha, Carta y listados del tema mediante su adaptador.
 - En `modules/oferta-academica/includes/`, rastreá `class-academic-repositories.php` → `class-academic-catalog.php` → `class-academic-api.php` o adaptador del tema. La definición de campos vive en las clases del dominio y sus registros. La página [modelo académico](../modelo-academico-final.md) explica relaciones y DTO. Los [contratos de reconocimientos y coordinación](../oferta-academica-publica-reconocimientos-y-coordinacion.md) explican casos de presentación y equipos.
 

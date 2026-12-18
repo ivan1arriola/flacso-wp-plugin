@@ -33,11 +33,10 @@ final class FLACSO_Edicion {
         $definitions = [
             self::META_PARENT_ID             => ['type' => 'integer', 'sanitize_callback' => 'absint'],
             'anio'                           => ['type' => 'integer', 'sanitize_callback' => [self::class, 'sanitize_year']],
-            'semestre'                       => ['type' => 'integer', 'sanitize_callback' => [self::class, 'sanitize_semester']],
             'fecha_inicio'                   => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
             'fecha_fin'                      => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
             'estado'                         => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_state']],
-            'modalidad'                      => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
+            'modalidad'                      => ['type' => 'string', 'sanitize_callback' => [FLACSO_Cohorte::class, 'sanitize_modality']],
             'encuentros_sincronicos'         => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_meetings']],
             'docentes'                       => ['type' => 'array', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_ids']],
             'coordinacion_academica'         => ['type' => 'array', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_ids']],
@@ -49,7 +48,6 @@ final class FLACSO_Edicion {
             'link_preinscripcion'            => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_registration_url']],
             'preinscripcion_habilitada'      => ['type' => 'boolean', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_boolean']],
             'mostrar_en_formulario'          => ['type' => 'boolean', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_boolean']],
-            'ediciones_componentes'          => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_components']],
         ];
         foreach ($definitions as $key => $definition) {
             register_post_meta(self::POST_TYPE, $key, array_merge([
@@ -75,14 +73,6 @@ final class FLACSO_Edicion {
     public static function sanitize_year($value): int {
         $year = absint($value);
         return $year >= 2000 && $year <= 2200 ? $year : (int) date('Y');
-    }
-
-    public static function sanitize_semester($value): ?int {
-        if ($value === '' || $value === null || $value === false) {
-            return null;
-        }
-        $val = absint($value);
-        return ($val === 1 || $val === 2) ? $val : null;
     }
 
     public static function sanitize_state($value): string {
@@ -127,57 +117,23 @@ final class FLACSO_Edicion {
         return $result;
     }
 
-    public static function sanitize_components($value): array {
-        if (!is_array($value)) {
-            return [];
-        }
-        $result = [];
-        $seen = [];
-        foreach ($value as $item) {
-            if (!is_array($item)) {
-                continue;
-            }
-            $id = absint($item['edicion_id'] ?? 0);
-            if ($id < 1 || isset($seen[$id])) {
-                continue;
-            }
-            $result[] = ['edicion_id' => $id, 'orden' => absint($item['orden'] ?? count($result) + 1)];
-            $seen[$id] = true;
-        }
-        usort($result, static function (array $a, array $b): int { return $a['orden'] <=> $b['orden']; });
-        return $result;
-    }
-
-    public static function exists_for_seminar(int $seminar_id, int $anio, ?int $semestre = null, int $exclude_id = 0): bool {
-        if ($seminar_id <= 0 || $anio <= 0) {
+    /** Un seminario puede dictarse más de una vez por año, pero no dos veces desde el mismo día. */
+    public static function exists_for_seminar(int $seminar_id, string $start_date, int $exclude_id = 0): bool {
+        if ($seminar_id <= 0 || $start_date === '') {
             return false;
         }
-        $query_args = [
+        return (bool) get_posts([
             'post_type'      => self::POST_TYPE,
             'post_status'    => ['publish', 'draft', 'pending', 'private'],
-            'posts_per_page' => -1,
+            'posts_per_page' => 1,
             'fields'         => 'ids',
             'post__not_in'   => $exclude_id ? [$exclude_id] : [],
             'meta_query'     => [
                 'relation' => 'AND',
                 ['key' => self::META_PARENT_ID, 'value' => $seminar_id, 'compare' => '=', 'type' => 'NUMERIC'],
-                ['key' => 'anio', 'value' => $anio, 'compare' => '=', 'type' => 'NUMERIC'],
+                ['key' => 'fecha_inicio', 'value' => $start_date, 'compare' => '='],
             ],
-        ];
-        $candidate_ids = get_posts($query_args);
-        foreach ($candidate_ids as $cid) {
-            $c_semestre = self::sanitize_semester(get_post_meta($cid, 'semestre', true));
-            if ($semestre === null || $semestre === 0) {
-                if ($c_semestre === null || $c_semestre === 0) {
-                    return true;
-                }
-            } else {
-                if ($c_semestre === $semestre) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        ]);
     }
 
     public static function get_days_after_start_limit(int $edition_id = 0): int {
@@ -248,32 +204,47 @@ final class FLACSO_Edicion {
         ];
     }
 
+    /** Nombre público: «Edición 2027», o «Edición» mientras falte la fecha de inicio. */
+    public static function display_name(int $year): string {
+        return $year > 0 ? sprintf('Edición %d', $year) : 'Edición';
+    }
 
+    /** El título interno suma la fecha de inicio para distinguir dos ediciones del mismo año. */
     public static function sync_title(int $post_id): void {
         if (get_post_type($post_id) !== self::POST_TYPE) {
             return;
         }
-        $anio = absint(get_post_meta($post_id, 'anio', true)) ?: (int) date('Y');
-        $semestre = self::sanitize_semester(get_post_meta($post_id, 'semestre', true));
+        $title = self::display_name(absint(get_post_meta($post_id, 'anio', true)));
         $parent_id = absint(get_post_meta($post_id, self::META_PARENT_ID, true));
-
-        $edicion_name = $semestre ? sprintf('Edición %d — Semestre %d', $anio, $semestre) : sprintf('Edición %d', $anio);
-        if ($parent_id > 0) {
-            $parent_title = get_the_title($parent_id);
-            $full_title = $parent_title ? sprintf('%s — %s', $parent_title, $edicion_name) : $edicion_name;
-        } else {
-            $full_title = $edicion_name;
+        $parent = $parent_id > 0 ? get_post($parent_id) : null;
+        if ($parent && $parent->post_title !== '') {
+            $title = $parent->post_title . ' — ' . $title;
+        }
+        $start = self::sanitize_date(get_post_meta($post_id, 'fecha_inicio', true));
+        if ($start !== '') {
+            $title .= sprintf(' (inicia %s)', implode('/', array_reverse(explode('-', $start))));
         }
 
-        if ($full_title !== '' && get_the_title($post_id) !== $full_title) {
-            wp_update_post(['ID' => $post_id, 'post_title' => $full_title]);
+        $post = get_post($post_id);
+        if ($post && $post->post_title !== $title) {
+            wp_update_post(wp_slash(['ID' => $post_id, 'post_title' => $title]));
         }
     }
 
+    /** El año de la edición es siempre el de su fecha de inicio. */
     public static function on_meta_change($meta_id, $post_id, $meta_key, $meta_value): void {
-        if (($meta_key === 'anio' || $meta_key === 'semestre' || $meta_key === self::META_PARENT_ID) && get_post_type($post_id) === self::POST_TYPE) {
-            self::sync_title((int) $post_id);
+        if (!in_array($meta_key, ['fecha_inicio', self::META_PARENT_ID], true) || get_post_type($post_id) !== self::POST_TYPE) {
+            return;
         }
+        if ($meta_key === 'fecha_inicio') {
+            $start = self::sanitize_date($meta_value);
+            if ($start === '') {
+                delete_post_meta($post_id, 'anio');
+            } else {
+                update_post_meta($post_id, 'anio', (int) substr($start, 0, 4));
+            }
+        }
+        self::sync_title((int) $post_id);
     }
 
     public static function add_meta_boxes(): void {
@@ -293,14 +264,12 @@ final class FLACSO_Edicion {
             $parent_id = absint($_GET['seminario_id']);
         }
 
-        $anio = absint(get_post_meta($post->ID, 'anio', true)) ?: (int) date('Y');
-        $semestre = self::sanitize_semester(get_post_meta($post->ID, 'semestre', true));
+        $anio = absint(get_post_meta($post->ID, 'anio', true));
         $estado = self::sanitize_state(get_post_meta($post->ID, 'estado', true));
-        $modalidad = (string) get_post_meta($post->ID, 'modalidad', true);
+        $modalidad = FLACSO_Cohorte::sanitize_modality(get_post_meta($post->ID, 'modalidad', true));
         $fecha_inicio = (string) get_post_meta($post->ID, 'fecha_inicio', true);
         $fecha_fin = (string) get_post_meta($post->ID, 'fecha_fin', true);
         $tabla_precio_id = absint(get_post_meta($post->ID, 'tabla_precio_id', true));
-        $docentes = (array) get_post_meta($post->ID, 'docentes', true);
         $link_preinscripcion = (string) get_post_meta($post->ID, 'link_preinscripcion', true);
         $pre_habilitada = metadata_exists('post', $post->ID, 'preinscripcion_habilitada')
             ? rest_sanitize_boolean(get_post_meta($post->ID, 'preinscripcion_habilitada', true))
@@ -314,133 +283,142 @@ final class FLACSO_Edicion {
                 return FLACSO_Academic_Assistant::can_manage_academic_post((int) $seminario->ID);
             }));
         }
-        $all_docentes = get_posts(['post_type' => 'docente', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC']);
+        $parent_title = $parent_id > 0 ? get_the_title($parent_id) : '';
+        $state_labels = [
+            'planificada' => __('Planificada', 'flacso-uruguay'),
+            'en_curso' => __('En curso', 'flacso-uruguay'),
+            'finalizada' => __('Finalizada', 'flacso-uruguay'),
+            'cancelada' => __('Cancelada', 'flacso-uruguay'),
+        ];
+        $es_gratuito = (bool) get_post_meta($post->ID, 'es_gratuito', true);
+        $price_summary = $es_gratuito
+            ? __('Gratuito', 'flacso-uruguay')
+            : ($tabla_precio_id > 0 ? get_the_title($tabla_precio_id) : __('Sin tabla asignada', 'flacso-uruguay'));
+        $registration_summary = $pre_habilitada
+            ? __('Abierta', 'flacso-uruguay')
+            : ($pre_configurada ? __('Cerrada', 'flacso-uruguay') : __('No configurada', 'flacso-uruguay'));
 
         wp_nonce_field('save_edicion_meta', 'edicion_nonce');
         ?>
-        <div style="display: flex; flex-direction: column; gap: 16px; padding: 10px 0;">
-            <div style="background: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 16px; border-radius: 6px;">
-                <label style="font-weight: 700; display: block; margin-bottom: 6px;">
-                    <?php esc_html_e('Seminario (Entidad Padre):', 'flacso-uruguay'); ?> <span style="color:red">*</span>
-                </label>
-                <select name="seminario_id" style="width: 100%; max-width: 500px;" required>
-                    <option value=""><?php esc_html_e('— Seleccionar Seminario —', 'flacso-uruguay'); ?></option>
-                    <?php foreach ($seminarios as $sem) : ?>
-                        <option value="<?php echo esc_attr((string) $sem->ID); ?>" <?php selected($parent_id, $sem->ID); ?>>
-                            <?php echo esc_html($sem->post_title); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if ($parent_id > 0) : ?>
-                    <p style="margin: 6px 0 0; font-size: 12px;">
-                        <a href="<?php echo esc_url(get_edit_post_link($parent_id)); ?>" target="_blank">
-                            <?php esc_html_e('↗ Ver Seminario padre en WordPress', 'flacso-uruguay'); ?>
-                        </a>
-                    </p>
-                <?php endif; ?>
-            </div>
+        <div class="flacso-academic-editor">
+            <?php FLACSO_Academic_Admin_UI::render_header(
+                $post,
+                __('Edición de seminario', 'flacso-uruguay'),
+                self::display_name($anio),
+                $parent_title !== '' ? $parent_title : __('Cada dictado de un seminario es una edición con sus propias fechas, docentes y precios.', 'flacso-uruguay'),
+                [
+                    ['icon' => 'dashicons-flag', 'label' => $state_labels[$estado]],
+                    ['icon' => 'dashicons-forms', 'label' => $registration_summary],
+                ]
+            ); ?>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                <div>
-                    <label for="edicion_anio" style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Año de la edición:', 'flacso-uruguay'); ?> <span style="color:red">*</span></label>
-                    <input type="number" id="edicion_anio" name="anio" value="<?php echo esc_attr((string) $anio); ?>" min="2000" max="2100" required autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" style="width: 100%;">
-                </div>
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Semestre (opcional):', 'flacso-uruguay'); ?></label>
-                    <select name="semestre" style="width: 100%;">
-                        <option value="" <?php selected($semestre, null); ?>><?php esc_html_e('— Anual / Sin semestre —', 'flacso-uruguay'); ?></option>
-                        <option value="1" <?php selected($semestre, 1); ?>><?php esc_html_e('1er Semestre', 'flacso-uruguay'); ?></option>
-                        <option value="2" <?php selected($semestre, 2); ?>><?php esc_html_e('2do Semestre', 'flacso-uruguay'); ?></option>
-                    </select>
-                </div>
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Estado:', 'flacso-uruguay'); ?></label>
-                    <select name="estado" style="width: 100%;">
-                        <option value="planificada" <?php selected($estado, 'planificada'); ?>><?php esc_html_e('Planificada', 'flacso-uruguay'); ?></option>
-                        <option value="en_curso" <?php selected($estado, 'en_curso'); ?>><?php esc_html_e('En curso', 'flacso-uruguay'); ?></option>
-                        <option value="finalizada" <?php selected($estado, 'finalizada'); ?>><?php esc_html_e('Finalizada', 'flacso-uruguay'); ?></option>
-                        <option value="cancelada" <?php selected($estado, 'cancelada'); ?>><?php esc_html_e('Cancelada', 'flacso-uruguay'); ?></option>
-                    </select>
-                </div>
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Modalidad:', 'flacso-uruguay'); ?></label>
-                    <input type="text" name="modalidad" value="<?php echo esc_attr($modalidad); ?>" placeholder="Virtual sincrónica, Híbrida..." style="width: 100%;">
-                </div>
-            </div>
+            <?php if ($post->post_status !== 'auto-draft' && $fecha_inicio === '') : ?>
+                <div class="notice notice-error inline"><p><?php esc_html_e('Falta la fecha de inicio. Es obligatoria: define el año de la edición y el cierre de la preinscripción.', 'flacso-uruguay'); ?></p></div>
+            <?php elseif (self::exists_for_seminar($parent_id, $fecha_inicio, (int) $post->ID)) : ?>
+                <div class="notice notice-warning inline"><p><?php esc_html_e('Este seminario ya tiene otra edición con la misma fecha de inicio. Revisá si está duplicada.', 'flacso-uruguay'); ?></p></div>
+            <?php endif; ?>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Fecha de inicio:', 'flacso-uruguay'); ?></label>
-                    <input type="date" name="fecha_inicio" value="<?php echo esc_attr($fecha_inicio); ?>" style="width: 100%;">
-                </div>
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Fecha de fin:', 'flacso-uruguay'); ?></label>
-                    <input type="date" name="fecha_fin" value="<?php echo esc_attr($fecha_fin); ?>" style="width: 100%;">
-                </div>
-                <div>
-                    <label style="font-weight: 600; display: block; margin-bottom: 4px;"><?php esc_html_e('Tabla de precios:', 'flacso-uruguay'); ?></label>
-                    <select name="tabla_precio_id" style="width: 100%;">
-                        <option value="0"><?php esc_html_e('— Sin tabla asignada —', 'flacso-uruguay'); ?></option>
-                        <?php CPT_Tabla_Precio::render_select_options('seminario', $tabla_precio_id); ?>
-                    </select>
-                    <label style="display: block; margin-top: 8px;">
-                        <input type="checkbox" name="es_gratuito" value="1" <?php checked((bool) get_post_meta($post->ID, 'es_gratuito', true)); ?>>
-                        <?php esc_html_e('Seminario gratuito', 'flacso-uruguay'); ?>
+            <?php FLACSO_Academic_Admin_UI::section_start(
+                'flacso-edicion-cursada',
+                __('Seminario y cursada', 'flacso-uruguay'),
+                __('A qué seminario pertenece, en qué estado está y cuándo se dicta.', 'flacso-uruguay'),
+                'dashicons-calendar-alt',
+                self::display_name($anio)
+            ); ?>
+                <div class="flacso-academic-grid">
+                    <label class="flacso-academic-field flacso-academic-field--full">
+                        <span><?php esc_html_e('Seminario (obligatorio)', 'flacso-uruguay'); ?></span>
+                        <select name="seminario_id" required>
+                            <option value=""><?php esc_html_e('— Seleccionar Seminario —', 'flacso-uruguay'); ?></option>
+                            <?php foreach ($seminarios as $sem) : ?>
+                                <option value="<?php echo esc_attr((string) $sem->ID); ?>" <?php selected($parent_id, $sem->ID); ?>><?php echo esc_html($sem->post_title); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if ($parent_id > 0 && get_edit_post_link($parent_id)) : ?>
+                            <small><a href="<?php echo esc_url(get_edit_post_link($parent_id)); ?>"><?php esc_html_e('Editar el seminario', 'flacso-uruguay'); ?></a></small>
+                        <?php endif; ?>
                     </label>
-                    <p class="description" style="margin: 2px 0 0;"><?php esc_html_e('Muestra «Gratuito» en lugar de los montos.', 'flacso-uruguay'); ?></p>
+                    <label class="flacso-academic-field">
+                        <span><?php esc_html_e('Estado', 'flacso-uruguay'); ?></span>
+                        <select name="estado">
+                            <?php foreach ($state_labels as $value => $label) : ?>
+                                <option value="<?php echo esc_attr($value); ?>" <?php selected($estado, $value); ?>><?php echo esc_html($label); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label class="flacso-academic-field">
+                        <span><?php esc_html_e('Modalidad', 'flacso-uruguay'); ?></span>
+                        <select name="modalidad"><?php FLACSO_Cohorte::render_modality_options($modalidad); ?></select>
+                    </label>
+                    <label class="flacso-academic-field">
+                        <span><?php esc_html_e('Fecha de inicio (obligatoria)', 'flacso-uruguay'); ?></span>
+                        <input type="date" id="edicion_fecha_inicio" name="fecha_inicio" value="<?php echo esc_attr($fecha_inicio); ?>" min="2000-01-01" max="2200-12-31" required>
+                        <small aria-live="polite"><?php esc_html_e('Se publica como:', 'flacso-uruguay'); ?> <strong id="edicion_nombre_calculado"><?php echo esc_html(self::display_name($anio)); ?></strong></small>
+                    </label>
+                    <label class="flacso-academic-field">
+                        <span><?php esc_html_e('Fecha de fin', 'flacso-uruguay'); ?></span>
+                        <input type="date" name="fecha_fin" value="<?php echo esc_attr($fecha_fin); ?>">
+                    </label>
                 </div>
-            </div>
+                <script>
+                document.getElementById('edicion_fecha_inicio').addEventListener('input', function () {
+                    document.getElementById('edicion_nombre_calculado').textContent = 'Edición' + (this.value ? ' ' + this.value.slice(0, 4) : '');
+                });
+                </script>
+            <?php FLACSO_Academic_Admin_UI::section_end(); ?>
 
-            <div>
-                <label style="font-weight: 600; display: block; margin-bottom: 6px;"><?php esc_html_e('Docentes a cargo de la edición:', 'flacso-uruguay'); ?></label>
-                <div style="max-height: 160px; overflow-y: auto; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 4px; background: #fff;">
-                    <?php foreach ($all_docentes as $doc) : ?>
-                        <label style="display: block; margin-bottom: 4px;">
-                            <input type="checkbox" name="docentes[]" value="<?php echo esc_attr((string) $doc->ID); ?>" <?php checked(in_array($doc->ID, $docentes, true)); ?>>
-                            <?php echo esc_html($doc->post_title); ?>
+            <?php FLACSO_Academic_Admin_UI::section_start(
+                'flacso-edicion-precio',
+                __('Precio', 'flacso-uruguay'),
+                __('Tabla de precios reutilizable asignada a esta edición.', 'flacso-uruguay'),
+                'dashicons-money-alt',
+                $price_summary
+            ); ?>
+                <div class="flacso-academic-grid">
+                    <label class="flacso-academic-field">
+                        <span><?php esc_html_e('Tabla de precios', 'flacso-uruguay'); ?></span>
+                        <select name="tabla_precio_id">
+                            <option value="0"><?php esc_html_e('— Sin tabla asignada —', 'flacso-uruguay'); ?></option>
+                            <?php CPT_Tabla_Precio::render_select_options('seminario', $tabla_precio_id); ?>
+                        </select>
+                        <small><?php esc_html_e('Sin tabla, la página dice «Precio a confirmar» mientras la inscripción esté abierta.', 'flacso-uruguay'); ?></small>
+                    </label>
+                    <div>
+                        <label>
+                            <input type="checkbox" name="es_gratuito" value="1" <?php checked($es_gratuito); ?>>
+                            <?php esc_html_e('Seminario gratuito', 'flacso-uruguay'); ?>
                         </label>
-                    <?php endforeach; ?>
+                        <p class="flacso-academic-help"><?php esc_html_e('Muestra «Gratuito» en lugar de los montos.', 'flacso-uruguay'); ?></p>
+                    </div>
                 </div>
-            </div>
+            <?php FLACSO_Academic_Admin_UI::section_end(); ?>
 
-            <div style="background: #f1f5f9; padding: 12px 16px; border-radius: 6px;">
-                <h4 style="margin: 0 0 12px;"><?php esc_html_e('Preinscripción', 'flacso-uruguay'); ?></h4>
+            <?php FLACSO_Academic_Admin_UI::section_start(
+                'flacso-edicion-preinscripcion',
+                __('Preinscripción', 'flacso-uruguay'),
+                __('Abre o cierra la preinscripción de esta edición en el portal.', 'flacso-uruguay'),
+                'dashicons-forms',
+                $registration_summary
+            ); ?>
                 <?php
                 $url_preinscripcion = FLACSO_Preinscription_Ajax_Handlers::seminar_url($parent_id);
                 $nonce = wp_create_nonce('flacso_preinscripcion_nonce');
                 if ($pre_habilitada):
                 ?>
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-                    <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;"></span>
-                    <strong><?php esc_html_e('Abierta', 'flacso-uruguay'); ?></strong>
-                </div>
-                <?php if ($url_preinscripcion): ?>
-                <p style="margin:0 0 10px;font-size:12px;word-break:break-all;">
-                    <a href="<?php echo esc_url($url_preinscripcion); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($url_preinscripcion); ?></a>
-                </p>
-                <?php endif; ?>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div class="flacso-academic-actions">
                     <?php if ($url_preinscripcion): ?>
                     <a href="<?php echo esc_url($url_preinscripcion); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary">
                         <?php esc_html_e('Ver preinscripción', 'flacso-uruguay'); ?>
                     </a>
                     <?php endif; ?>
                     <button type="button" id="flacso-cerrar-preinscripcion-edicion"
-                            class="button" style="color:#b91c1c;"
+                            class="button button-link-delete"
                             data-edicion-id="<?php echo esc_attr($post->ID); ?>"
                             data-nonce="<?php echo esc_attr($nonce); ?>">
                         <?php esc_html_e('Cerrar preinscripción', 'flacso-uruguay'); ?>
                     </button>
                 </div>
                 <?php else: ?>
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-                    <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#94a3b8;"></span>
-                    <strong>
-                        <?php $pre_configurada
-                            ? esc_html_e('Cerrada', 'flacso-uruguay')
-                            : esc_html_e('No configurada', 'flacso-uruguay'); ?>
-                    </strong>
-                </div>
                 <button type="button" id="flacso-abrir-preinscripcion-edicion"
                         class="button button-primary"
                         data-edicion-id="<?php echo esc_attr($post->ID); ?>"
@@ -449,7 +427,7 @@ final class FLACSO_Edicion {
                 </button>
                 <?php endif; ?>
 
-                <div id="flacso-preinscripcion-edicion-notice" style="margin-top:10px;display:none;"></div>
+                <div id="flacso-preinscripcion-edicion-notice" role="status" style="margin-top:10px;display:none;"></div>
 
                 <script>
                 (function($) {
@@ -496,7 +474,7 @@ final class FLACSO_Edicion {
                 <input type="hidden" name="link_preinscripcion" value="<?php echo esc_attr($link_preinscripcion); ?>">
                 <?php endif; ?>
 
-                <p style="font-size:11px;color:#64748b;margin:12px 0 0;">
+                <p class="flacso-academic-help">
                     <?php printf(
                         esc_html__('La URL de preinscripción es: %s', 'flacso-uruguay'),
                         $url_preinscripcion
@@ -504,7 +482,7 @@ final class FLACSO_Edicion {
                             : esc_html__('(asigne un enlace canónico al seminario)', 'flacso-uruguay')
                     ); ?>
                 </p>
-            </div>
+            <?php FLACSO_Academic_Admin_UI::section_end(); ?>
         </div>
         <?php
     }
@@ -523,22 +501,11 @@ final class FLACSO_Edicion {
                 update_post_meta($post_id, self::META_PARENT_ID, $parent_id);
             }
         }
-        if (isset($_POST['anio'])) {
-            update_post_meta($post_id, 'anio', self::sanitize_year($_POST['anio']));
-        }
-        if (isset($_POST['semestre'])) {
-            $semestre = self::sanitize_semester($_POST['semestre']);
-            if ($semestre === null) {
-                delete_post_meta($post_id, 'semestre');
-            } else {
-                update_post_meta($post_id, 'semestre', $semestre);
-            }
-        }
         if (isset($_POST['estado'])) {
             update_post_meta($post_id, 'estado', self::sanitize_state($_POST['estado']));
         }
         if (isset($_POST['modalidad'])) {
-            update_post_meta($post_id, 'modalidad', sanitize_text_field($_POST['modalidad']));
+            update_post_meta($post_id, 'modalidad', FLACSO_Cohorte::sanitize_modality(wp_unslash($_POST['modalidad'])));
         }
         if (isset($_POST['tabla_precio_id'])) {
             update_post_meta($post_id, 'tabla_precio_id', absint($_POST['tabla_precio_id']));
@@ -549,11 +516,6 @@ final class FLACSO_Edicion {
         }
         if (isset($_POST['fecha_fin'])) {
             update_post_meta($post_id, 'fecha_fin', self::sanitize_date($_POST['fecha_fin']));
-        }
-        if (isset($_POST['docentes']) && is_array($_POST['docentes'])) {
-            update_post_meta($post_id, 'docentes', array_map('absint', $_POST['docentes']));
-        } else {
-            update_post_meta($post_id, 'docentes', []);
         }
         if (isset($_POST['link_preinscripcion'])) {
             update_post_meta($post_id, 'link_preinscripcion', self::sanitize_registration_url($_POST['link_preinscripcion']));
@@ -601,7 +563,7 @@ final class FLACSO_Edicion {
                 echo '<span style="background:' . esc_attr($conf['bg']) . ';color:' . esc_attr($conf['color']) . ';padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">' . esc_html($conf['label']) . '</span>';
                 break;
             case 'modalidad':
-                $mod = (string) get_post_meta($post_id, 'modalidad', true);
+                $mod = FLACSO_Cohorte::modality_label(get_post_meta($post_id, 'modalidad', true));
                 echo $mod !== '' ? esc_html($mod) : '<span style="color:#94a3b8;">—</span>';
                 break;
             case 'fechas':

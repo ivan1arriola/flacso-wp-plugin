@@ -245,7 +245,7 @@ function fc_enrich_info_request_program_context( array $data ) {
                     if ( is_array( $active_edition ) && ! empty( $active_edition ) ) {
                         $cohort_id     = absint( $active_edition['id'] ?? 0 );
                         $cohort_name   = (string) ( $active_edition['nombre'] ?? '' );
-                        $cohort_number = absint( $active_edition['semestre'] ?? ( $active_edition['anio'] ?? 0 ) );
+                        $cohort_number = absint( $active_edition['anio'] ?? 0 );
                         $modality      = (string) ( $active_edition['modalidad'] ?? '' );
 
                         if ( ! empty( $active_edition['link_preinscripcion'] ) ) {

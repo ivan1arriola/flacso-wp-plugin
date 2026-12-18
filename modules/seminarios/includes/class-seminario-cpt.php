@@ -445,7 +445,7 @@ class Seminario_CPT
                         <?php foreach ($ediciones as $e) :
                             $anio = (int) get_post_meta($e->ID, 'anio', true);
                             $estado = FLACSO_Edicion::sanitize_state(get_post_meta($e->ID, 'estado', true));
-                            $modalidad = (string) get_post_meta($e->ID, 'modalidad', true);
+                            $modalidad = FLACSO_Cohorte::modality_label(get_post_meta($e->ID, 'modalidad', true));
                             $inicio = (string) get_post_meta($e->ID, 'fecha_inicio', true);
                             $fin = (string) get_post_meta($e->ID, 'fecha_fin', true);
                             $link = (string) get_post_meta($e->ID, 'link_preinscripcion', true);

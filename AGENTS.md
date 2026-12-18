@@ -103,7 +103,7 @@ El código se organiza estrictamente por **dominios de negocio de FLACSO**, nunc
 - **`Cohorte`** pertenece a una **`OfertaAcademica`**. No tiene URL pública propia ni menú suelto (`show_in_menu => false`). Se administra desde la Oferta. Su número entero se deriva obligatoriamente a números romanos (`Cohorte VII`).
 - **`Edicion`** pertenece a un **`Seminario`**. No tiene URL pública propia ni menú suelto (`show_in_menu => false`). Se administra desde el Seminario.
 - Los docentes se asignan a la **Edición**, no a la cohorte.
-- En `Seminario Integrado`, docentes, encuentros y horas se obtienen transitivamente de los componentes.
+- El año y el nombre de una **Edición** se calculan desde `fecha_inicio`; no se escriben a mano. Su modalidad usa las mismas opciones que Cohorte.
 
 ### D. Canales de Comunicación y Preinscripción
 - **Mautic es el único canal operativo de comunicaciones**. WordPress recibe la consulta, la persiste para auditoría, sincroniza el contacto con Mautic y le asigna tags/segmentos. Los correos y secuencias se ejecutan desde Mautic.

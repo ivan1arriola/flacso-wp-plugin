@@ -22,7 +22,6 @@ $flacso_academico_logic_files = [
     'dominio/entidades/TablaPrecio.php',
     'dominio/servicios/SelectorCohorteActual.php',
     'dominio/servicios/SelectorEdicionActual.php',
-    'dominio/servicios/ResolutorSeminarioIntegrado.php',
     'contratos/RepositorioAcademicoInterface.php',
     'contratos/RepositorioDocentesInterface.php',
     'contratos/RepositorioPersonaInstitucionalInterface.php',
