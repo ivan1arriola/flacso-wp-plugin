@@ -78,4 +78,32 @@ $GLOBALS['flacso_test_post_meta'][504] = [
 $cancelled = FLACSO_Edicion::registration_availability(504, test_timestamp('2026-10-21 12:00:00'));
 availability_assert($cancelled['status'] === 'closed', 'la cancelación prevalece sobre el booleano habilitado');
 
+$GLOBALS['flacso_test_post_meta'][505] = [
+    'estado' => 'planificada',
+    'fecha_inicio' => '2027-03-18',
+    'fecha_cierre_inscripcion' => '2027-02-27',
+    'preinscripcion_habilitada' => true,
+];
+$own = FLACSO_Edicion::registration_availability(505, test_timestamp('2027-02-27 23:59:59'));
+availability_assert($own['status'] === 'open', 'con fecha propia permanece abierta durante todo ese día');
+availability_assert($own['until'] === '2027-02-27T23:59:59+00:00', 'until usa la fecha propia de la edición');
+$own_closed = FLACSO_Edicion::registration_availability(505, test_timestamp('2027-02-28 00:00:00'));
+availability_assert($own_closed['status'] === 'closed', 'con fecha propia se cierra al comenzar el día siguiente');
+
+$GLOBALS['flacso_test_post_meta'][505]['estado'] = 'cancelada';
+$own_cancelled = FLACSO_Edicion::registration_availability(505, test_timestamp('2027-01-10 12:00:00'));
+availability_assert($own_cancelled['status'] === 'closed', 'la cancelación prevalece sobre la fecha propia');
+
+$GLOBALS['flacso_test_post_meta'][505] = ['estado' => 'planificada', 'fecha_inicio' => '2027-03-18', 'fecha_cierre_inscripcion' => '2027-02-31', 'preinscripcion_habilitada' => true];
+$invalid = FLACSO_Edicion::registration_availability(505, test_timestamp('2027-03-28 12:00:00'));
+availability_assert($invalid['until'] === '2027-03-28T23:59:59+00:00', 'una fecha propia inválida vuelve a la regla general');
+
+function sanitize_text_field($value): string { return trim(strip_tags((string) $value)); }
+$meetings = FLACSO_Edicion::sanitize_meetings([
+    ['fecha' => '2027-03-18', 'titulo' => ' Encuentro inaugural '],
+    ['fecha' => '2027-04-07', 'titulo' => ''],
+]);
+availability_assert($meetings[0]['titulo'] === 'Encuentro inaugural', 'se conserva el nombre del encuentro');
+availability_assert(!array_key_exists('titulo', $meetings[1]), 'un encuentro sin nombre no guarda la clave');
+
 echo "OK: seminar registration availability\n";

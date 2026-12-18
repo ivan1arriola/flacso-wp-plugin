@@ -25,4 +25,6 @@ seminar_admin_assert(strpos($admin, 'wp_verify_nonce') !== false && strpos($admi
 seminar_admin_assert(strpos($admin, "update_post_meta(\$post_id, 'acredita_maestria'") !== false, 'los booleanos desmarcados se persisten');
 seminar_admin_assert(strpos($cpt, "'default'") !== false, 'el metabox de ediciones queda después de los datos académicos');
 
+seminar_admin_assert(strpos($admin, 'name="flacso_seminario[denominacion]"') !== false && strpos($admin, "save_scalar(\$post_id, 'denominacion'") !== false, 'se edita y guarda la denominación');
+
 fwrite(STDOUT, "OK seminar admin fields contract\n");

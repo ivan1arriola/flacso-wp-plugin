@@ -42,7 +42,7 @@ final class FLACSO_Academic_Repository {
                     'programa_academico_id', 'oferta_academica_id', 'correo', 'correo_seminario', 'presentacion', 'objetivo_general',
                     'objetivos_especificos', 'composicion_academica', 'forma_aprobacion',
                     'carga_horaria', 'carga_horaria_descripcion', 'creditos', 'acreditacion',
-                    'acredita_maestria', 'acredita_doctorado', 'componentes',
+                    'acredita_maestria', 'acredita_doctorado', 'componentes', 'denominacion',
                 ],
             ],
             'ediciones' => [
@@ -51,7 +51,8 @@ final class FLACSO_Academic_Repository {
                     'seminario_id', 'anio', 'semestre', 'fecha_inicio', 'fecha_fin', 'estado', 'modalidad',
                     'encuentros_sincronicos', 'docentes', 'tabla_precio_id', 'es_gratuito',
                     'link_preinscripcion', 'preinscripcion_habilitada',
-                    'mostrar_en_formulario', 'ediciones_componentes',
+                    'mostrar_en_formulario', 'ediciones_componentes', 'coordinacion_academica',
+                    'fecha_cierre_inscripcion', 'fecha_descuento_anticipado', 'requisitos_ingreso',
                 ],
             ],
             'tablas-precio' => [

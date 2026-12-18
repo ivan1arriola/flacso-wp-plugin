@@ -40,6 +40,10 @@ final class FLACSO_Edicion {
             'modalidad'                      => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
             'encuentros_sincronicos'         => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitize_meetings']],
             'docentes'                       => ['type' => 'array', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_ids']],
+            'coordinacion_academica'         => ['type' => 'array', 'sanitize_callback' => [FLACSO_Seminario::class, 'sanitize_ids']],
+            'fecha_cierre_inscripcion'       => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
+            'fecha_descuento_anticipado'     => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
+            'requisitos_ingreso'             => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
             'tabla_precio_id'                => ['type' => 'integer', 'sanitize_callback' => 'absint'],
             'es_gratuito'                    => ['type' => 'boolean', 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean'],
             'link_preinscripcion'            => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_registration_url']],
@@ -112,6 +116,10 @@ final class FLACSO_Edicion {
                 'hora_fin'    => sanitize_text_field((string) ($item['hora_fin'] ?? '')),
                 'zona_horaria' => sanitize_text_field((string) ($item['zona_horaria'] ?? 'America/Montevideo')),
             ];
+            $titulo = sanitize_text_field((string) ($item['titulo'] ?? ''));
+            if ($titulo !== '') {
+                $meeting['titulo'] = $titulo;
+            }
             if ($meeting['fecha'] !== '') {
                 $result[] = $meeting;
             }
@@ -203,8 +211,13 @@ final class FLACSO_Edicion {
             ];
         }
 
-        $days = self::get_days_after_start_limit($edition_id);
-        $closing = $start->modify('+' . $days . ' days')->setTime(23, 59, 59);
+        // La fecha propia de la edición reemplaza a la regla general de días desde el inicio.
+        $fecha_cierre = (string) get_post_meta($edition_id, 'fecha_cierre_inscripcion', true);
+        $closing = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha_cierre, $timezone);
+        if (!$closing || $closing->format('Y-m-d') !== $fecha_cierre) {
+            $closing = $start->modify('+' . self::get_days_after_start_limit($edition_id) . ' days');
+        }
+        $closing = $closing->setTime(23, 59, 59);
         $until = $closing->format(DATE_ATOM);
 
         // La cancelación es definitiva y prevalece sobre cualquier bandera
