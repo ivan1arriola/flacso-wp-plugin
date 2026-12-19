@@ -337,12 +337,12 @@ final class FLACSO_Academic_Assistant {
         if (!current_user_can('manage_options') || !current_user_can('edit_user', $user_id) || !self::is_assistant(get_user_by('id', $user_id)) || !isset($_POST['flacso_management_scope_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['flacso_management_scope_nonce'])), 'flacso_save_management_scope')) {
             return;
         }
-        self::save_assigned_ids($user_id, self::META_OFFERS, $_POST['flacso_assigned_offers'] ?? [], 'oferta-academica');
-        self::save_assigned_ids($user_id, self::META_SEMINARS, $_POST['flacso_assigned_seminars'] ?? [], 'seminario');
+        self::save_assigned_ids($user_id, self::META_OFFERS, isset($_POST['flacso_assigned_offers']) ? array_map('absint', (array) wp_unslash($_POST['flacso_assigned_offers'])) : [], 'oferta-academica');
+        self::save_assigned_ids($user_id, self::META_SEMINARS, isset($_POST['flacso_assigned_seminars']) ? array_map('absint', (array) wp_unslash($_POST['flacso_assigned_seminars'])) : [], 'seminario');
     }
 
-    private static function save_assigned_ids(int $user_id, string $key, $raw, string $post_type): void {
-        $ids = array_values(array_unique(array_filter(array_map('absint', (array) $raw), static function (int $id) use ($post_type): bool { return get_post_type($id) === $post_type; })));
+    private static function save_assigned_ids(int $user_id, string $key, array $ids, string $post_type): void {
+        $ids = array_values(array_unique(array_filter($ids, static function (int $id) use ($post_type): bool { return get_post_type($id) === $post_type; })));
         if ($ids) { update_user_meta($user_id, $key, $ids); } else { delete_user_meta($user_id, $key); }
     }
 

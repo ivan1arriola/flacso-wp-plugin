@@ -90,9 +90,11 @@ final class FLACSO_System_Settings {
         }
 
         $previous = trim((string) get_option(self::OPTION_RECAPTCHA_SITE_KEY, ''));
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php verifica el nonce antes de llamar a este saneado.
         $use_recaptcha = isset($_POST[self::OPTION_USE_RECAPTCHA])
             ? ((string) $_POST[self::OPTION_USE_RECAPTCHA] === '1')
             : (get_option(self::OPTION_USE_RECAPTCHA, '0') === '1');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
 
         if ($use_recaptcha && $previous !== '') {
             if (function_exists('add_settings_error')) {
@@ -115,12 +117,14 @@ final class FLACSO_System_Settings {
             return '0';
         }
 
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php verifica el nonce antes de llamar a este saneado.
         $posted_site = isset($_POST[self::OPTION_RECAPTCHA_SITE_KEY])
-            ? trim((string) sanitize_text_field((string) $_POST[self::OPTION_RECAPTCHA_SITE_KEY]))
+            ? trim((string) sanitize_text_field(wp_unslash($_POST[self::OPTION_RECAPTCHA_SITE_KEY])))
             : '';
         $posted_secret = isset($_POST[self::OPTION_RECAPTCHA_SECRET_KEY])
-            ? trim((string) sanitize_text_field((string) $_POST[self::OPTION_RECAPTCHA_SECRET_KEY]))
+            ? trim((string) sanitize_text_field(wp_unslash($_POST[self::OPTION_RECAPTCHA_SECRET_KEY])))
             : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
         $effective_site = $posted_site !== '' ? $posted_site : trim((string) get_option(self::OPTION_RECAPTCHA_SITE_KEY, ''));
         $effective_secret = $posted_secret !== '' ? $posted_secret : trim((string) get_option(self::OPTION_RECAPTCHA_SECRET_KEY, ''));
 
