@@ -1665,10 +1665,6 @@ function flacso_render_gracias_virtual() {
         $volver_href = $pid ? get_permalink( $pid ) : home_url( '/' );
 
         $tipo = isset( $_GET['tipo'] ) ? sanitize_text_field( wp_unslash( $_GET['tipo'] ) ) : 'consulta';
-        // Ensure backward compatibility or expected types
-        if ( $tipo === 'preinscripcion' ) {
-            $tipo = 'preinscripcion_oferta';
-        }
 
         $intro = $titulo_programa ? flacso_intro_con_articulo( $titulo_programa ) : '';
         if ( $is_dynamic_form_gracias ) {
@@ -1681,9 +1677,7 @@ function flacso_render_gracias_virtual() {
         }
 
         // Define page title based on type
-        if ( $tipo === 'preinscripcion_oferta' || $tipo === 'preinscripcion_seminario' ) {
-            $page_title = $titulo_programa ? sprintf( 'Preinscripción enviada - %s', $titulo_programa ) : 'Preinscripción enviada';
-        } elseif ( $tipo === 'solicitud_informacion' ) {
+        if ( $tipo === 'solicitud_informacion' ) {
             if ( $is_dynamic_info_gracias ) {
                 $page_title = 'Solicitud de información enviada';
             } else {
@@ -1708,11 +1702,7 @@ function flacso_render_gracias_virtual() {
                                         <div class="flacso-gracias-icon" aria-hidden="true">✓</div>
 					<?php
 						$template_name = '';
-						if ( $tipo === 'preinscripcion_oferta' ) {
-							$template_name = 'gracias/preinscripcion_oferta.php';
-						} elseif ( $tipo === 'preinscripcion_seminario' ) {
-							$template_name = 'gracias/preinscripcion_seminario.php';
-						} elseif ( $tipo === 'solicitud_informacion' ) {
+						if ( $tipo === 'solicitud_informacion' ) {
 							$template_name = 'gracias/solicitud_informacion.php';
 						} else {
 							$template_name = 'gracias/consulta.php';
@@ -1823,16 +1813,7 @@ function flacso_render_gracias_virtual() {
 				if (cont && intro) {
 					var urlParams = new URLSearchParams(window.location.search);
 					var tipo = urlParams.get('tipo') || 'consulta';
-					if (tipo === 'preinscripcion') tipo = 'preinscripcion_oferta';
-					var isPreinscripcion = (tipo === 'preinscripcion_oferta' || tipo === 'preinscripcion_seminario');
-
-					if (isPreinscripcion) {
-						var strTipo = (tipo === 'preinscripcion_seminario') ? 'Seminario' : 'Oferta';
-						var p = document.createElement('p');
-						p.className = 'mb-0 fw-semibold';
-						p.textContent = strTipo + ' consultada: ' + programa;
-						cont.appendChild(p);
-					} else if (tipo === 'solicitud_informacion') {
+					if (tipo === 'solicitud_informacion') {
 						var lead = cont.querySelector('.lead');
 						if (lead) {
 							lead.textContent = 'Hemos recibido tu solicitud de información sobre ' + intro + '.';

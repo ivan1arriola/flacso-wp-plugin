@@ -189,9 +189,7 @@ function flacso_rest_assert_true($condition, string $message): void {
 }
 
 // Include required module files
-require_once __DIR__ . '/../modules/preinscripciones/includes/class-preinscriptions-field-catalog.php';
 require_once __DIR__ . '/../modules/preinscripciones/includes/class-preinscriptions-config.php';
-require_once __DIR__ . '/../modules/preinscripciones/includes/class-preinscriptions-meta.php';
 
 $serializer_file = __DIR__ . '/../modules/preinscripciones/includes/class-preinscriptions-serializer.php';
 if (!is_file($serializer_file)) {

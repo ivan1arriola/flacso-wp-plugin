@@ -9,10 +9,7 @@ if (!defined('FLACSO_PREINSCRIPTIONS_MODULE_PATH')) {
 }
 
 $flacso_preinscriptions_files = [
-    'modules/preinscripciones/includes/class-preinscriptions-field-catalog.php',
     'modules/preinscripciones/includes/class-preinscriptions-config.php',
-    'modules/preinscripciones/includes/class-preinscriptions-meta.php',
-    'modules/preinscripciones/includes/class-preinscriptions-admin.php',
     'modules/preinscripciones/includes/class-preinscriptions-serializer.php',
     'modules/preinscripciones/includes/class-preinscriptions-cache.php',
     'modules/preinscripciones/includes/class-preinscriptions-rest.php',
@@ -30,10 +27,6 @@ foreach ($flacso_preinscriptions_files as $flacso_preinscriptions_file) {
 }
 
 if (function_exists('add_action')) {
-    add_action('init', [FLACSO_Preinscriptions_Meta::class, 'init'], 5);
-    if (!function_exists('is_admin') || is_admin()) {
-        FLACSO_Preinscriptions_Admin::init();
-    }
     FLACSO_Preinscriptions_Cache::init();
     FLACSO_Preinscriptions_REST::init();
 }
