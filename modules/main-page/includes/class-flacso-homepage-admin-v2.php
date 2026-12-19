@@ -46,8 +46,8 @@ final class Flacso_Homepage_Admin_V2 {
         $notice = isset($_GET['flacso_home_notice']) ? sanitize_key(wp_unslash($_GET['flacso_home_notice'])) : '';
         ?>
         <div class="wrap flacso-homepage-admin-v2">
-            <h1><?php esc_html_e('Portada del sitio', 'flacso-main-page'); ?></h1>
-            <p class="description"><?php esc_html_e('Editá el contenido que utiliza la portada actual. Su estructura, títulos y orden se definen en el tema.', 'flacso-main-page'); ?></p>
+            <h1><?php esc_html_e('Portada del sitio', 'flacso-uruguay'); ?></h1>
+            <p class="description"><?php esc_html_e('Editá el contenido que utiliza la portada actual. Su estructura, títulos y orden se definen en el tema.', 'flacso-uruguay'); ?></p>
 
             <?php if ($notice === 'images_saved') : ?>
                 <div class="notice notice-success is-dismissible"><p>Imágenes de portada actualizadas correctamente.</p></div>
@@ -56,23 +56,23 @@ final class Flacso_Homepage_Admin_V2 {
             <?php elseif ($notice === 'campaign_changed') : ?>
                 <div class="notice notice-warning"><p>La campaña activa cambió. Recargá la página para editar las imágenes correctas.</p></div>
             <?php elseif ($notice === 'saved') : ?>
-                <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Cambios de la portada guardados.', 'flacso-main-page'); ?></p></div>
+                <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Cambios de la portada guardados.', 'flacso-uruguay'); ?></p></div>
             <?php elseif ($notice === 'invalid_url') : ?>
-                <div class="notice notice-error"><p><?php esc_html_e('Revisá los enlaces de la oferta: usá una ruta interna o una URL HTTP/HTTPS válida.', 'flacso-main-page'); ?></p></div>
+                <div class="notice notice-error"><p><?php esc_html_e('Revisá los enlaces de la oferta: usá una ruta interna o una URL HTTP/HTTPS válida.', 'flacso-uruguay'); ?></p></div>
             <?php elseif ($notice === 'empty_content') : ?>
-                <div class="notice notice-error"><p><?php esc_html_e('El texto institucional no puede quedar vacío.', 'flacso-main-page'); ?></p></div>
+                <div class="notice notice-error"><p><?php esc_html_e('El texto institucional no puede quedar vacío.', 'flacso-uruguay'); ?></p></div>
             <?php endif; ?>
 
             <div class="flacso-homepage-admin-v2__quicklinks">
-                <a class="button button-primary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Ver portada', 'flacso-main-page'); ?></a>
+                <a class="button button-primary" href="<?php echo esc_url(home_url('/')); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Ver portada', 'flacso-uruguay'); ?></a>
                 <a class="button" href="#flacso-home-hero-images">Cambiar fotografía del hero</a>
                 <?php if ($active_id) : ?>
                     <a class="button" href="<?php echo esc_url(get_edit_post_link($active_id)); ?>">Editar texto y fotografías del hero</a>
                 <?php else : ?>
                     <a class="button" href="<?php echo esc_url(admin_url('edit.php?post_type=flacso_home_campaign')); ?>">Gestionar campañas y fechas</a>
                 <?php endif; ?>
-                <a class="button" href="<?php echo esc_url(admin_url('edit.php?post_type=evento')); ?>"><?php esc_html_e('Gestionar actividades', 'flacso-main-page'); ?></a>
-                <a class="button" href="<?php echo esc_url(admin_url('edit.php')); ?>"><?php esc_html_e('Gestionar noticias', 'flacso-main-page'); ?></a>
+                <a class="button" href="<?php echo esc_url(admin_url('edit.php?post_type=evento')); ?>"><?php esc_html_e('Gestionar actividades', 'flacso-uruguay'); ?></a>
+                <a class="button" href="<?php echo esc_url(admin_url('edit.php')); ?>"><?php esc_html_e('Gestionar noticias', 'flacso-uruguay'); ?></a>
             </div>
 
             <section class="flacso-homepage-admin-v2__section" aria-labelledby="flacso-home-hero-images">
@@ -143,8 +143,8 @@ final class Flacso_Homepage_Admin_V2 {
             </script>
 
             <section class="flacso-homepage-admin-v2__section" aria-labelledby="flacso-home-admin-news">
-                <h2 id="flacso-home-admin-news"><?php esc_html_e('Noticias fijadas', 'flacso-main-page'); ?></h2>
-                <p><?php esc_html_e('Las primeras dos aparecen como destacadas. Las demás siguen visibles entre las últimas noticias. Podés fijarlas y cambiar su orden aquí. Recargá la pantalla para actualizar la lista después de fijar o desfijar.', 'flacso-main-page'); ?></p>
+                <h2 id="flacso-home-admin-news"><?php esc_html_e('Noticias fijadas', 'flacso-uruguay'); ?></h2>
+                <p><?php esc_html_e('Las primeras dos aparecen como destacadas. Las demás siguen visibles entre las últimas noticias. Podés fijarlas y cambiar su orden aquí. Recargá la pantalla para actualizar la lista después de fijar o desfijar.', 'flacso-uruguay'); ?></p>
                 <?php if (function_exists('flacso_section_novedades_admin_menu_render')) {
                     echo flacso_section_novedades_admin_menu_render();
                 } ?>
@@ -155,8 +155,8 @@ final class Flacso_Homepage_Admin_V2 {
                 <?php wp_nonce_field(self::SAVE_ACTION); ?>
 
                 <section class="flacso-homepage-admin-v2__section" aria-labelledby="flacso-home-admin-offer">
-                    <h2 id="flacso-home-admin-offer"><?php esc_html_e('Tarjetas de oferta académica', 'flacso-main-page'); ?></h2>
-                    <p><?php esc_html_e('Editá el destino de cada categoría. Si dejás un enlace vacío, la portada usa la página predeterminada de esa categoría. Los títulos y el orden siguen el diseño aprobado.', 'flacso-main-page'); ?></p>
+                    <h2 id="flacso-home-admin-offer"><?php esc_html_e('Tarjetas de oferta académica', 'flacso-uruguay'); ?></h2>
+                    <p><?php esc_html_e('Editá el destino de cada categoría. Si dejás un enlace vacío, la portada usa la página predeterminada de esa categoría. Los títulos y el orden siguen el diseño aprobado.', 'flacso-uruguay'); ?></p>
                     <div class="flacso-homepage-admin-v2__cards">
                         <?php foreach ($cards as $index => $card) :
                             if (!is_array($card)) { continue; }
@@ -165,7 +165,7 @@ final class Flacso_Homepage_Admin_V2 {
                             ?>
                             <label class="flacso-homepage-admin-v2__card">
                                 <strong><?php echo esc_html($title); ?></strong>
-                                <span><?php esc_html_e('Enlace de la categoría', 'flacso-main-page'); ?></span>
+                                <span><?php esc_html_e('Enlace de la categoría', 'flacso-uruguay'); ?></span>
                                 <input type="text" class="regular-text code" name="flacso_home_offer_urls[<?php echo esc_attr($index); ?>]" value="<?php echo esc_attr($card['url'] ?? ''); ?>" placeholder="/formacion/">
                             </label>
                         <?php endforeach; ?>
@@ -173,8 +173,8 @@ final class Flacso_Homepage_Admin_V2 {
                 </section>
 
                 <section class="flacso-homepage-admin-v2__section" aria-labelledby="flacso-home-admin-about">
-                    <h2 id="flacso-home-admin-about"><?php esc_html_e('¿Qué es FLACSO Uruguay?', 'flacso-main-page'); ?></h2>
-                    <p><?php esc_html_e('Este texto aparece junto al logo oficial en la portada.', 'flacso-main-page'); ?></p>
+                    <h2 id="flacso-home-admin-about"><?php esc_html_e('¿Qué es FLACSO Uruguay?', 'flacso-uruguay'); ?></h2>
+                    <p><?php esc_html_e('Este texto aparece junto al logo oficial en la portada.', 'flacso-uruguay'); ?></p>
                     <?php
                     $content = (string) ($institution['content'] ?? '');
                     if (function_exists('wp_editor')) {
@@ -189,7 +189,7 @@ final class Flacso_Homepage_Admin_V2 {
                     ?>
                 </section>
 
-                <?php submit_button(__('Guardar oferta y texto institucional', 'flacso-main-page')); ?>
+                <?php submit_button(__('Guardar oferta y texto institucional', 'flacso-uruguay')); ?>
             </form>
         </div>
         <?php
@@ -197,7 +197,7 @@ final class Flacso_Homepage_Admin_V2 {
 
     public static function save_hero_images(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-main-page'));
+            wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-uruguay'));
         }
         check_admin_referer(self::SAVE_HERO_ACTION);
         $active = FLACSO_Home_Campaign::active();
@@ -240,7 +240,7 @@ final class Flacso_Homepage_Admin_V2 {
 
     public static function save(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-main-page'));
+            wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-uruguay'));
         }
         check_admin_referer(self::SAVE_ACTION);
 

@@ -102,10 +102,10 @@ if (!function_exists('flacso_listar_paginas_render_grid')) {
                     <div class="flacso-card__content">
                         <div class="flacso-card__title mobile-only"><?php echo esc_html((string) $item['title']); ?></div>
                         <div class="flacso-badges">
-                            <?php if ($active && !empty($item['es_nuevo'])) : ?><span class="flacso-badge nuevo"><i class="bi bi-stars"></i><?php esc_html_e('Nuevo', 'flacso-main-page'); ?></span><?php endif; ?>
+                            <?php if ($active && !empty($item['es_nuevo'])) : ?><span class="flacso-badge nuevo"><i class="bi bi-stars"></i><?php esc_html_e('Nuevo', 'flacso-uruguay'); ?></span><?php endif; ?>
                             <?php if ($active && !empty($item['abbr'])) : ?><span class="flacso-badge"><i class="bi bi-hash"></i><?php echo esc_html((string) $item['abbr']); ?></span><?php endif; ?>
                             <?php if ($active && !empty($item['tipo'])) : ?><span class="flacso-badge"><i class="bi bi-mortarboard"></i><?php echo esc_html((string) $item['tipo']); ?></span><?php endif; ?>
-                            <?php if (!$active) : ?><span class="flacso-badge"><i class="bi bi-x-circle"></i><?php esc_html_e('No vigente', 'flacso-main-page'); ?></span><?php endif; ?>
+                            <?php if (!$active) : ?><span class="flacso-badge"><i class="bi bi-x-circle"></i><?php esc_html_e('No vigente', 'flacso-uruguay'); ?></span><?php endif; ?>
                         </div>
                     </div>
                 </a>
@@ -127,11 +127,11 @@ if (!function_exists('flacso_listar_paginas_render_catalogo_3d')) {
 
         ob_start();
         ?>
-        <section id="<?php echo esc_attr($instance_id); ?>" class="flacso-catalogo-3d" data-flacso-catalogo-3d role="region" aria-label="<?php esc_attr_e('Catalogo de programas', 'flacso-main-page'); ?>">
+        <section id="<?php echo esc_attr($instance_id); ?>" class="flacso-catalogo-3d" data-flacso-catalogo-3d role="region" aria-label="<?php esc_attr_e('Catalogo de programas', 'flacso-uruguay'); ?>">
             <p id="<?php echo esc_attr($help_id); ?>" class="flacso-catalogo-3d__sr-only">
-                <?php esc_html_e('Usa flecha izquierda y derecha para navegar. Enter abre el programa activo.', 'flacso-main-page'); ?>
+                <?php esc_html_e('Usa flecha izquierda y derecha para navegar. Enter abre el programa activo.', 'flacso-uruguay'); ?>
             </p>
-            <div class="flacso-catalogo-3d__viewport" tabindex="0" aria-label="<?php esc_attr_e('Catalogo 3D de programas', 'flacso-main-page'); ?>" aria-describedby="<?php echo esc_attr($help_id . ' ' . $status_id); ?>">
+            <div class="flacso-catalogo-3d__viewport" tabindex="0" aria-label="<?php esc_attr_e('Catalogo 3D de programas', 'flacso-uruguay'); ?>" aria-describedby="<?php echo esc_attr($help_id . ' ' . $status_id); ?>">
                 <div class="flacso-catalogo-3d__track">
                     <?php foreach ($items as $index => $item) : ?>
                         <?php $active = !empty($item['vigente']); ?>
@@ -142,16 +142,16 @@ if (!function_exists('flacso_listar_paginas_render_catalogo_3d')) {
                             </div>
                             <div class="flacso-catalogo-3d__meta">
                                 <h3 class="flacso-catalogo-3d__title mobile-only"><?php echo esc_html((string) $item['title']); ?></h3>
-                                <?php if ($active && !empty($item['es_nuevo'])) : ?><span class="flacso-catalogo-3d__badge is-new"><i class="bi bi-stars"></i><?php esc_html_e('Nuevo', 'flacso-main-page'); ?></span><?php endif; ?>
+                                <?php if ($active && !empty($item['es_nuevo'])) : ?><span class="flacso-catalogo-3d__badge is-new"><i class="bi bi-stars"></i><?php esc_html_e('Nuevo', 'flacso-uruguay'); ?></span><?php endif; ?>
                                 <?php if ($active && !empty($item['abbr'])) : ?><span class="flacso-catalogo-3d__badge"><i class="bi bi-hash"></i><?php echo esc_html((string) $item['abbr']); ?></span><?php endif; ?>
                                 <?php if ($active && !empty($item['tipo'])) : ?><span class="flacso-catalogo-3d__badge"><i class="bi bi-mortarboard"></i><?php echo esc_html((string) $item['tipo']); ?></span><?php endif; ?>
-                                <?php if (!$active) : ?><span class="flacso-catalogo-3d__badge"><i class="bi bi-x-circle"></i><?php esc_html_e('No vigente', 'flacso-main-page'); ?></span><?php endif; ?>
+                                <?php if (!$active) : ?><span class="flacso-catalogo-3d__badge"><i class="bi bi-x-circle"></i><?php esc_html_e('No vigente', 'flacso-uruguay'); ?></span><?php endif; ?>
                             </div>
                         </a>
                     <?php endforeach; ?>
                 </div>
             </div>
-            <div class="flacso-catalogo-3d__dots" data-catalogo-dots aria-label="<?php esc_attr_e('Selector de programas', 'flacso-main-page'); ?>"></div>
+            <div class="flacso-catalogo-3d__dots" data-catalogo-dots aria-label="<?php esc_attr_e('Selector de programas', 'flacso-uruguay'); ?>"></div>
             <p id="<?php echo esc_attr($status_id); ?>" class="flacso-catalogo-3d__sr-only" data-catalogo-status aria-live="polite" aria-atomic="true"></p>
         </section>
         <style>
@@ -558,7 +558,7 @@ if (!function_exists('flacso_listar_paginas_shortcode')) {
         } else {
             $padre = sanitize_text_field((string) $atts['padre']);
             if ($padre === '') {
-                return '<div class="notice notice-error"><p>' . esc_html__('Debes indicar el atributo "padre" o "padre_id".', 'flacso-main-page') . '</p></div>';
+                return '<div class="notice notice-error"><p>' . esc_html__('Debes indicar el atributo "padre" o "padre_id".', 'flacso-uruguay') . '</p></div>';
             }
 
             $padre_query = new WP_Query([
@@ -578,14 +578,14 @@ if (!function_exists('flacso_listar_paginas_shortcode')) {
                 $parent_id = (int) $padre_query->post->ID;
             } else {
                 wp_reset_postdata();
-                return sprintf('<div class="notice notice-error"><p>%s</p></div>', esc_html(sprintf(__('No existe la pagina padre "%s".', 'flacso-main-page'), $padre)));
+                return sprintf('<div class="notice notice-error"><p>%s</p></div>', esc_html(sprintf(__('No existe la pagina padre "%s".', 'flacso-uruguay'), $padre)));
             }
 
             wp_reset_postdata();
         }
 
         if (!$parent_id) {
-            return '<div class="notice notice-error"><p>' . esc_html__('No se pudo determinar la pagina padre solicitada.', 'flacso-main-page') . '</p></div>';
+            return '<div class="notice notice-error"><p>' . esc_html__('No se pudo determinar la pagina padre solicitada.', 'flacso-uruguay') . '</p></div>';
         }
 
         $query = new WP_Query([
@@ -599,12 +599,12 @@ if (!function_exists('flacso_listar_paginas_shortcode')) {
 
         if (!$query->have_posts()) {
             wp_reset_postdata();
-            return '<div class="notice notice-info"><p>' . esc_html__('No hay paginas disponibles.', 'flacso-main-page') . '</p></div>';
+            return '<div class="notice notice-info"><p>' . esc_html__('No hay paginas disponibles.', 'flacso-uruguay') . '</p></div>';
         }
 
         $items = flacso_listar_paginas_collect_items($query, flacso_posgrados_vigentes(), rest_sanitize_boolean($atts['mostrar_inactivos']));
         if (!$items) {
-            return '<div class="notice notice-info"><p>' . esc_html__('No hay programas para mostrar con los filtros actuales.', 'flacso-main-page') . '</p></div>';
+            return '<div class="notice notice-info"><p>' . esc_html__('No hay programas para mostrar con los filtros actuales.', 'flacso-uruguay') . '</p></div>';
         }
 
 

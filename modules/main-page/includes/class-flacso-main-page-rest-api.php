@@ -104,12 +104,12 @@ final class Flacso_Main_Page_REST_API {
     public static function update_settings(WP_REST_Request $request) {
         $payload = $request->get_json_params();
         if (!is_array($payload)) {
-            return new WP_Error('flacso_main_page_invalid_payload', __('El body debe ser un objeto JSON.', 'flacso-main-page'), ['status' => 400]);
+            return new WP_Error('flacso_main_page_invalid_payload', __('El body debe ser un objeto JSON.', 'flacso-uruguay'), ['status' => 400]);
         }
 
         $settings_input = $payload['settings'] ?? $payload;
         if (!is_array($settings_input)) {
-            return new WP_Error('flacso_main_page_invalid_settings', __('La clave "settings" debe contener un objeto.', 'flacso-main-page'), ['status' => 400]);
+            return new WP_Error('flacso_main_page_invalid_settings', __('La clave "settings" debe contener un objeto.', 'flacso-uruguay'), ['status' => 400]);
         }
 
         $sanitized = Flacso_Main_Page_Settings::sanitize($settings_input);
@@ -120,7 +120,7 @@ final class Flacso_Main_Page_REST_API {
         Flacso_Main_Page_Settings::invalidate_cache();
 
         return rest_ensure_response(self::build_response_payload([
-            'message' => __('Configuración de la portada guardada correctamente.', 'flacso-main-page'),
+            'message' => __('Configuración de la portada guardada correctamente.', 'flacso-uruguay'),
         ]));
     }
 

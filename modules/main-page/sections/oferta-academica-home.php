@@ -152,7 +152,7 @@ if (!function_exists('flacso_section_oferta_educativa_render')) {
                                 <?php if (trim(wp_strip_all_tags($card['desc'])) !== '') : ?>
                                     <div class="flacso-oferta-mosaico__description"><?php echo wp_kses_post($card['desc']); ?></div>
                                 <?php endif; ?>
-                                <span class="flacso-oferta-mosaico__link"><?php esc_html_e('Conocer la propuesta', 'flacso-main-page'); ?> <span aria-hidden="true">→</span></span>
+                                <span class="flacso-oferta-mosaico__link"><?php esc_html_e('Conocer la propuesta', 'flacso-uruguay'); ?> <span aria-hidden="true">→</span></span>
                             </div>
                         </a>
                     <?php endforeach; ?>
@@ -229,11 +229,11 @@ if (!function_exists('flacso_section_home_academic_shortcuts_render')) {
         <section class="flacso-academic-shortcuts" aria-labelledby="<?php echo esc_attr($section_id); ?>">
             <div class="flacso-content-shell">
                 <header class="flacso-academic-shortcuts__header">
-                    <span class="flacso-academic-shortcuts__eyebrow"><?php esc_html_e('Formación', 'flacso-main-page'); ?></span>
-                    <h2 id="<?php echo esc_attr($section_id); ?>"><?php esc_html_e('Explorá la Oferta Académica', 'flacso-main-page'); ?></h2>
-                    <p><?php esc_html_e('Encontrá la propuesta que mejor se adapta a tu recorrido.', 'flacso-main-page'); ?></p>
+                    <span class="flacso-academic-shortcuts__eyebrow"><?php esc_html_e('Formación', 'flacso-uruguay'); ?></span>
+                    <h2 id="<?php echo esc_attr($section_id); ?>"><?php esc_html_e('Explorá la Oferta Académica', 'flacso-uruguay'); ?></h2>
+                    <p><?php esc_html_e('Encontrá la propuesta que mejor se adapta a tu recorrido.', 'flacso-uruguay'); ?></p>
                 </header>
-                <nav class="flacso-academic-shortcuts__grid" aria-label="<?php esc_attr_e('Tipos de oferta académica', 'flacso-main-page'); ?>">
+                <nav class="flacso-academic-shortcuts__grid" aria-label="<?php esc_attr_e('Tipos de oferta académica', 'flacso-uruguay'); ?>">
                     <?php foreach ($ordered_cards as $item) : ?>
                         <?php
                         $slug = $item['slug'];
@@ -244,7 +244,7 @@ if (!function_exists('flacso_section_home_academic_shortcuts_render')) {
                             <span class="flacso-academic-shortcuts__icon" aria-hidden="true"><i class="bi <?php echo esc_attr($icon_class); ?>"></i></span>
                             <span class="flacso-academic-shortcuts__copy">
                                 <strong><?php echo esc_html($card['title']); ?></strong>
-                                <small><?php esc_html_e('Ver programas', 'flacso-main-page'); ?></small>
+                                <small><?php esc_html_e('Ver programas', 'flacso-uruguay'); ?></small>
                             </span>
                             <i class="bi bi-chevron-right flacso-academic-shortcuts__arrow" aria-hidden="true"></i>
                         </a>

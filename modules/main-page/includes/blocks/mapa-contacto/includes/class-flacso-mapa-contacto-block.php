@@ -78,15 +78,15 @@ class Flacso_Mapa_Contacto_Block {
 
         register_block_type(self::BLOCK_NAME, [
             'api_version' => 2,
-            'title' => __('FLACSO - Mapa de contacto', 'flacso-main-page'),
-            'description' => __('Bloque institucional para mostrar mapa, dirección y accesos rápidos.', 'flacso-main-page'),
+            'title' => __('FLACSO - Mapa de contacto', 'flacso-uruguay'),
+            'description' => __('Bloque institucional para mostrar mapa, dirección y accesos rápidos.', 'flacso-uruguay'),
             'category' => 'flacso-uruguay',
             'icon' => 'location-alt',
             'keywords' => ['mapa', 'contacto', 'ubicación'],
             'attributes' => [
                 'titulo' => [
                     'type' => 'string',
-                    'default' => __('Ubicación', 'flacso-main-page'),
+                    'default' => __('Ubicación', 'flacso-uruguay'),
                 ],
                 'etiqueta' => [
                     'type' => 'string',
@@ -127,7 +127,7 @@ class Flacso_Mapa_Contacto_Block {
      * @param array<string,mixed> $attributes
      */
     public function render_block(array $attributes = []): string {
-        $titulo = sanitize_text_field((string) ($attributes['titulo'] ?? __('Ubicación', 'flacso-main-page')));
+        $titulo = sanitize_text_field((string) ($attributes['titulo'] ?? __('Ubicación', 'flacso-uruguay')));
         $etiqueta = sanitize_text_field((string) ($attributes['etiqueta'] ?? 'FLACSO Uruguay'));
         $direccion = sanitize_text_field((string) ($attributes['direccion'] ?? '8 de Octubre 2882, CP 11600, Montevideo'));
         $maps_url = esc_url((string) ($attributes['mapsUrl'] ?? 'https://maps.google.com/?q=FLACSO+Uruguay+8+de+Octubre+2882+Montevideo'));
@@ -135,7 +135,7 @@ class Flacso_Mapa_Contacto_Block {
         $agenda_url = esc_url((string) ($attributes['agendaUrl'] ?? 'https://agenda.flacso.edu.uy/'));
 
         if ($titulo === '') {
-            $titulo = __('Ubicación', 'flacso-main-page');
+            $titulo = __('Ubicación', 'flacso-uruguay');
         }
         if ($etiqueta === '') {
             $etiqueta = 'FLACSO Uruguay';
@@ -159,18 +159,18 @@ class Flacso_Mapa_Contacto_Block {
                 <div class="fmc-body">
                     <div class="fmc-panel">
                         <div class="fmc-panel-card">
-                            <p class="fmc-panel-kicker"><?php esc_html_e('Dirección', 'flacso-main-page'); ?></p>
+                            <p class="fmc-panel-kicker"><?php esc_html_e('Dirección', 'flacso-uruguay'); ?></p>
                             <p class="fmc-address"><?php echo esc_html($direccion); ?></p>
 
                             <div class="fmc-actions">
                                 <?php if ($maps_url !== '') : ?>
                                     <a class="fmc-btn fmc-btn-primary" href="<?php echo esc_url($maps_url); ?>" target="_blank" rel="noopener noreferrer">
-                                        <?php esc_html_e('Abrir en Google Maps', 'flacso-main-page'); ?>
+                                        <?php esc_html_e('Abrir en Google Maps', 'flacso-uruguay'); ?>
                                     </a>
                                 <?php endif; ?>
                                 <?php if ($agenda_url !== '') : ?>
                                     <a class="fmc-btn fmc-btn-secondary" href="<?php echo esc_url($agenda_url); ?>" target="_blank" rel="noopener noreferrer">
-                                        <?php esc_html_e('Agenda web', 'flacso-main-page'); ?>
+                                        <?php esc_html_e('Agenda web', 'flacso-uruguay'); ?>
                                     </a>
                                 <?php endif; ?>
                             </div>
@@ -186,7 +186,7 @@ class Flacso_Mapa_Contacto_Block {
                                 loading="lazy"
                                 referrerpolicy="no-referrer-when-downgrade"></iframe>
                         <?php else : ?>
-                            <div class="fmc-map-placeholder"><?php esc_html_e('Mapa no disponible', 'flacso-main-page'); ?></div>
+                            <div class="fmc-map-placeholder"><?php esc_html_e('Mapa no disponible', 'flacso-uruguay'); ?></div>
                         <?php endif; ?>
                     </div>
                 </div>

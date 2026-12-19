@@ -15,12 +15,12 @@ if (!function_exists('flacso_preguntas_frecuentes_shortcode')) {
         }
 
         $atts = shortcode_atts([
-            'titulo'            => __('Quedamos a tu disposición para despejar cualquier duda', 'flacso-main-page'),
-            'descripcion'       => __('¿Querés saber más sobre contenidos, fechas o modalidades? Escribinos y coordinamos enseguida.', 'flacso-main-page'),
+            'titulo'            => __('Quedamos a tu disposición para despejar cualquier duda', 'flacso-uruguay'),
+            'descripcion'       => __('¿Querés saber más sobre contenidos, fechas o modalidades? Escribinos y coordinamos enseguida.', 'flacso-uruguay'),
             'cta_url'           => 'https://flacso.edu.uy/preguntas-frecuentes/',
-            'cta_label'         => __('Ver preguntas frecuentes', 'flacso-main-page'),
+            'cta_label'         => __('Ver preguntas frecuentes', 'flacso-uruguay'),
             'mail'              => 'inscripciones@flacso.edu.uy',
-            'mail_label'        => __('Escribinos por correo', 'flacso-main-page'),
+            'mail_label'        => __('Escribinos por correo', 'flacso-uruguay'),
             'background_image'  => 'https://flacso.edu.uy/wp-content/uploads/2023/08/library-background.jpg',
         ], $atts, 'preguntas_frecuentes');
 
@@ -39,13 +39,13 @@ if (!function_exists('flacso_preguntas_frecuentes_shortcode')) {
                 <div class="flacso-faq-card__overlay"></div>
                 <div class="flacso-faq-card__inner flacso-content-shell">
                     <div class="flacso-faq-card__content">
-                        <p class="flacso-faq-card__eyebrow"><?php esc_html_e('¿Tenés dudas?', 'flacso-main-page'); ?></p>
+                        <p class="flacso-faq-card__eyebrow"><?php esc_html_e('¿Tenés dudas?', 'flacso-uruguay'); ?></p>
                         <h2 id="flacso-faq-heading"><?php echo $titulo; ?></h2>
                         <p class="flacso-faq-card__description">
                             <?php echo $descripcion; ?>
                         </p>
                         <p class="flacso-faq-card__mail">
-                            <span><?php esc_html_e('Escribinos a', 'flacso-main-page'); ?></span>
+                            <span><?php esc_html_e('Escribinos a', 'flacso-uruguay'); ?></span>
                             <a href="mailto:<?php echo esc_attr($mail); ?>"><?php echo esc_html($mail); ?></a>
                         </p>
                         <div class="flacso-faq-card__actions">

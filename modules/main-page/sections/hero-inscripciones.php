@@ -50,11 +50,11 @@ if (!function_exists('flacso_section_hero_render')) {
         } else {
             if ($hero_year !== '') {
                 $kicker_text = sprintf(
-                    esc_html__('Postulaciones %s - FLACSO Uruguay', 'flacso-main-page'),
+                    esc_html__('Postulaciones %s - FLACSO Uruguay', 'flacso-uruguay'),
                     $hero_year
                 );
             } else {
-                $kicker_text = esc_html__('Postulaciones abiertas - FLACSO Uruguay', 'flacso-main-page');
+                $kicker_text = esc_html__('Postulaciones abiertas - FLACSO Uruguay', 'flacso-uruguay');
             }
         }
 
@@ -778,7 +778,7 @@ if (!function_exists('flacso_section_hero_render')) {
                     </a>
                 <?php endif; ?>
 
-                <button class="fab-top" type="button" data-flacso-hero-top aria-label="<?php esc_attr_e('Ir arriba', 'flacso-main-page'); ?>">
+                <button class="fab-top" type="button" data-flacso-hero-top aria-label="<?php esc_attr_e('Ir arriba', 'flacso-uruguay'); ?>">
                     <i class="bi bi-arrow-up-short" aria-hidden="true"></i>
                 </button>
             </div>

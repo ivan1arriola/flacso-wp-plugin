@@ -427,7 +427,7 @@ function flacso_consultas_render_form( $attributes = array() ) {
 		$id_pagina = 0;
 	}
 	if ( ! $titulo_posgrado ) {
-		$titulo_posgrado = __( 'Posgrado destacado', 'flacso-consultas' );
+		$titulo_posgrado = __( 'Posgrado destacado', 'flacso-uruguay' );
 	}
 	if ( ! $url_actual ) {
 		$url_actual = home_url( '/' );
@@ -436,11 +436,11 @@ function flacso_consultas_render_form( $attributes = array() ) {
 	$form_variant    = sanitize_html_class( (string) $atts['form_variant'] );
 	$intro_text      = trim( (string) $atts['intro_text'] );
 	if ( $intro_text === '' ) {
-		$intro_text = __( 'Llená el formulario y recibí toda la información de cursada.', 'flacso-consultas' );
+		$intro_text = __( 'Llená el formulario y recibí toda la información de cursada.', 'flacso-uruguay' );
 	}
 	$heading_text = trim( (string) $atts['heading_text'] );
 	if ( $heading_text === '' ) {
-		$heading_text = __( 'Más Información', 'flacso-consultas' );
+		$heading_text = __( 'Más Información', 'flacso-uruguay' );
 	}
 	$offer_choices = flacso_consultas_build_offer_choices( $atts['offer_choices'] );
 	$is_dynamic_info_form = ! empty( $offer_choices );

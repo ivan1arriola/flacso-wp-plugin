@@ -24,13 +24,13 @@ class CPT_Eventos_Manager {
      */
     public static function register_post_type(): void {
         $labels = [
-            'name'               => __('Eventos', 'cpt-eventos'),
-            'singular_name'      => __('Evento', 'cpt-eventos'),
-            'add_new'            => __('Agregar nuevo', 'cpt-eventos'),
-            'add_new_item'       => __('Agregar nuevo evento', 'cpt-eventos'),
-            'edit_item'          => __('Editar evento', 'cpt-eventos'),
-            'new_item'           => __('Nuevo evento', 'cpt-eventos'),
-            'menu_name'          => __('Eventos', 'cpt-eventos'),
+            'name'               => __('Eventos', 'flacso-uruguay'),
+            'singular_name'      => __('Evento', 'flacso-uruguay'),
+            'add_new'            => __('Agregar nuevo', 'flacso-uruguay'),
+            'add_new_item'       => __('Agregar nuevo evento', 'flacso-uruguay'),
+            'edit_item'          => __('Editar evento', 'flacso-uruguay'),
+            'new_item'           => __('Nuevo evento', 'flacso-uruguay'),
+            'menu_name'          => __('Eventos', 'flacso-uruguay'),
         ];
 
         $args = [
@@ -54,7 +54,7 @@ class CPT_Eventos_Manager {
     public function add_meta_boxes(): void {
         add_meta_box(
             'cpt_evento_details',
-            __('Detalles del evento', 'cpt-eventos'),
+            __('Detalles del evento', 'flacso-uruguay'),
             [$this, 'render_meta_box'],
             'evento',
             'normal',
@@ -74,17 +74,17 @@ class CPT_Eventos_Manager {
 
         wp_nonce_field('cpt_evento_save', 'cpt_evento_nonce');
         ?>
-        <p><strong><?php esc_html_e('Inicio', 'cpt-eventos'); ?>:</strong></p>
+        <p><strong><?php esc_html_e('Inicio', 'flacso-uruguay'); ?>:</strong></p>
         <input type="date" name="evento_inicio_fecha" value="<?php echo esc_attr($inicio_fecha); ?>">
         <input type="time" name="evento_inicio_hora" value="<?php echo esc_attr($inicio_hora); ?>">
 
-        <p><strong><?php esc_html_e('Fin', 'cpt-eventos'); ?>:</strong></p>
+        <p><strong><?php esc_html_e('Fin', 'flacso-uruguay'); ?>:</strong></p>
         <input type="date" name="evento_fin_fecha" value="<?php echo esc_attr($fin_fecha); ?>">
         <input type="time" name="evento_fin_hora" value="<?php echo esc_attr($fin_hora); ?>">
 
         <p>
-            <label for="evento_display_title"><strong><?php esc_html_e('Nombre visible en la portada', 'cpt-eventos'); ?></strong></label><br>
-            <input type="text" id="evento_display_title" name="evento_display_title" value="<?php echo esc_attr($display_title); ?>" style="width:100%" placeholder="<?php esc_attr_e('Opcional; si se deja vacío se usará el título del evento', 'cpt-eventos'); ?>">
+            <label for="evento_display_title"><strong><?php esc_html_e('Nombre visible en la portada', 'flacso-uruguay'); ?></strong></label><br>
+            <input type="text" id="evento_display_title" name="evento_display_title" value="<?php echo esc_attr($display_title); ?>" style="width:100%" placeholder="<?php esc_attr_e('Opcional; si se deja vacío se usará el título del evento', 'flacso-uruguay'); ?>">
         </p>
         <?php
     }
@@ -133,7 +133,7 @@ class CPT_Eventos_Manager {
             return [
                 'id'     => $p->ID,
                 'titulo' => $p->post_title,
-                'tipo'   => $p->post_type === 'page' ? __('Página', 'cpt-eventos') : __('Post', 'cpt-eventos'),
+                'tipo'   => $p->post_type === 'page' ? __('Página', 'flacso-uruguay') : __('Post', 'flacso-uruguay'),
             ];
         }, $resultados);
 
@@ -146,8 +146,8 @@ class CPT_Eventos_Manager {
     public function add_visualizer_menu(): void {
         add_submenu_page(
             FLACSO_Admin_Menu::parent('edit.php?post_type=evento'),
-            __('Visualizador de Eventos', 'cpt-eventos'),
-            __('Visualizador', 'cpt-eventos'),
+            __('Visualizador de Eventos', 'flacso-uruguay'),
+            __('Visualizador', 'flacso-uruguay'),
             'edit_posts',
             'visualizador_eventos',
             [$this, 'render_visualizer']
@@ -166,10 +166,10 @@ class CPT_Eventos_Manager {
             'order'          => 'ASC',
         ]);
 
-        echo '<div class="wrap"><h1>' . esc_html__('Visualizador de Eventos', 'cpt-eventos') . '</h1>';
+        echo '<div class="wrap"><h1>' . esc_html__('Visualizador de Eventos', 'flacso-uruguay') . '</h1>';
 
         if (empty($eventos)) {
-            echo '<p>' . esc_html__('No hay eventos registrados.', 'cpt-eventos') . '</p></div>';
+            echo '<p>' . esc_html__('No hay eventos registrados.', 'flacso-uruguay') . '</p></div>';
             return;
         }
 
@@ -272,29 +272,29 @@ class CPT_Eventos_Manager {
 
             if ($duracion_dias >= 1 && $fin_fecha) {
                 echo '<p class="evento-meta">' . sprintf(
-                    esc_html__('Hasta el %s', 'cpt-eventos'),
+                    esc_html__('Hasta el %s', 'flacso-uruguay'),
                     esc_html(date_i18n('j F Y', strtotime($fin_fecha)))
                 ) . '</p>';
             }
 
             if ($faltan_dias !== null) {
                 if ($faltan_dias > 1) {
-                    echo '<p class="evento-tiempo">' . sprintf(esc_html__('Faltan %s días', 'cpt-eventos'), $faltan_dias) . '</p>';
+                    echo '<p class="evento-tiempo">' . sprintf(esc_html__('Faltan %s días', 'flacso-uruguay'), $faltan_dias) . '</p>';
                 } elseif ($faltan_dias === 1) {
-                    echo '<p class="evento-tiempo">' . esc_html__('Mañana', 'cpt-eventos') . '</p>';
+                    echo '<p class="evento-tiempo">' . esc_html__('Mañana', 'flacso-uruguay') . '</p>';
                 } elseif ($faltan_dias === 0) {
-                    echo '<p class="evento-tiempo">' . esc_html__('Hoy', 'cpt-eventos') . '</p>';
+                    echo '<p class="evento-tiempo">' . esc_html__('Hoy', 'flacso-uruguay') . '</p>';
                 } elseif ($faltan_dias < 0 && $fin_timestamp && $fin_timestamp > $hoy) {
-                    echo '<p class="evento-tiempo">' . esc_html__('En curso', 'cpt-eventos') . '</p>';
+                    echo '<p class="evento-tiempo">' . esc_html__('En curso', 'flacso-uruguay') . '</p>';
                 } else {
-                    echo '<p class="evento-tiempo">' . esc_html__('Finalizado', 'cpt-eventos') . '</p>';
+                    echo '<p class="evento-tiempo">' . esc_html__('Finalizado', 'flacso-uruguay') . '</p>';
                 }
             }
 
             echo '</div>';
             echo '<div class="evento-acciones">';
-            echo '<a href="' . esc_url(get_edit_post_link($evento->ID)) . '">' . esc_html__('Editar evento', 'cpt-eventos') . '</a> · ';
-            echo '<a href="' . esc_url(get_permalink($post_asociado)) . '" target="_blank" rel="noopener">' . esc_html__('Ver post asociado', 'cpt-eventos') . '</a>';
+            echo '<a href="' . esc_url(get_edit_post_link($evento->ID)) . '">' . esc_html__('Editar evento', 'flacso-uruguay') . '</a> · ';
+            echo '<a href="' . esc_url(get_permalink($post_asociado)) . '" target="_blank" rel="noopener">' . esc_html__('Ver post asociado', 'flacso-uruguay') . '</a>';
             echo '</div>';
             echo '</div>';
         }
@@ -536,18 +536,18 @@ class CPT_Eventos_Manager {
 
         echo '<div class="evento-visualizer-v2">';
         echo '<div class="evento-toolbar">';
-        echo '<span class="evento-chip is-primary">' . sprintf(esc_html__('En foco (en curso + 30 dias): %s', 'cpt-eventos'), number_format_i18n(count($proximos_destacados))) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En curso: %s', 'cpt-eventos'), number_format_i18n($count_en_curso)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En 7 dias: %s', 'cpt-eventos'), number_format_i18n($count_7_dias)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En 30 dias: %s', 'cpt-eventos'), number_format_i18n($count_30_dias)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('Mas adelante: %s', 'cpt-eventos'), number_format_i18n(count($proximos_mas_adelante))) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('Historico: %s', 'cpt-eventos'), number_format_i18n(count($historicos))) . '</span>';
+        echo '<span class="evento-chip is-primary">' . sprintf(esc_html__('En foco (en curso + 30 dias): %s', 'flacso-uruguay'), number_format_i18n(count($proximos_destacados))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En curso: %s', 'flacso-uruguay'), number_format_i18n($count_en_curso)) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En 7 dias: %s', 'flacso-uruguay'), number_format_i18n($count_7_dias)) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En 30 dias: %s', 'flacso-uruguay'), number_format_i18n($count_30_dias)) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('Mas adelante: %s', 'flacso-uruguay'), number_format_i18n(count($proximos_mas_adelante))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('Historico: %s', 'flacso-uruguay'), number_format_i18n(count($historicos))) . '</span>';
         echo '</div>';
 
         echo '<section class="evento-section">';
-        echo '<h2 class="evento-section-title">' . esc_html__('Lo que se viene (en curso + 30 dias)', 'cpt-eventos') . '</h2>';
+        echo '<h2 class="evento-section-title">' . esc_html__('Lo que se viene (en curso + 30 dias)', 'flacso-uruguay') . '</h2>';
         if (empty($proximos_destacados)) {
-            echo '<p class="evento-empty">' . esc_html__('No hay eventos cercanos en este momento.', 'cpt-eventos') . '</p>';
+            echo '<p class="evento-empty">' . esc_html__('No hay eventos cercanos en este momento.', 'flacso-uruguay') . '</p>';
         } else {
             echo '<div class="grid-eventos">';
             foreach ($proximos_destacados as $item) {
@@ -558,9 +558,9 @@ class CPT_Eventos_Manager {
         echo '</section>';
 
         echo '<details class="evento-historico">';
-        echo '<summary>' . sprintf(esc_html__('Ver mas adelante (%s)', 'cpt-eventos'), number_format_i18n(count($proximos_mas_adelante))) . '</summary>';
+        echo '<summary>' . sprintf(esc_html__('Ver mas adelante (%s)', 'flacso-uruguay'), number_format_i18n(count($proximos_mas_adelante))) . '</summary>';
         if (empty($proximos_mas_adelante)) {
-            echo '<p class="evento-empty">' . esc_html__('No hay eventos fuera de la ventana de 30 dias.', 'cpt-eventos') . '</p>';
+            echo '<p class="evento-empty">' . esc_html__('No hay eventos fuera de la ventana de 30 dias.', 'flacso-uruguay') . '</p>';
         } else {
             echo '<div class="grid-eventos">';
             foreach ($proximos_mas_adelante as $item) {
@@ -571,9 +571,9 @@ class CPT_Eventos_Manager {
         echo '</details>';
 
         echo '<details class="evento-historico">';
-        echo '<summary>' . sprintf(esc_html__('Ver historico (%s)', 'cpt-eventos'), number_format_i18n(count($historicos))) . '</summary>';
+        echo '<summary>' . sprintf(esc_html__('Ver historico (%s)', 'flacso-uruguay'), number_format_i18n(count($historicos))) . '</summary>';
         if (empty($historicos)) {
-            echo '<p class="evento-empty">' . esc_html__('No hay eventos historicos para mostrar.', 'cpt-eventos') . '</p>';
+            echo '<p class="evento-empty">' . esc_html__('No hay eventos historicos para mostrar.', 'flacso-uruguay') . '</p>';
         } else {
             echo '<div class="grid-eventos">';
             foreach ($historicos as $item) {
@@ -602,7 +602,7 @@ class CPT_Eventos_Manager {
             : null;
 
         $status_key = 'sin_fecha';
-        $status_label = esc_html__('Sin fecha', 'cpt-eventos');
+        $status_label = esc_html__('Sin fecha', 'flacso-uruguay');
         $priority = 99;
         $grupo = 'historico';
 
@@ -612,17 +612,17 @@ class CPT_Eventos_Manager {
                 if ($faltan_dias > 1) {
                     $status_key = 'proximo';
                     $status_label = sprintf(
-                        esc_html__('Faltan %s dias', 'cpt-eventos'),
+                        esc_html__('Faltan %s dias', 'flacso-uruguay'),
                         number_format_i18n($faltan_dias)
                     );
                     $priority = 3;
                 } elseif (1 === $faltan_dias) {
                     $status_key = 'manana';
-                    $status_label = esc_html__('Manana', 'cpt-eventos');
+                    $status_label = esc_html__('Manana', 'flacso-uruguay');
                     $priority = 2;
                 } else {
                     $status_key = 'hoy';
-                    $status_label = esc_html__('Hoy', 'cpt-eventos');
+                    $status_label = esc_html__('Hoy', 'flacso-uruguay');
                     $priority = 1;
                 }
             } elseif (
@@ -631,16 +631,16 @@ class CPT_Eventos_Manager {
             ) {
                 $grupo = 'proximos';
                 $status_key = 'hoy';
-                $status_label = esc_html__('Hoy', 'cpt-eventos');
+                $status_label = esc_html__('Hoy', 'flacso-uruguay');
                 $priority = 1;
             } elseif ($fin_timestamp && $fin_timestamp > $hoy) {
                 $grupo = 'proximos';
                 $status_key = 'en_curso';
-                $status_label = esc_html__('En curso', 'cpt-eventos');
+                $status_label = esc_html__('En curso', 'flacso-uruguay');
                 $priority = 0;
             } else {
                 $status_key = 'finalizado';
-                $status_label = esc_html__('Finalizado', 'cpt-eventos');
+                $status_label = esc_html__('Finalizado', 'flacso-uruguay');
             }
         }
 
@@ -712,7 +712,7 @@ class CPT_Eventos_Manager {
             $fin_timestamp = is_int($item['fin_timestamp']) ? (int) $item['fin_timestamp'] : null;
             if ($fin_timestamp) {
                 echo '<p class="evento-meta">' . sprintf(
-                    esc_html__('Hasta el %s', 'cpt-eventos'),
+                    esc_html__('Hasta el %s', 'flacso-uruguay'),
                     esc_html(date_i18n('j F Y', $fin_timestamp))
                 ) . '</p>';
             }
@@ -721,8 +721,8 @@ class CPT_Eventos_Manager {
         echo '<p class="evento-tiempo"><span class="evento-tiempo-badge">' . esc_html((string) $item['status_label']) . '</span></p>';
         echo '</div>';
         echo '<div class="evento-acciones">';
-        echo '<a href="' . esc_url(get_edit_post_link((int) $item['evento_id'])) . '">' . esc_html__('Editar evento', 'cpt-eventos') . '</a> · ';
-        echo '<a href="' . esc_url(get_permalink((int) $item['evento_id'])) . '" target="_blank" rel="noopener">' . esc_html__('Ver evento', 'cpt-eventos') . '</a>';
+        echo '<a href="' . esc_url(get_edit_post_link((int) $item['evento_id'])) . '">' . esc_html__('Editar evento', 'flacso-uruguay') . '</a> · ';
+        echo '<a href="' . esc_url(get_permalink((int) $item['evento_id'])) . '" target="_blank" rel="noopener">' . esc_html__('Ver evento', 'flacso-uruguay') . '</a>';
         echo '</div>';
         echo '</article>';
     }

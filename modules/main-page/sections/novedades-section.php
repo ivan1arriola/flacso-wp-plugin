@@ -24,7 +24,7 @@ if (!function_exists('flacso_section_novedades_render')) {
         <section class="flacso-novedades-section position-relative" id="<?php echo esc_attr($unique_id); ?>">
             <div class="flacso-content-shell">
                 <header class="flacso-novedades-header">
-                    <h2><?php esc_html_e('Novedades', 'flacso-main-page'); ?></h2>
+                    <h2><?php esc_html_e('Novedades', 'flacso-uruguay'); ?></h2>
                 </header>
             </div>
             
@@ -77,8 +77,8 @@ if (!function_exists('flacso_section_novedades_render')) {
                 return;
             }
 
-            const loadingText = '<?php echo esc_js(__('Actualizando novedades…', 'flacso-main-page')); ?>';
-            const errorText = '<?php echo esc_js(__('No pudimos cargar las novedades. Intenta nuevamente.', 'flacso-main-page')); ?>';
+            const loadingText = '<?php echo esc_js(__('Actualizando novedades…', 'flacso-uruguay')); ?>';
+            const errorText = '<?php echo esc_js(__('No pudimos cargar las novedades. Intenta nuevamente.', 'flacso-uruguay')); ?>';
             let statusEl = null;
             let requestController = null;
 
@@ -295,7 +295,7 @@ if (!function_exists('flacso_section_novedades_destacadas_render')) {
             <div class="flacso-content-shell">
                 <?php if ($show_heading): ?>
                 <div class="flacso-novedades-3d__heading mb-4">
-                    <h2 class="h3 mb-0"><?php esc_html_e('Novedades destacadas', 'flacso-main-page'); ?></h2>
+                    <h2 class="h3 mb-0"><?php esc_html_e('Novedades destacadas', 'flacso-uruguay'); ?></h2>
                 </div>
                 <?php endif; ?>
 
@@ -319,7 +319,7 @@ if (!function_exists('flacso_section_novedades_destacadas_render')) {
                         $excerpt_id = 'novedad-excerpt-' . $post_id;
                         ?>
                             <article class="flacso-novedades-3d__card" role="article" aria-labelledby="<?php echo esc_attr($heading_id); ?>" aria-describedby="<?php echo esc_attr($excerpt_id); ?>">
-                                <a href="<?php echo esc_url($post_link); ?>" class="flacso-novedades-3d__image-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-main-page'), $post_title)); ?>">
+                                <a href="<?php echo esc_url($post_link); ?>" class="flacso-novedades-3d__image-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-uruguay'), $post_title)); ?>">
                                     <?php if ($image_id) : ?>
                                         <?php
                                         echo wp_get_attachment_image(
@@ -349,7 +349,7 @@ if (!function_exists('flacso_section_novedades_destacadas_render')) {
                                     <footer class="flacso-novedades-3d__meta">
                                         <time datetime="<?php echo esc_attr($post_date_iso); ?>"><?php echo esc_html($post_date_human); ?></time>
                                         <a href="<?php echo esc_url($post_link); ?>" class="flacso-novedades-3d__read-more">
-                                            <?php esc_html_e('Leer noticia', 'flacso-main-page'); ?>
+                                            <?php esc_html_e('Leer noticia', 'flacso-uruguay'); ?>
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                                         </a>
                                     </footer>
@@ -362,12 +362,12 @@ if (!function_exists('flacso_section_novedades_destacadas_render')) {
                 </div>
 
                 <div class="flacso-novedades-3d__navigation">
-                    <button class="flacso-novedades-3d__arrow" type="button" data-flacso-carousel-prev aria-label="<?php esc_attr_e('Novedad anterior', 'flacso-main-page'); ?>">
+                    <button class="flacso-novedades-3d__arrow" type="button" data-flacso-carousel-prev aria-label="<?php esc_attr_e('Novedad anterior', 'flacso-uruguay'); ?>">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
                     </button>
-                    <div class="flacso-novedades-3d__dots" aria-label="<?php esc_attr_e('Selector de novedades', 'flacso-main-page'); ?>"></div>
+                    <div class="flacso-novedades-3d__dots" aria-label="<?php esc_attr_e('Selector de novedades', 'flacso-uruguay'); ?>"></div>
                     <span class="flacso-novedades-3d__counter" aria-live="polite">1 / <?php echo esc_html(count($posts)); ?></span>
-                    <button class="flacso-novedades-3d__arrow" type="button" data-flacso-carousel-next aria-label="<?php esc_attr_e('Siguiente novedad', 'flacso-main-page'); ?>">
+                    <button class="flacso-novedades-3d__arrow" type="button" data-flacso-carousel-next aria-label="<?php esc_attr_e('Siguiente novedad', 'flacso-uruguay'); ?>">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                     </button>
                 </div>
@@ -1325,23 +1325,23 @@ if (!function_exists('flacso_section_novedades_buscador_render')) {
     function flacso_section_novedades_buscador_render($nonce = null) {
         $nonce = $nonce ?: wp_create_nonce('flacso_section_novedades_nonce');
         ob_start(); ?>
-        <div class="flacso-novedades-search" role="search" aria-label="<?php esc_attr_e('Búsqueda de contenidos', 'flacso-main-page'); ?>">
+        <div class="flacso-novedades-search" role="search" aria-label="<?php esc_attr_e('Búsqueda de contenidos', 'flacso-uruguay'); ?>">
             <form class="row g-3 align-items-start" action="<?php echo esc_url(home_url('/')); ?>" method="get" data-novedades-search-form data-nonce="<?php echo esc_attr($nonce); ?>" novalidate>
                 <div class="col-12 col-lg-9">
                     <div class="input-group" data-field-wrapper>
                         <span class="input-group-text" id="flacso-search-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
-                        <input type="search" name="s" class="form-control" placeholder="<?php esc_attr_e('Buscar…', 'flacso-main-page'); ?>" autocomplete="off" inputmode="search" aria-label="<?php esc_attr_e('Buscar en páginas y entradas', 'flacso-main-page'); ?>" aria-describedby="flacso-search-icon" />
-                        <button type="reset" class="btn btn-outline-secondary d-none" data-clear aria-label="<?php esc_attr_e('Limpiar búsqueda', 'flacso-main-page'); ?>"><i class="bi bi-x-lg"></i></button>
+                        <input type="search" name="s" class="form-control" placeholder="<?php esc_attr_e('Buscar…', 'flacso-uruguay'); ?>" autocomplete="off" inputmode="search" aria-label="<?php esc_attr_e('Buscar en páginas y entradas', 'flacso-uruguay'); ?>" aria-describedby="flacso-search-icon" />
+                        <button type="reset" class="btn btn-outline-secondary d-none" data-clear aria-label="<?php esc_attr_e('Limpiar búsqueda', 'flacso-uruguay'); ?>"><i class="bi bi-x-lg"></i></button>
                     </div>
                 </div>
                 <div class="col-12 col-lg-3 d-flex gap-2 justify-content-lg-end">
-                    <button type="submit" class="btn btn-success px-4" data-submit><?php esc_html_e('Buscar', 'flacso-main-page'); ?></button>
-                    <button type="button" class="btn btn-link" data-reset-all><?php esc_html_e('Reiniciar', 'flacso-main-page'); ?></button>
+                    <button type="submit" class="btn btn-success px-4" data-submit><?php esc_html_e('Buscar', 'flacso-uruguay'); ?></button>
+                    <button type="button" class="btn btn-link" data-reset-all><?php esc_html_e('Reiniciar', 'flacso-uruguay'); ?></button>
                 </div>
                 <div class="col-12">
                     <div class="list-group novedades-search-results" data-novedades-search-results role="list" aria-live="polite" aria-atomic="false">
                         <div class="list-group-item text-muted py-3" data-placeholder>
-                            <i class="bi bi-search me-2" aria-hidden="true"></i><?php esc_html_e('Teclea al menos dos letras para buscar en páginas y entradas.', 'flacso-main-page'); ?>
+                            <i class="bi bi-search me-2" aria-hidden="true"></i><?php esc_html_e('Teclea al menos dos letras para buscar en páginas y entradas.', 'flacso-uruguay'); ?>
                         </div>
                     </div>
                 </div>
@@ -1358,13 +1358,13 @@ if (!function_exists('flacso_section_novedades_buscador_render')) {
             const ajaxUrl = '<?php echo esc_url(admin_url('admin-ajax.php', 'relative')); ?>';
             const nonce = form.dataset.nonce || '';
             const fallbackBase = '<?php echo esc_js(home_url('/')); ?>';
-            const fallbackLabel = '<?php echo esc_js(__('Ver resultados completos', 'flacso-main-page')); ?>';
-            const searchEmptyText = '<?php echo esc_js(__('Sin resultados', 'flacso-main-page')); ?>';
-            const searchErrorText = '<?php echo esc_js(__('Error de conexión', 'flacso-main-page')); ?>';
+            const fallbackLabel = '<?php echo esc_js(__('Ver resultados completos', 'flacso-uruguay')); ?>';
+            const searchEmptyText = '<?php echo esc_js(__('Sin resultados', 'flacso-uruguay')); ?>';
+            const searchErrorText = '<?php echo esc_js(__('Error de conexión', 'flacso-uruguay')); ?>';
             let controller;let debounce;let keyboardIndex=-1;
-            const placeholderMarkup = '<div class="list-group-item text-muted py-3"><i class="bi bi-search me-2" aria-hidden="true"></i><?php echo esc_js(__('Teclea al menos dos letras para buscar en páginas y entradas.', 'flacso-main-page')); ?></div>';
+            const placeholderMarkup = '<div class="list-group-item text-muted py-3"><i class="bi bi-search me-2" aria-hidden="true"></i><?php echo esc_js(__('Teclea al menos dos letras para buscar en páginas y entradas.', 'flacso-uruguay')); ?></div>';
             const setPlaceholder = () => {if(!results)return;results.innerHTML = placeholderMarkup;form.classList.remove('has-results');};
-            const showLoading = () => {if(!results)return;results.innerHTML='<div class="list-group-item py-3 fw-semibold"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><?php echo esc_js(__('Buscando…', 'flacso-main-page')); ?></div>';};
+            const showLoading = () => {if(!results)return;results.innerHTML='<div class="list-group-item py-3 fw-semibold"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><?php echo esc_js(__('Buscando…', 'flacso-uruguay')); ?></div>';};
             const buildFallbackUrl = (term) => {const params=new URLSearchParams();if(term){params.append('s',term);}const sep=fallbackBase.includes('?')?'&':'?';return fallbackBase+sep+params.toString();};
             const renderPlaceholderState=(term,message,extraClass)=>{if(!results)return;results.innerHTML='<div class="list-group-item py-3 novedades-search-'+extraClass+'"><i class="bi bi-search me-2" aria-hidden="true"></i>'+message+'<p class="mb-0"><a class="link-primary" href="'+buildFallbackUrl(term)+'">'+fallbackLabel+'</a></p></div>';form.classList.remove('has-results');};
             const getResultItems=()=>Array.from(results.querySelectorAll('.search-result-item'));
@@ -1395,12 +1395,12 @@ if (!function_exists('flacso_section_novedades_buscador_render_v2')) {
         <div id="<?php echo esc_attr($search_id); ?>"
              class="flacso-novedades-search-v2"
              role="search"
-             aria-label="<?php esc_attr_e('Buscar en novedades', 'flacso-main-page'); ?>"
+             aria-label="<?php esc_attr_e('Buscar en novedades', 'flacso-uruguay'); ?>"
              data-nonce="<?php echo esc_attr($nonce); ?>"
              data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php', 'relative')); ?>">
             <form class="flacso-novedades-search-v2__form" data-novedades-search-form-v2 novalidate>
                 <label class="flacso-novedades-search-v2__label" for="<?php echo esc_attr($search_id . '-input'); ?>">
-                    <?php esc_html_e('Buscar en novedades', 'flacso-main-page'); ?>
+                    <?php esc_html_e('Buscar en novedades', 'flacso-uruguay'); ?>
                 </label>
                 <div class="flacso-novedades-search-v2__controls">
                     <div class="flacso-novedades-search-v2__field">
@@ -1410,20 +1410,20 @@ if (!function_exists('flacso_section_novedades_buscador_render_v2')) {
                             type="search"
                             name="novedades_q"
                             class="flacso-novedades-search-v2__input"
-                            placeholder="<?php esc_attr_e('Escribe tema, titulo o palabra clave', 'flacso-main-page'); ?>"
+                            placeholder="<?php esc_attr_e('Escribe tema, titulo o palabra clave', 'flacso-uruguay'); ?>"
                             autocomplete="off"
                             inputmode="search"
                             aria-describedby="<?php echo esc_attr($search_id . '-help'); ?>" />
                     </div>
                     <button type="submit" class="flacso-novedades-search-v2__btn flacso-novedades-search-v2__btn--primary" data-search-submit>
-                        <?php esc_html_e('Buscar', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Buscar', 'flacso-uruguay'); ?>
                     </button>
                     <button type="button" class="flacso-novedades-search-v2__btn flacso-novedades-search-v2__btn--ghost" data-search-clear>
-                        <?php esc_html_e('Limpiar', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Limpiar', 'flacso-uruguay'); ?>
                     </button>
                 </div>
                 <p id="<?php echo esc_attr($search_id . '-help'); ?>" class="flacso-novedades-search-v2__help">
-                    <?php esc_html_e('Minimo 2 caracteres. El filtro se aplica al listado de novedades.', 'flacso-main-page'); ?>
+                    <?php esc_html_e('Minimo 2 caracteres. El filtro se aplica al listado de novedades.', 'flacso-uruguay'); ?>
                 </p>
                 <div class="flacso-novedades-search-v2__status" data-search-status aria-live="polite"></div>
             </form>
@@ -1589,12 +1589,12 @@ if (!function_exists('flacso_section_novedades_buscador_render_v2')) {
             let lastAppliedTerm = null;
 
             const messages = {
-                loading: '<?php echo esc_js(__('Actualizando novedades...', 'flacso-main-page')); ?>',
-                minChars: '<?php echo esc_js(__('Escribe al menos 2 caracteres para buscar.', 'flacso-main-page')); ?>',
-                done: '<?php echo esc_js(__('Listado actualizado.', 'flacso-main-page')); ?>',
-                cleared: '<?php echo esc_js(__('Filtro limpiado, mostrando todas las novedades.', 'flacso-main-page')); ?>',
-                missingList: '<?php echo esc_js(__('No se encontro el listado de novedades para aplicar el filtro.', 'flacso-main-page')); ?>',
-                failed: '<?php echo esc_js(__('No pudimos actualizar novedades. Intenta nuevamente.', 'flacso-main-page')); ?>',
+                loading: '<?php echo esc_js(__('Actualizando novedades...', 'flacso-uruguay')); ?>',
+                minChars: '<?php echo esc_js(__('Escribe al menos 2 caracteres para buscar.', 'flacso-uruguay')); ?>',
+                done: '<?php echo esc_js(__('Listado actualizado.', 'flacso-uruguay')); ?>',
+                cleared: '<?php echo esc_js(__('Filtro limpiado, mostrando todas las novedades.', 'flacso-uruguay')); ?>',
+                missingList: '<?php echo esc_js(__('No se encontro el listado de novedades para aplicar el filtro.', 'flacso-uruguay')); ?>',
+                failed: '<?php echo esc_js(__('No pudimos actualizar novedades. Intenta nuevamente.', 'flacso-uruguay')); ?>',
             };
 
             const findListWrapper = () => document.querySelector('[data-novedades-list]');
@@ -2148,7 +2148,7 @@ if (!function_exists('flacso_section_novedades_render_list_markup')) {
         ob_start();
 
         if (empty($posts)) {
-            echo '<div class="alert alert-info text-center p-4 mb-4">' . esc_html__('No hay novedades para mostrar.', 'flacso-main-page') . '</div>';
+            echo '<div class="alert alert-info text-center p-4 mb-4">' . esc_html__('No hay novedades para mostrar.', 'flacso-uruguay') . '</div>';
         } else {
             ?>
             <div class="novedades-grid">
@@ -2167,7 +2167,7 @@ if (!function_exists('flacso_section_novedades_render_list_markup')) {
             if ($view_url !== '') : ?>
                 <div class="novedades-view">
                     <a class="novedades-view__link" href="<?php echo esc_url($view_url); ?>">
-                        <?php esc_html_e('Ver todas las novedades', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Ver todas las novedades', 'flacso-uruguay'); ?>
                     </a>
                 </div>
             <?php
@@ -2189,9 +2189,9 @@ if (!function_exists('flacso_section_novedades_admin_menu_render')) {
         $highlighted = flacso_section_novedades_get_sticky_posts(6);
 
         ob_start(); ?>
-        <div class="flacso-novedades-admin" data-nonce="<?php echo esc_attr($nonce); ?>" aria-label="<?php esc_attr_e('Administrar noticias fijadas', 'flacso-main-page'); ?>">
+        <div class="flacso-novedades-admin" data-nonce="<?php echo esc_attr($nonce); ?>" aria-label="<?php esc_attr_e('Administrar noticias fijadas', 'flacso-uruguay'); ?>">
             <div class="flacso-novedades-admin-highlights">
-                <h3><?php esc_html_e('Destacadas', 'flacso-main-page'); ?></h3>
+                <h3><?php esc_html_e('Destacadas', 'flacso-uruguay'); ?></h3>
                 <?php if (!empty($highlighted)) : ?>
                 <div class="flacso-novedades-admin-list" data-novedades-order-list>
                     <?php foreach ($highlighted as $index => $post) : ?>
@@ -2199,22 +2199,22 @@ if (!function_exists('flacso_section_novedades_admin_menu_render')) {
                     <?php endforeach; ?>
                 </div>
                 <?php else : ?>
-                    <p class="text-muted"><?php esc_html_e('No hay novedades destacadas.', 'flacso-main-page'); ?></p>
+                    <p class="text-muted"><?php esc_html_e('No hay novedades destacadas.', 'flacso-uruguay'); ?></p>
                 <?php endif; ?>
             </div>
             <div class="flacso-novedades-admin-search" role="search">
-                <label class="screen-reader-text" for="flacso-novedades-search"><?php esc_html_e('Buscar novedades', 'flacso-main-page'); ?></label>
+                <label class="screen-reader-text" for="flacso-novedades-search"><?php esc_html_e('Buscar novedades', 'flacso-uruguay'); ?></label>
                 <div class="flacso-novedades-search-field">
                     <input id="flacso-novedades-search"
                            data-novedades-search-input
                            type="search"
                            class="regular-text"
-                           placeholder="<?php esc_attr_e('Buscar novedades…', 'flacso-main-page'); ?>"
+                           placeholder="<?php esc_attr_e('Buscar novedades…', 'flacso-uruguay'); ?>"
                            autocomplete="off">
-                    <span class="flacso-novedades-search-hint"><?php esc_html_e('Escribe para buscar artículos', 'flacso-main-page'); ?></span>
+                    <span class="flacso-novedades-search-hint"><?php esc_html_e('Escribe para buscar artículos', 'flacso-uruguay'); ?></span>
                 </div>
                 <div class="flacso-novedades-search-results" data-novedades-search-results>
-                    <p class="text-muted small"><?php esc_html_e('Resultados aparecerán aquí y podrás fijarlos o desfijarlos.', 'flacso-main-page'); ?></p>
+                    <p class="text-muted small"><?php esc_html_e('Resultados aparecerán aquí y podrás fijarlos o desfijarlos.', 'flacso-uruguay'); ?></p>
                 </div>
             </div>
         </div>
@@ -2241,13 +2241,13 @@ if (!function_exists('flacso_section_novedades_admin_render_post_item')) {
                     <button type="button"
                             class="flacso-novedades-order-action"
                             data-order-action="up"
-                            aria-label="<?php esc_attr_e('Mover arriba', 'flacso-main-page'); ?>">
+                            aria-label="<?php esc_attr_e('Mover arriba', 'flacso-uruguay'); ?>">
                         <span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span>
                     </button>
                     <button type="button"
                             class="flacso-novedades-order-action"
                             data-order-action="down"
-                            aria-label="<?php esc_attr_e('Mover abajo', 'flacso-main-page'); ?>">
+                            aria-label="<?php esc_attr_e('Mover abajo', 'flacso-uruguay'); ?>">
                         <span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>
                     </button>
                 <?php endif; ?>
@@ -2256,7 +2256,7 @@ if (!function_exists('flacso_section_novedades_admin_render_post_item')) {
                         data-post-id="<?php echo esc_attr($post->ID); ?>"
                         data-sticky="<?php echo $is_sticky ? '1' : '0'; ?>"
                         aria-pressed="<?php echo $is_sticky ? 'true' : 'false'; ?>">
-                    <?php echo $is_sticky ? esc_html__('Desfijar', 'flacso-main-page') : esc_html__('Fijar', 'flacso-main-page'); ?>
+                    <?php echo $is_sticky ? esc_html__('Desfijar', 'flacso-uruguay') : esc_html__('Fijar', 'flacso-uruguay'); ?>
                 </button>
             </div>
         </div>
@@ -2332,14 +2332,14 @@ if (!function_exists('flacso_section_novedades_render_post_card')) {
             <div class="card" style="transition-delay: <?php echo intval($delay); ?>ms">
                 <div class="card-img-container">
                     <?php if ($has_thumbnail && $image_url) : ?>
-                        <a href="<?php echo esc_url($post_link); ?>" class="card-img-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-main-page'), $post_title)); ?>">
+                        <a href="<?php echo esc_url($post_link); ?>" class="card-img-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-uruguay'), $post_title)); ?>">
                             <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr($post_title); ?>" loading="lazy">
                         </a>
                     <?php else : ?>
-                        <a href="<?php echo esc_url($post_link); ?>" class="card-img-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-main-page'), $post_title)); ?>">
+                        <a href="<?php echo esc_url($post_link); ?>" class="card-img-link" aria-label="<?php echo esc_attr(sprintf(__('Leer mas: %s', 'flacso-uruguay'), $post_title)); ?>">
                             <div class="novedades-placeholder">
                                 <i class="bi bi-newspaper display-5" aria-hidden="true"></i>
-                                <span class="visually-hidden"><?php esc_html_e('Noticia sin imagen', 'flacso-main-page'); ?></span>
+                                <span class="visually-hidden"><?php esc_html_e('Noticia sin imagen', 'flacso-uruguay'); ?></span>
                             </div>
                         </a>
                     <?php endif; ?>
@@ -2435,20 +2435,20 @@ if (!function_exists('flacso_section_novedades_toggle_sticky_ajax')) {
 
         $post_id = isset($_POST['post_id']) ? absint($_POST['post_id']) : 0;
         if (!$post_id) {
-            wp_send_json_error(__('Noticia inválida.', 'flacso-main-page'), 400);
+            wp_send_json_error(__('Noticia inválida.', 'flacso-uruguay'), 400);
         }
 
         $post = get_post($post_id);
         if (!$post) {
-            wp_send_json_error(__('Noticia inválida.', 'flacso-main-page'), 404);
+            wp_send_json_error(__('Noticia inválida.', 'flacso-uruguay'), 404);
         }
 
         if ($post->post_type !== 'post' || !has_category('novedades', $post_id)) {
-            wp_send_json_error(__('Solo se pueden fijar publicaciones de la categoría Novedades.', 'flacso-main-page'), 400);
+            wp_send_json_error(__('Solo se pueden fijar publicaciones de la categoría Novedades.', 'flacso-uruguay'), 400);
         }
 
         if (!current_user_can('edit_post', $post_id)) {
-            wp_send_json_error(__('No tienes permisos para modificar esta noticia.', 'flacso-main-page'), 403);
+            wp_send_json_error(__('No tienes permisos para modificar esta noticia.', 'flacso-uruguay'), 403);
         }
 
         $sticky = isset($_POST['sticky']) && $_POST['sticky'] === '1';
@@ -2476,7 +2476,7 @@ if (!function_exists('flacso_section_novedades_toggle_sticky_ajax')) {
 
         wp_send_json_success([
             'is_sticky' => is_sticky($post_id) ? 1 : 0,
-            'message' => $sticky ? __('Noticia fijada.', 'flacso-main-page') : __('Noticia desfijada.', 'flacso-main-page'),
+            'message' => $sticky ? __('Noticia fijada.', 'flacso-uruguay') : __('Noticia desfijada.', 'flacso-uruguay'),
         ]);
     }
 }
@@ -2487,7 +2487,7 @@ if (!function_exists('flacso_section_novedades_save_highlight_order_ajax')) {
         check_ajax_referer('flacso_section_novedades_admin', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('No tienes permisos para reordenar novedades.', 'flacso-main-page'), 403);
+            wp_send_json_error(__('No tienes permisos para reordenar novedades.', 'flacso-uruguay'), 403);
         }
 
         $order = isset($_POST['order']) ? array_map('absint', (array) $_POST['order']) : [];
@@ -2538,7 +2538,7 @@ if (!function_exists('flacso_section_novedades_admin_search_ajax')) {
         check_ajax_referer('flacso_section_novedades_admin', 'nonce');
 
         if (!current_user_can('edit_posts')) {
-            wp_send_json_error(__('No tienes permisos para buscar novedades.', 'flacso-main-page'), 403);
+            wp_send_json_error(__('No tienes permisos para buscar novedades.', 'flacso-uruguay'), 403);
         }
 
         $search_term = sanitize_text_field($_POST['search_term'] ?? '');
@@ -2560,7 +2560,7 @@ if (!function_exists('flacso_section_novedades_admin_search_ajax')) {
         $query = new WP_Query($args);
         if (!$query->have_posts()) {
             wp_send_json_success([
-                'html' => '<p class="text-muted small">' . esc_html__('No se encontraron resultados.', 'flacso-main-page') . '</p>',
+                'html' => '<p class="text-muted small">' . esc_html__('No se encontraron resultados.', 'flacso-uruguay') . '</p>',
             ]);
         }
 

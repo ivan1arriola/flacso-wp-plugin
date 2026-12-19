@@ -76,8 +76,8 @@ class Flacso_Listar_Paginas_Block {
 
         register_block_type(self::BLOCK_NAME, [
             'api_version' => 2,
-            'title' => __('Listado de paginas (posgrados)', 'flacso-main-page'),
-            'description' => __('Muestra las paginas hijas de una pagina padre.', 'flacso-main-page'),
+            'title' => __('Listado de paginas (posgrados)', 'flacso-uruguay'),
+            'description' => __('Muestra las paginas hijas de una pagina padre.', 'flacso-uruguay'),
             'category' => 'flacso-uruguay',
             'icon' => 'index-card',
             'keywords' => ['posgrados', 'grid', 'paginas'],
@@ -140,7 +140,7 @@ class Flacso_Listar_Paginas_Block {
         }
 
         return '<div class="notice notice-error"><p>'
-            . esc_html__('No se pudo renderizar el bloque de listado de paginas.', 'flacso-main-page')
+            . esc_html__('No se pudo renderizar el bloque de listado de paginas.', 'flacso-uruguay')
             . '</p></div>';
     }
 

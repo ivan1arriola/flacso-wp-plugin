@@ -8,7 +8,7 @@ if (!function_exists('dp_rest_check_cap')) {
         if (!is_user_logged_in()) {
             return new WP_Error(
                 'rest_forbidden',
-                __('Autenticacion requerida.', 'flacso-posgrados-docentes'),
+                __('Autenticacion requerida.', 'flacso-uruguay'),
                 ['status' => rest_authorization_required_code()]
             );
         }
@@ -16,7 +16,7 @@ if (!function_exists('dp_rest_check_cap')) {
         if (!current_user_can($cap)) {
             return new WP_Error(
                 'rest_forbidden',
-                __('No tienes permisos suficientes.', 'flacso-posgrados-docentes'),
+                __('No tienes permisos suficientes.', 'flacso-uruguay'),
                 ['status' => 403]
             );
         }
@@ -212,7 +212,7 @@ if (!function_exists('dp_rest_get_docente')) {
         $doc_id = (int) $request['id'];
         $post = get_post($doc_id);
         if (!$post || $post->post_type !== 'docente') {
-            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-posgrados-docentes'), ['status' => 404]);
+            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-uruguay'), ['status' => 404]);
         }
 
         return new WP_REST_Response(dp_rest_build_docente_payload($post), 200);
@@ -242,7 +242,7 @@ if (!function_exists('dp_rest_create_docente')) {
         // Generar el post_title limpio (solo Nombre + Apellido)
         $title = trim($nombre . ' ' . $apellido);
         if ($title === '') {
-            return new WP_Error('dp_docente_missing_title', __('Debes enviar al menos nombre y apellido.', 'flacso-posgrados-docentes'), ['status' => 400]);
+            return new WP_Error('dp_docente_missing_title', __('Debes enviar al menos nombre y apellido.', 'flacso-uruguay'), ['status' => 400]);
         }
         
         $slug = ($slug !== '') ? $slug : sanitize_title($title);
@@ -299,7 +299,7 @@ if (!function_exists('dp_rest_update_docente')) {
         $doc_id = (int) $request['id'];
         $post = get_post($doc_id);
         if (!$post || $post->post_type !== 'docente') {
-            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-posgrados-docentes'), ['status' => 404]);
+            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-uruguay'), ['status' => 404]);
         }
 
         $params = dp_rest_get_payload($request);
@@ -391,7 +391,7 @@ if (!function_exists('dp_rest_delete_docente')) {
         $result = wp_delete_post($doc_id, $force);
 
         if (!$result) {
-            return new WP_Error('dp_docente_delete_failed', __('No se pudo eliminar el perfil.', 'flacso-posgrados-docentes'), ['status' => 400]);
+            return new WP_Error('dp_docente_delete_failed', __('No se pudo eliminar el perfil.', 'flacso-uruguay'), ['status' => 400]);
         }
 
         return new WP_REST_Response(['deleted' => true, 'id' => $doc_id], 200);

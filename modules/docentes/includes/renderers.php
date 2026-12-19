@@ -200,17 +200,17 @@ function dp_cv_docente_texto($atts = []) {
     }
 
     if (!$doc_id) {
-        return __('⚠️ Selecciona un perfil en el bloque.', 'flacso-posgrados-docentes');
+        return __('⚠️ Selecciona un perfil en el bloque.', 'flacso-uruguay');
     }
 
     $post = get_post($doc_id);
     if (!$post || $post->post_type !== 'docente') {
-        return __('❌ El perfil seleccionado no existe.', 'flacso-posgrados-docentes');
+        return __('❌ El perfil seleccionado no existe.', 'flacso-uruguay');
     }
 
     $cv = (string) get_post_meta($doc_id, 'cv', true);
     if (!$cv) {
-        return __('ℹ️ No hay CV disponible para este perfil.', 'flacso-posgrados-docentes');
+        return __('ℹ️ No hay CV disponible para este perfil.', 'flacso-uruguay');
     }
 
     return esc_html(wp_strip_all_tags($cv));
@@ -442,12 +442,12 @@ function flacso_render_docente_profile($atts = []) {
     }
 
     if (!$doc_id) {
-        return '<div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . esc_html__('Selecciona un perfil en el bloque.', 'flacso-posgrados-docentes') . '</div>';
+        return '<div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . esc_html__('Selecciona un perfil en el bloque.', 'flacso-uruguay') . '</div>';
     }
 
     $doc = get_post($doc_id);
     if (!$doc || $doc->post_type !== 'docente') {
-        return '<div class="alert alert-danger" role="alert"><i class="bi bi-x-circle-fill me-2" aria-hidden="true"></i>' . esc_html__('No se encontró el perfil especificado.', 'flacso-posgrados-docentes') . '</div>';
+        return '<div class="alert alert-danger" role="alert"><i class="bi bi-x-circle-fill me-2" aria-hidden="true"></i>' . esc_html__('No se encontró el perfil especificado.', 'flacso-uruguay') . '</div>';
     }
 
     $heading = strtolower((string) $atts['heading']);
@@ -479,7 +479,7 @@ function flacso_render_docente_profile($atts = []) {
     }
 
     $cv_raw     = isset($meta['cv'][0]) ? (string) $meta['cv'][0] : '';
-    $cv_html    = $cv_raw !== '' ? dp_safe_cv_html((strpos($cv_raw, '<p>') === false) ? wpautop($cv_raw) : $cv_raw) : '<em>' . esc_html__('CV no disponible', 'flacso-posgrados-docentes') . '</em>';
+    $cv_html    = $cv_raw !== '' ? dp_safe_cv_html((strpos($cv_raw, '<p>') === false) ? wpautop($cv_raw) : $cv_raw) : '<em>' . esc_html__('CV no disponible', 'flacso-uruguay') . '</em>';
     $avatar_html = dp_avatar_markup($doc_id, $heading_name, 168, 'mx-sm-0 mx-auto');
     $heading_id = 'docente-nombre-' . $doc_id;
 
@@ -505,8 +505,8 @@ function flacso_render_docente_profile($atts = []) {
             <?php if (current_user_can('edit_post', $doc_id)): ?>
               <div class="mt-3 d-print-none">
                 <a class="btn btn-sm btn-palette2" href="<?php echo esc_url(get_edit_post_link($doc_id, '')); ?>" target="_blank" rel="noopener"
-                                     aria-label="<?php echo esc_attr(sprintf(__('Editar ficha de %s', 'flacso-posgrados-docentes'), $heading_name)); ?>">
-                  <i class="bi bi-pencil me-1" aria-hidden="true"></i><span aria-hidden="true"><?php esc_html_e('Editar', 'flacso-posgrados-docentes'); ?></span>
+                                     aria-label="<?php echo esc_attr(sprintf(__('Editar ficha de %s', 'flacso-uruguay'), $heading_name)); ?>">
+                  <i class="bi bi-pencil me-1" aria-hidden="true"></i><span aria-hidden="true"><?php esc_html_e('Editar', 'flacso-uruguay'); ?></span>
                 </a>
               </div>
             <?php endif; ?>

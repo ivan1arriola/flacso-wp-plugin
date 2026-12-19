@@ -144,19 +144,19 @@ if (!function_exists('flacso_section_eventos_get_items')) {
                 $is_running = ($inicio_dt <= $now_dt && $fin_dt_filter >= $now_dt);
 
                 if ($is_running || $dias_restantes <= 0) {
-                    $status = __('Hoy', 'flacso-main-page');
+                    $status = __('Hoy', 'flacso-uruguay');
                     $status_class = 'is-today';
                 } elseif ($dias_restantes === 1) {
-                    $status = __('Mañana', 'flacso-main-page');
+                    $status = __('Mañana', 'flacso-uruguay');
                     $status_class = 'is-tomorrow';
                 } elseif ($dias_restantes > 1) {
                     $status = sprintf(
-                        _n('Falta %s día', 'Faltan %s días', $dias_restantes, 'flacso-main-page'),
+                        _n('Falta %s día', 'Faltan %s días', $dias_restantes, 'flacso-uruguay'),
                         number_format_i18n($dias_restantes)
                     );
                     $status_class = 'is-future';
                 } else {
-                    $status = __('En curso', 'flacso-main-page');
+                    $status = __('En curso', 'flacso-uruguay');
                     $status_class = 'is-running';
                 }
 
@@ -190,7 +190,7 @@ if (!function_exists('flacso_section_eventos_get_items')) {
                 }
 
                 $display_day = date_i18n('j', $inicio_dt->getTimestamp());
-                $month = sprintf(__('de %s', 'flacso-main-page'), $month_name);
+                $month = sprintf(__('de %s', 'flacso-uruguay'), $month_name);
                 $hora_legible = $inicio_hora
                     ? wp_date(get_option('time_format') ?: 'H:i', $inicio_dt->getTimestamp())
                     : '';
@@ -204,13 +204,13 @@ if (!function_exists('flacso_section_eventos_get_items')) {
                 $duration_hours = (int) ceil($diff_secs / 3600);
                 if ($duration_hours > 0 && $duration_hours < 24) {
                     $duration_label = sprintf(
-                        _n('Dura %s hora', 'Dura %s horas', $duration_hours, 'flacso-main-page'),
+                        _n('Dura %s hora', 'Dura %s horas', $duration_hours, 'flacso-uruguay'),
                         number_format_i18n($duration_hours)
                     );
                 } elseif ($duration_hours >= 24) {
                     $duration_days = max(1, (int) ceil($diff_secs / 86400));
                     $duration_label = sprintf(
-                        _n('Dura %s día', 'Dura %s días', $duration_days, 'flacso-main-page'),
+                        _n('Dura %s día', 'Dura %s días', $duration_days, 'flacso-uruguay'),
                         number_format_i18n($duration_days)
                     );
                 }
@@ -363,10 +363,10 @@ if (!function_exists('flacso_section_eventos_render')) {
                 $is_running     = ($inicio_dt <= $now_dt && $fin_dt_filter >= $now_dt);
 
                 if ($is_running || $dias_restantes <= 0) {
-                    $status       = __('Hoy', 'flacso-main-page');
+                    $status       = __('Hoy', 'flacso-uruguay');
                     $status_class = 'is-today';
                 } elseif ($dias_restantes === 1) {
-                    $status       = __('Mañana', 'flacso-main-page');
+                    $status       = __('Mañana', 'flacso-uruguay');
                     $status_class = 'is-tomorrow';
                 } elseif ($dias_restantes > 1) {
                     $status       = sprintf(
@@ -374,13 +374,13 @@ if (!function_exists('flacso_section_eventos_render')) {
                             'Falta %s día',
                             'Faltan %s días',
                             $dias_restantes,
-                            'flacso-main-page'
+                            'flacso-uruguay'
                         ),
                         number_format_i18n($dias_restantes)
                     );
                     $status_class = 'is-future';
                 } else {
-                    $status       = __('En curso', 'flacso-main-page');
+                    $status       = __('En curso', 'flacso-uruguay');
                     $status_class = 'is-running';
                 }
 
@@ -415,7 +415,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                 }
 
                 $display_day  = date_i18n('j', $inicio_dt->getTimestamp());
-                $month        = sprintf(__('de %s', 'flacso-main-page'), $month_name);
+                $month        = sprintf(__('de %s', 'flacso-uruguay'), $month_name);
                 $hora_legible = $inicio_hora
                     ? wp_date(get_option('time_format') ?: 'H:i', $inicio_dt->getTimestamp())
                     : '';
@@ -435,7 +435,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                                 'Dura %s hora',
                                 'Dura %s horas',
                                 $duration_hours,
-                                'flacso-main-page'
+                                'flacso-uruguay'
                             ),
                             number_format_i18n($duration_hours)
                         );
@@ -446,7 +446,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                                 'Dura %s día',
                                 'Dura %s días',
                                 $duration_days,
-                                'flacso-main-page'
+                                'flacso-uruguay'
                             ),
                             number_format_i18n($duration_days)
                         );
@@ -488,7 +488,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                 <div class="flacso-content-shell">
                     <header class="flacso-home-block__header flc-eventos-grid__header">
                         <h2 class="flc-eventos-grid__title" id="<?php echo esc_attr($section_id); ?>">
-                            <?php esc_html_e('Próximos eventos', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Próximos eventos', 'flacso-uruguay'); ?>
                         </h2>
                     </header>
 
@@ -528,7 +528,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                                 </div>
                                 <a class="flc-eventos-hero-card__link"
                                    href="<?php echo esc_url($item['link']); ?>"
-                                   aria-label="<?php echo esc_attr(sprintf(__('Ver detalle del evento %s', 'flacso-main-page'), $item['title'])); ?>"></a>
+                                   aria-label="<?php echo esc_attr(sprintf(__('Ver detalle del evento %s', 'flacso-uruguay'), $item['title'])); ?>"></a>
                             </article>
                             <?php endforeach; ?>
                         </div>
@@ -582,7 +582,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                                     </div>
                                     <a class="evento-card__link"
                                        href="<?php echo esc_url($item['link']); ?>"
-                                       aria-label="<?php echo esc_attr(sprintf(__('Ver detalle del evento %s', 'flacso-main-page'), $item['title'])); ?>"></a>
+                                       aria-label="<?php echo esc_attr(sprintf(__('Ver detalle del evento %s', 'flacso-uruguay'), $item['title'])); ?>"></a>
                                 </article>
                             <?php endforeach; ?>
                         </div>

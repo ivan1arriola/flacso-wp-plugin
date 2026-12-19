@@ -13,7 +13,7 @@ function flacso_lista_seminarios_render($atts): string {
         'posts_per_page' => 6,
         'mostrar_fechas' => true,
         'mostrar_boton' => true,
-        'texto_boton' => __('Ver más información', 'flacso-main-page'),
+        'texto_boton' => __('Ver más información', 'flacso-uruguay'),
     ], $atts, 'lista_seminarios');
 
     return '<div class="seminarios-wrapper"><div class="seminarios-container">'
@@ -28,7 +28,7 @@ function flacso_generar_seminarios_combinados_html(int $offset = 0, array $atts 
     $limit = max(1, absint($atts['posts_per_page'] ?? 6));
     $show_dates = rest_sanitize_boolean($atts['mostrar_fechas'] ?? true);
     $show_button = rest_sanitize_boolean($atts['mostrar_boton'] ?? true);
-    $button_text = sanitize_text_field((string) ($atts['texto_boton'] ?? __('Ver más información', 'flacso-main-page')));
+    $button_text = sanitize_text_field((string) ($atts['texto_boton'] ?? __('Ver más información', 'flacso-uruguay')));
 
     // Filtrar y deduplicar ANTES de paginar. El estado de cada Edición
     // prevalece sobre su fecha futura y sobre la preinscripción habilitada.
