@@ -6,6 +6,7 @@
  *   php migrate_academic_v7.php --dry-run
  *   php migrate_academic_v7.php --apply
  */
+// phpcs:disable WordPress.Security.EscapeOutput -- Script de consola: la salida no es HTML.
 
 declare(strict_types=1);
 

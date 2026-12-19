@@ -26,6 +26,7 @@ function sanitize_text_field($v) { return trim(strip_tags((string) $v)); }
 function sanitize_textarea_field($v) { return trim(strip_tags((string) $v)); }
 function sanitize_email($v) { return trim((string) $v); }
 function esc_url_raw($v) { return trim((string) $v); }
+function wp_unslash($v) { return is_array($v) ? array_map("wp_unslash", $v) : stripslashes((string) $v); }
 function wp_kses_post($v) { return (string) $v; }
 function wp_specialchars_decode($v, $q = 0) { return (string) $v; }
 function get_bloginfo($k = '') { return 'FLACSO Uruguay'; }

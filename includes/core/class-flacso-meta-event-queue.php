@@ -76,6 +76,7 @@ final class FLACSO_Meta_Event_Queue {
 
         // A bounded number of rows prevents unlimited disk growth under bot traffic.
         // The rate limiter remains the first line of defence.
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Nombre de tabla fijo del plugin.
         $size = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . self::table());
         if ($size >= 5000) {
             return false;
@@ -110,6 +111,7 @@ final class FLACSO_Meta_Event_Queue {
             return;
         }
 
+        // phpcs:disable WordPress.DB.PreparedSQL -- La tabla es un nombre fijo y los ID pasan por intval.
         try {
             // Expire stale events rather than retaining personal data indefinitely.
             $wpdb->query($wpdb->prepare(
@@ -180,6 +182,7 @@ final class FLACSO_Meta_Event_Queue {
         } finally {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock_name));
         }
+        // phpcs:enable WordPress.DB.PreparedSQL
     }
 }
 FLACSO_Meta_Event_Queue::init();

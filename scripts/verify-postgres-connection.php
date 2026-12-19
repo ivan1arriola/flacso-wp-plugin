@@ -12,6 +12,7 @@
  *
  * @package FLACSO_Uruguay
  */
+// phpcs:disable WordPress.Security.EscapeOutput -- Script de consola: la salida no es HTML.
 
 // No usar declare(strict_types=1): WP-CLI ejecuta `wp eval-file` mediante
 // eval(), donde PHP rechaza una declaración strict_types aunque el archivo
@@ -264,6 +265,7 @@ function flacso_run_postgres_verification(?PDO $injected_pdo = null, bool $verbo
 }
 
 // Ejecución directa vía CLI o WP-CLI
+// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Ruta del propio script en consola; solo se compara con __FILE__.
 $is_direct_cli = (php_sapi_name() === 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVER['SCRIPT_FILENAME']) === __FILE__);
 $is_argv_cli   = (php_sapi_name() === 'cli' && isset($argv[0]) && realpath($argv[0]) === __FILE__);
 $is_wp_cli     = defined('WP_CLI') && WP_CLI;

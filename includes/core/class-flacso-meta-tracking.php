@@ -100,6 +100,8 @@ class FLACSO_Meta_Tracking {
             wp_send_json_success(['sent' => false, 'reason' => 'disabled']);
         }
 
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- Medición pública: la página se sirve desde caché y un nonce vencería. Se controla origen y frecuencia.
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput -- sanitize_event_name, decode_params y sanitize_meta_browser_id quitan barras y validan.
         $event_name = self::sanitize_event_name($_POST['event_name'] ?? '');
         $event_id = sanitize_text_field((string) wp_unslash($_POST['event_id'] ?? ''));
         $event_source_url = esc_url_raw((string) wp_unslash($_POST['event_source_url'] ?? ''));
@@ -109,6 +111,7 @@ class FLACSO_Meta_Tracking {
         $event_type = sanitize_key((string) wp_unslash($_POST['event_type'] ?? 'track'));
         $user_data_raw = self::decode_params($_POST['user_data'] ?? '');
         $external_id = sanitize_text_field((string) wp_unslash($_POST['external_id'] ?? ''));
+        // phpcs:enable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
 
         if ($event_name === '') {
             wp_send_json_error(['message' => 'invalid_event_name'], 400);
@@ -318,10 +321,12 @@ class FLACSO_Meta_Tracking {
         echo "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 ";
         // Apaga los eventos automáticos de Meta (SubscribedButtonClick): el plugin envía los suyos.
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Valor codificado con wp_json_encode.
         echo 'fbq("set","autoConfig",false,' . $pixel_id . ");
-"; // phpcs:ignore WordPress.Security.EscapeOutput
+";
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Valor codificado con wp_json_encode.
         echo 'fbq("init",' . $pixel_id . ");window.__flacsoMetaInitialized=true;
-"; // phpcs:ignore WordPress.Security.EscapeOutput
+";
         echo "</script>
 <!-- End Meta Pixel Code -->
 ";
@@ -393,15 +398,15 @@ class FLACSO_Meta_Tracking {
     private static function get_settings(): array {
         if (class_exists('FLACSO_Integrations_Settings') && is_callable(['FLACSO_Integrations_Settings', 'get_meta_settings'])) {
             $settings = FLACSO_Integrations_Settings::get_meta_settings();
-            
+
             // Only apply test_event_code if it is explicitly present in the current session (via cookie or query param)
             // or if we are executing an administrator action in the dashboard (like testing the connection).
             if (!empty($settings['test_event_code'])) {
                 $configured_code = $settings['test_event_code'];
                 $has_cookie = !empty($_COOKIE['flacso_meta_test_event_code']) && $_COOKIE['flacso_meta_test_event_code'] === $configured_code;
-                $has_get_param = !empty($_GET['test_event_code']) && preg_replace('/[^A-Za-z0-9]/', '', (string) $_GET['test_event_code']) === $configured_code;
+                $has_get_param = !empty($_GET['test_event_code']) && preg_replace('/[^A-Za-z0-9]/', '', sanitize_text_field(wp_unslash($_GET['test_event_code']))) === $configured_code;
                 $is_admin_action = is_admin() && (!function_exists('wp_doing_ajax') || !wp_doing_ajax());
-                
+
                 if (!$has_cookie && !$has_get_param && !$is_admin_action) {
                     $settings['test_event_code'] = '';
                 }
@@ -483,12 +488,14 @@ class FLACSO_Meta_Tracking {
         if (!empty($context['fbp'])) {
             $user_data['fbp'] = self::sanitize_meta_browser_id($context['fbp'], 'fbp');
         } elseif (!empty($_COOKIE['_fbp'])) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitize_meta_browser_id quita barras y valida el formato.
             $user_data['fbp'] = self::sanitize_meta_browser_id($_COOKIE['_fbp'], 'fbp');
         }
 
         if (!empty($context['fbc'])) {
             $user_data['fbc'] = self::sanitize_meta_browser_id($context['fbc'], 'fbc');
         } elseif (!empty($_COOKIE['_fbc'])) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitize_meta_browser_id quita barras y valida el formato.
             $user_data['fbc'] = self::sanitize_meta_browser_id($_COOKIE['_fbc'], 'fbc');
         } else {
             $pixel_id = self::get_settings()['pixel_id'] ?? '';
@@ -606,7 +613,7 @@ class FLACSO_Meta_Tracking {
      * El fbclid se usa exactamente como viene en la URL, sin modificar.
      */
     private static function build_fbc_from_fbclid(string $pixel_id): string {
-        $fbclid = trim((string) ($_GET['fbclid'] ?? ''));
+        $fbclid = sanitize_text_field(wp_unslash($_GET['fbclid'] ?? ''));
         if ($fbclid === '' || $pixel_id === '') {
             return '';
         }
@@ -720,7 +727,7 @@ class FLACSO_Meta_Tracking {
                 continue;
             }
 
-            $host = wp_parse_url((string) wp_unslash($_SERVER[$header]), PHP_URL_HOST);
+            $host = wp_parse_url(sanitize_text_field(wp_unslash($_SERVER[$header])), PHP_URL_HOST);
             if (is_string($host) && $host !== '' && strcasecmp($host, $site_host) !== 0) {
                 return false;
             }
@@ -756,7 +763,7 @@ class FLACSO_Meta_Tracking {
         $domain = defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : '';
 
         if (isset($_GET['test_event_code'])) {
-            $code = preg_replace('/[^A-Za-z0-9]/', '', (string) $_GET['test_event_code']);
+            $code = preg_replace('/[^A-Za-z0-9]/', '', sanitize_text_field(wp_unslash($_GET['test_event_code'])));
             if ($code !== '') {
                 setcookie('flacso_meta_test_event_code', $code, time() + 7200, $path, $domain, is_ssl(), true);
                 $_COOKIE['flacso_meta_test_event_code'] = $code;

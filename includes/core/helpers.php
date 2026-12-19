@@ -45,7 +45,7 @@ if (!function_exists('flacso_is_rest_request')) {
             return false;
         }
 
-        $request_path = wp_parse_url((string) wp_unslash($_SERVER['REQUEST_URI']), PHP_URL_PATH);
+        $request_path = wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH);
         if (!is_string($request_path)) {
             return false;
         }
@@ -79,7 +79,7 @@ if (!function_exists('flacso_is_maintenance_request')) {
  */
 if (!function_exists('flacso_get_user_ip')) {
     function flacso_get_user_ip() {
-        $remote_addr = isset($_SERVER['REMOTE_ADDR']) ? trim((string) $_SERVER['REMOTE_ADDR']) : '';
+        $remote_addr = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
         if (!filter_var($remote_addr, FILTER_VALIDATE_IP)) {
             return 'unknown';
         }
@@ -91,15 +91,15 @@ if (!function_exists('flacso_get_user_ip')) {
         if ($via_proxy) {
             foreach (array('HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR') as $key) {
                 if (!empty($_SERVER[$key])) {
-                    $ip = trim(current(explode(',', (string) $_SERVER[$key])));
+                    $ip = trim(current(explode(',', sanitize_text_field(wp_unslash($_SERVER[$key])))));
                     if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                        return sanitize_text_field($ip);
+                        return $ip;
                     }
                 }
             }
         }
 
-        return sanitize_text_field($remote_addr);
+        return $remote_addr;
     }
 }
 
@@ -148,13 +148,13 @@ if (!function_exists('flacso_safe_require')) {
     function flacso_safe_require(string $path): bool {
         $path = ltrim($path, '/');
         $full_path = FLACSO_URUGUAY_PATH . $path;
-        
+
         if (!file_exists($full_path)) {
             error_log("[FLACSO] Archivo no encontrado: $path");
             FLACSO_Error_Notifier::report("Archivo no encontrado: $path", __FILE__, __LINE__, 'loader');
             return false;
         }
-        
+
         try {
             require_once $full_path;
             return true;

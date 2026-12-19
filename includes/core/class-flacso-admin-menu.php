@@ -218,7 +218,7 @@ JS;
             return 'post-new.php?post_type=' . $type;
         }
         if (self::in_consultas()) {
-            return 'admin.php?page=' . sanitize_key(wp_unslash($_GET['page']));
+            return 'admin.php?page=' . sanitize_key(wp_unslash($_GET['page'] ?? ''));
         }
         return $submenu_file;
     }

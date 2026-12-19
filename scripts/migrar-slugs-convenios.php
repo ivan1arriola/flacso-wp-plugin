@@ -9,6 +9,7 @@
  *
  * El modo va como argumento posicional porque `wp eval-file` rechaza banderas que no declara.
  */
+// phpcs:disable WordPress.Security.EscapeOutput -- Script de consola: la salida no es HTML.
 
 if (!defined('ABSPATH')) {
     exit;

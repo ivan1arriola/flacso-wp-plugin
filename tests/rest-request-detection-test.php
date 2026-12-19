@@ -12,6 +12,7 @@ function wp_parse_url(string $url, int $component = -1) { return parse_url($url,
 function trailingslashit(string $value): string { return rtrim($value, '/\\') . '/'; }
 function rest_get_url_prefix(): string { return 'wp-json'; }
 function wp_unslash($value) { return $value; }
+function esc_url_raw(string $value): string { return $value; }
 
 require dirname(__DIR__) . '/includes/core/helpers.php';
 

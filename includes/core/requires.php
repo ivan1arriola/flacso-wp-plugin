@@ -16,6 +16,7 @@ if (!function_exists('flacso_require')) {
         $relative_path = ltrim($relative_path, '/');
         $full_path = FLACSO_URUGUAY_PATH . $relative_path;
         if (!file_exists($full_path)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje para el registro de errores, no para HTML.
             throw new RuntimeException('Archivo obligatorio no encontrado: ' . $relative_path);
         }
         require_once $full_path;

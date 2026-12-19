@@ -369,9 +369,8 @@ class FLACSO_Integrations_Settings {
     public static function get_redirect_url_from_request(array $args = [], string $default_url = ''): string {
         $base_url = $default_url !== '' ? $default_url : self::get_page_url();
 
-        $requested = isset($_POST['redirect_to'])
-            ? esc_url_raw(wp_unslash($_POST['redirect_to']))
-            : '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Quien llama ya verificó el nonce; la URL se valida abajo.
+        $requested = esc_url_raw(wp_unslash($_POST['redirect_to'] ?? ''));
 
         if ($requested !== '') {
             $validated = wp_validate_redirect($requested, '');
