@@ -66,7 +66,7 @@ class FLACSO_GA4_Measurement_Protocol {
      * Arma el cuerpo del pedido. Sin cookie `_ga` (gtag bloqueado) usa un client_id estable
      * derivado del identificador externo del navegador, para que igual cuente como usuario.
      */
-    public static function build_payload(string $meta_event_name, string $event_id, array $params, string $ga_cookie, string $session_cookie, string $external_id): array {
+    public static function build_payload(string $meta_event_name, string $event_id, array $params, string $ga_cookie, string $session_cookie, string $external_id, string $page_location = ''): array {
         $name = self::ga4_name_for($meta_event_name);
         if ($name === '') {
             return [];
@@ -89,6 +89,11 @@ class FLACSO_GA4_Measurement_Protocol {
             if (isset($params[$key]) && is_scalar($params[$key]) && (string) $params[$key] !== '') {
                 $event_params[$key] = substr((string) $params[$key], 0, 100);
             }
+        }
+        // Sin consulta: GA4 necesita la página y el host, no los parámetros.
+        $page_location = (string) strtok($page_location, '?#');
+        if ($page_location !== '') {
+            $event_params['page_location'] = $page_location;
         }
         $session_id = self::session_id_from_cookie($session_cookie);
         if ($session_id !== '') {
@@ -118,7 +123,7 @@ class FLACSO_GA4_Measurement_Protocol {
     }
 
     /** Punto de entrada desde el manejador AJAX, con las cookies de la petición. */
-    public static function track_from_request(string $meta_event_name, string $event_id, array $params, string $external_id): bool {
+    public static function track_from_request(string $meta_event_name, string $event_id, array $params, string $external_id, string $page_location = ''): bool {
         if (!self::is_enabled() || self::ga4_name_for($meta_event_name) === '') {
             return false;
         }
@@ -129,6 +134,6 @@ class FLACSO_GA4_Measurement_Protocol {
         if (isset($_COOKIE[$cookie_name])) {
             $session_cookie = sanitize_text_field(wp_unslash((string) $_COOKIE[$cookie_name]));
         }
-        return self::send(self::build_payload($meta_event_name, $event_id, $params, $ga_cookie, $session_cookie, $external_id));
+        return self::send(self::build_payload($meta_event_name, $event_id, $params, $ga_cookie, $session_cookie, $external_id, $page_location));
     }
 }

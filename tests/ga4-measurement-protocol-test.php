@@ -26,5 +26,8 @@ $fallback = $C::build_payload('SubmitApplication', 'evt-2', [], '', '', 'ext-abc
 ga4mp_assert(preg_match('/^\d+\.\d+$/', $fallback['client_id']) === 1, 'client_id derivado sin _ga');
 ga4mp_assert($C::build_payload('Lead', 'e', [], '', '', '') === [], 'sin _ga ni id externo no se envía');
 ga4mp_assert($C::build_payload('PageView', 'e', [], 'GA1.1.1.2', '', 'x') === [], 'evento no mapeado');
+$page = $C::build_payload('Lead', 'e', [], 'GA1.1.1.2', '', 'x', 'https://flacso.edu.uy/gracias/?utm_source=ig&fbclid=abc');
+ga4mp_assert($page['events'][0]['params']['page_location'] === 'https://flacso.edu.uy/gracias/', 'página sin consulta');
+ga4mp_assert(!isset($p['events'][0]['params']['page_location']), 'sin URL no inventa página');
 ga4mp_assert($C::is_enabled() === false, 'desactivado sin constantes');
 echo "OK\n";

@@ -104,6 +104,9 @@ jobs:
       - name: Run inquiry confirmation client regression
         run: node tests/inquiry-confirmation-client-test.js
 
+      - name: Run Meta tracking client tests
+        run: node tests/meta-tracking-client-test.js
+
       - name: Build plugin ZIP artifact
         shell: bash
         run: |

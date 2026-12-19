@@ -21,7 +21,7 @@
     var params = new URLSearchParams(window.location.search);
     var found = {};
     KEYS.forEach(function (key) {
-      var value = (params.get(key) || '').trim().slice(0, 200);
+      var value = (params.get(key) || '').trim().slice(0, key === 'fbclid' ? 500 : 200); // los fbclid reales superan 200
       if (value) found[key] = value;
     });
     if (!Object.keys(found).length) return read();
