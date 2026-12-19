@@ -15,14 +15,14 @@ class Flacso_AJAX_Settings {
 
         // Verificar permisos
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-main-page')]);
+            wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-uruguay')]);
         }
 
         $section = isset($_POST['section']) ? sanitize_text_field($_POST['section']) : '';
         $data = isset($_POST['data']) ? (array) $_POST['data'] : [];
 
         if (empty($section)) {
-            wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-main-page')]);
+            wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-uruguay')]);
         }
 
         // Sanitizar datos según el tipo de sección
@@ -45,7 +45,7 @@ class Flacso_AJAX_Settings {
             }
 
             wp_send_json_success([
-                'message' => __('Anuncio superior guardado exitosamente.', 'flacso-main-page'),
+                'message' => __('Anuncio superior guardado exitosamente.', 'flacso-uruguay'),
                 'section' => $section,
                 'timestamp' => current_time('mysql'),
             ]);
@@ -90,14 +90,14 @@ class Flacso_AJAX_Settings {
 
             wp_send_json_success([
                 'message' => sprintf(
-                    __('%s guardado exitosamente.', 'flacso-main-page'),
+                    __('%s guardado exitosamente.', 'flacso-uruguay'),
                     ucfirst(str_replace('_', ' ', $section))
                 ),
                 'section' => $section,
                 'timestamp' => current_time('mysql'),
             ]);
         } else {
-            wp_send_json_error(['message' => __('Error al guardar los datos.', 'flacso-main-page')]);
+            wp_send_json_error(['message' => __('Error al guardar los datos.', 'flacso-uruguay')]);
         }
     }
 

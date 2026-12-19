@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
  * Manejador AJAX simplificado para guardar secciones FLACSO
  */
 class Flacso_AJAX_Handler {
-    
+
     public static function init(): void {
         add_action('wp_ajax_flacso_save_section', [__CLASS__, 'save_section']);
     }
@@ -17,19 +17,19 @@ class Flacso_AJAX_Handler {
         try {
             // Validar nonce
             if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'flacso-settings-ajax')) {
-                wp_send_json_error(['message' => __('Token de seguridad inválido.', 'flacso-main-page')]);
+                wp_send_json_error(['message' => __('Token de seguridad inválido.', 'flacso-uruguay')]);
             }
 
             // Validar permisos
             if (!current_user_can('manage_options')) {
-                wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-main-page')]);
+                wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-uruguay')]);
             }
 
             // Obtener datos
             $section = isset($_POST['section']) ? sanitize_text_field($_POST['section']) : '';
-            
+
             if (empty($section)) {
-                wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-main-page')]);
+                wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-uruguay')]);
             }
 
             // Compilar datos de la sección desde el array principal (hero, posgrados, etc.)
@@ -62,16 +62,16 @@ class Flacso_AJAX_Handler {
 
             if ($saved || $current_settings === get_option(Flacso_Main_Page_Settings::OPTION_KEY)) {
                 wp_cache_delete(Flacso_Main_Page_Settings::OPTION_KEY, 'options');
-                
+
                 wp_send_json_success([
                     'message' => sprintf(
-                        __('%s guardado correctamente.', 'flacso-main-page'),
+                        __('%s guardado correctamente.', 'flacso-uruguay'),
                         ucfirst(str_replace('_', ' ', $section))
                     ),
                     'section' => $section,
                 ]);
             } else {
-                wp_send_json_error(['message' => __('Error al guardar los datos en la base de datos.', 'flacso-main-page')]);
+                wp_send_json_error(['message' => __('Error al guardar los datos en la base de datos.', 'flacso-uruguay')]);
             }
 
         } catch (Exception $e) {
@@ -85,16 +85,16 @@ class Flacso_AJAX_Handler {
         if (is_array($value)) {
             return '';
         }
-        
+
         // Detectar tipo de campo por el valor
         if (filter_var($value, FILTER_VALIDATE_URL)) {
             return esc_url_raw($value);
         }
-        
+
         if ($value === '0' || $value === '1' || $value === 'on' || $value === 'off') {
             return $value;
         }
-        
+
         return sanitize_text_field($value);
     }
 

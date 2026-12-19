@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 add_filter('block_categories_all', function($categories) {
     $slugs = wp_list_pluck($categories, 'slug');
     $custom = [
-        'flacso-uruguay' => __('FLACSO Uruguay', 'flacso-posgrados-docentes'),
+        'flacso-uruguay' => __('FLACSO Uruguay', 'flacso-uruguay'),
     ];
 
     foreach ($custom as $slug => $label) {
@@ -200,7 +200,7 @@ function dp_docentes_lista_block($attributes = [], $content = '', $block = null)
     }
 
     ob_start();
-    echo '<div class="docentes-lista-completa" role="list" aria-label="' . esc_attr__('Listado de docentes', 'flacso-posgrados-docentes') . '">';
+    echo '<div class="docentes-lista-completa" role="list" aria-label="' . esc_attr__('Listado de docentes', 'flacso-uruguay') . '">';
 
     $i = 0;
     while ($q->have_posts()) {
@@ -238,12 +238,12 @@ function dp_docentes_lista_block($attributes = [], $content = '', $block = null)
                                 <?php endif; ?>
                             </div>
                             <div class="d-flex gap-2">
-                                <a href="<?php echo esc_url(get_permalink($id)); ?>" class="btn btn-outline-secondary btn-sm" aria-label="<?php echo esc_attr(sprintf(__('Ver perfil de %s', 'flacso-posgrados-docentes'), $display_name)); ?>">
-                                    <i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden"><?php esc_html_e('Ver perfil', 'flacso-posgrados-docentes'); ?></span>
+                                <a href="<?php echo esc_url(get_permalink($id)); ?>" class="btn btn-outline-secondary btn-sm" aria-label="<?php echo esc_attr(sprintf(__('Ver perfil de %s', 'flacso-uruguay'), $display_name)); ?>">
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden"><?php esc_html_e('Ver perfil', 'flacso-uruguay'); ?></span>
                                 </a>
                                 <?php if (current_user_can('edit_post', $id)): ?>
-                                    <a href="<?php echo esc_url(get_edit_post_link($id, '')); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-palette2 d-print-none" aria-label="<?php echo esc_attr(sprintf(__('Editar docente: %s', 'flacso-posgrados-docentes'), $display_name)); ?>">
-                                        <i class="bi bi-pencil me-1" aria-hidden="true"></i><span aria-hidden="true"><?php esc_html_e('Editar docente', 'flacso-posgrados-docentes'); ?></span>
+                                    <a href="<?php echo esc_url(get_edit_post_link($id, '')); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-palette2 d-print-none" aria-label="<?php echo esc_attr(sprintf(__('Editar docente: %s', 'flacso-uruguay'), $display_name)); ?>">
+                                        <i class="bi bi-pencil me-1" aria-hidden="true"></i><span aria-hidden="true"><?php esc_html_e('Editar docente', 'flacso-uruguay'); ?></span>
                                     </a>
                                 <?php endif; ?>
                             </div>
@@ -256,7 +256,7 @@ function dp_docentes_lista_block($attributes = [], $content = '', $block = null)
                                 ?>
                             </div>
                         <?php else: ?>
-                            <p class="text-muted"><em><?php esc_html_e('No hay informacion curricular disponible.', 'flacso-posgrados-docentes'); ?></em></p>
+                            <p class="text-muted"><em><?php esc_html_e('No hay informacion curricular disponible.', 'flacso-uruguay'); ?></em></p>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -311,12 +311,12 @@ function dp_cv_docente_bloques($attributes = []) {
     }
 
     if (!$doc_id) {
-        return '<div class="dp-cv-docente-block__placeholder">' . esc_html__('Selecciona un perfil en el bloque.', 'flacso-posgrados-docentes') . '</div>';
+        return '<div class="dp-cv-docente-block__placeholder">' . esc_html__('Selecciona un perfil en el bloque.', 'flacso-uruguay') . '</div>';
     }
 
     $docente = get_post($doc_id);
     if (!$docente || $docente->post_type !== 'docente') {
-        return '<div class="dp-cv-docente-block__placeholder">' . esc_html__('El perfil seleccionado no existe.', 'flacso-posgrados-docentes') . '</div>';
+        return '<div class="dp-cv-docente-block__placeholder">' . esc_html__('El perfil seleccionado no existe.', 'flacso-uruguay') . '</div>';
     }
 
     $nombre = function_exists('dp_nombre_completo') ? dp_nombre_completo($docente->ID, true) : get_the_title($docente);
@@ -448,7 +448,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
 
     ob_start();
     ?>
-    <section class="flacso-doc-consistente" aria-label="<?php esc_attr_e('Docentes', 'flacso-posgrados-docentes'); ?>">
+    <section class="flacso-doc-consistente" aria-label="<?php esc_attr_e('Docentes', 'flacso-uruguay'); ?>">
         <div class="fdc-wrap">
             <div class="fdc-title">
                 <<?php echo esc_html($level); ?>>
@@ -457,7 +457,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
             </div>
 
             <?php if (!$ids) : ?>
-                <div style="padding:22px 18px;text-align:center;color:#666;"><?php esc_html_e('No se seleccionaron docentes.', 'flacso-posgrados-docentes'); ?></div>
+                <div style="padding:22px 18px;text-align:center;color:#666;"><?php esc_html_e('No se seleccionaron docentes.', 'flacso-uruguay'); ?></div>
             <?php else : ?>
                 <?php
                 $q = new WP_Query([
@@ -470,7 +470,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
                 ]);
                 ?>
                 <?php if (!$q->have_posts()) : ?>
-                    <div style="padding:22px 18px;text-align:center;color:#666;"><?php esc_html_e('No se encontraron docentes.', 'flacso-posgrados-docentes'); ?></div>
+                    <div style="padding:22px 18px;text-align:center;color:#666;"><?php esc_html_e('No se encontraron docentes.', 'flacso-uruguay'); ?></div>
                 <?php else : ?>
                     <div class="fdc-grid">
                         <?php while ($q->have_posts()) : $q->the_post(); ?>

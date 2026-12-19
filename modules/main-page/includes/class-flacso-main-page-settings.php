@@ -56,10 +56,10 @@ final class Flacso_Main_Page_Settings {
 
     public static function get_button_style_options(): array {
         return [
-            'primary' => __('Primario (relleno)', 'flacso-main-page'),
-            'outline' => __('Contorno', 'flacso-main-page'),
-            'light' => __('Claro', 'flacso-main-page'),
-            'ghost' => __('Fantasma', 'flacso-main-page'),
+            'primary' => __('Primario (relleno)', 'flacso-uruguay'),
+            'outline' => __('Contorno', 'flacso-uruguay'),
+            'light' => __('Claro', 'flacso-uruguay'),
+            'ghost' => __('Fantasma', 'flacso-uruguay'),
         ];
     }
 
@@ -385,16 +385,16 @@ final class Flacso_Main_Page_Settings {
     public static function get_section_label(string $key): string {
         $key = self::canonical_section_key($key);
         $labels = [
-            'hero' => __('Hero principal', 'flacso-main-page'),
-            'eventos' => __('Eventos', 'flacso-main-page'),
-            'novedades_busqueda' => __('Buscador de novedades', 'flacso-main-page'),
-            'novedades' => __('Novedades', 'flacso-main-page'),
-            'seminarios' => __('Seminarios', 'flacso-main-page'),
-            'quienes' => __('Quiénes somos', 'flacso-main-page'),
-            'oferta_academica' => __('Oferta Académica', 'flacso-main-page'),
-            'mailing' => __('Lista de difusión', 'flacso-main-page'),
-            'congreso' => __('Congreso', 'flacso-main-page'),
-            'contacto' => __('Contacto', 'flacso-main-page'),
+            'hero' => __('Hero principal', 'flacso-uruguay'),
+            'eventos' => __('Eventos', 'flacso-uruguay'),
+            'novedades_busqueda' => __('Buscador de novedades', 'flacso-uruguay'),
+            'novedades' => __('Novedades', 'flacso-uruguay'),
+            'seminarios' => __('Seminarios', 'flacso-uruguay'),
+            'quienes' => __('Quiénes somos', 'flacso-uruguay'),
+            'oferta_academica' => __('Oferta Académica', 'flacso-uruguay'),
+            'mailing' => __('Lista de difusión', 'flacso-uruguay'),
+            'congreso' => __('Congreso', 'flacso-uruguay'),
+            'contacto' => __('Contacto', 'flacso-uruguay'),
         ];
         return $labels[$key] ?? ucfirst(str_replace('_', ' ', $key));
     }

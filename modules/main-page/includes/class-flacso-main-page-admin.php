@@ -59,8 +59,8 @@ class Flacso_Main_Page_Admin {
     public static function register_menu(): void {
         add_submenu_page(
             FLACSO_Admin_Menu::parent('edit.php?post_type=page'),
-            __('Portada del sitio', 'flacso-main-page'),
-            __('Portada', 'flacso-main-page'),
+            __('Portada del sitio', 'flacso-uruguay'),
+            __('Portada', 'flacso-uruguay'),
             'manage_options',
             'flacso-main-page',
             [__CLASS__, 'render_section_page']
@@ -100,14 +100,14 @@ class Flacso_Main_Page_Admin {
         ?>
         <div class="wrap">
             <header class="flacso-global-header">
-                <h1><?php esc_html_e('Panel FLACSO', 'flacso-main-page'); ?></h1>
+                <h1><?php esc_html_e('Panel FLACSO', 'flacso-uruguay'); ?></h1>
                 <p class="description">
-                    <?php esc_html_e('Gestiona el home completo (hero full-width, orden de secciones, novedades con buscador y vista completa y bloques institucionales) desde un unico panel.', 'flacso-main-page'); ?>
+                    <?php esc_html_e('Gestiona el home completo (hero full-width, orden de secciones, novedades con buscador y vista completa y bloques institucionales) desde un unico panel.', 'flacso-uruguay'); ?>
                 </p>
             </header>
             <div class="flacso-admin-ui-bar" data-admin-ui-bar>
                 <div class="flacso-admin-ui-bar__primary">
-                    <nav class="flacso-admin-tabs" role="tablist" aria-label="<?php esc_attr_e('Secciones del Panel FLACSO','flacso-main-page');?>">
+                    <nav class="flacso-admin-tabs" role="tablist" aria-label="<?php esc_attr_e('Secciones del Panel FLACSO','flacso-uruguay');?>">
                         <?php foreach (self::SECTION_PAGES as $key => $cfg): $is_active = ($active_section === $key); ?>
                             <button type="button"
                                     class="flacso-admin-tab <?php echo $is_active ? 'is-active' : ''; ?>"
@@ -120,8 +120,8 @@ class Flacso_Main_Page_Admin {
                         <?php endforeach; ?>
                     </nav>
                     <div class="flacso-admin-quickfilter">
-                        <label for="flacso-admin-filter" class="screen-reader-text"><?php esc_html_e('Filtrar campos','flacso-main-page');?></label>
-                        <input id="flacso-admin-filter" type="search" placeholder="<?php esc_attr_e('Filtrar ajustes…','flacso-main-page');?>" data-admin-filter>
+                        <label for="flacso-admin-filter" class="screen-reader-text"><?php esc_html_e('Filtrar campos','flacso-uruguay');?></label>
+                        <input id="flacso-admin-filter" type="search" placeholder="<?php esc_attr_e('Filtrar ajustes…','flacso-uruguay');?>" data-admin-filter>
                     </div>
                 </div>
             </div>
@@ -133,18 +133,18 @@ class Flacso_Main_Page_Admin {
 
                 <?php if ($active_section === 'hero') : ?>
                 <div id="flacso-panel-hero" class="flacso-settings-panel" data-panel-section="hero">
-                    <h2><?php esc_html_e('Hero principal', 'flacso-main-page'); ?></h2>
-                    <?php self::text_input('Flacso_Main_Page_Settings[hero][title]', $settings['hero']['title'], __('Título', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[hero][subtitle]', $settings['hero']['subtitle'], __('Subtítulo', 'flacso-main-page')); ?>
-                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[hero][background_image]', $settings['hero']['background_image'], __('Imagen de fondo (URL)', 'flacso-main-page')); ?>
-                    <h3><?php esc_html_e('Botones principales (hasta 4)', 'flacso-main-page'); ?></h3>
+                    <h2><?php esc_html_e('Hero principal', 'flacso-uruguay'); ?></h2>
+                    <?php self::text_input('Flacso_Main_Page_Settings[hero][title]', $settings['hero']['title'], __('Título', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[hero][subtitle]', $settings['hero']['subtitle'], __('Subtítulo', 'flacso-uruguay')); ?>
+                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[hero][background_image]', $settings['hero']['background_image'], __('Imagen de fondo (URL)', 'flacso-uruguay')); ?>
+                    <h3><?php esc_html_e('Botones principales (hasta 4)', 'flacso-uruguay'); ?></h3>
                     <p>
                         <label>
                             <input type="checkbox" name="Flacso_Main_Page_Settings[hero][show_buttons]" value="1" <?php checked(!empty($settings['hero']['show_buttons'] ?? true)); ?>>
-                            <?php esc_html_e('Mostrar los botones del hero en todos los dispositivos (desmarque para ocultarlos).', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Mostrar los botones del hero en todos los dispositivos (desmarque para ocultarlos).', 'flacso-uruguay'); ?>
                         </label>
                     </p>
-                    <p class="description"><?php esc_html_e('Configure hasta cuatro botones principales para el hero. Puede activar o desactivar cada uno y definir su estilo visual.', 'flacso-main-page'); ?></p>
+                    <p class="description"><?php esc_html_e('Configure hasta cuatro botones principales para el hero. Puede activar o desactivar cada uno y definir su estilo visual.', 'flacso-uruguay'); ?></p>
                     <?php
                     $hero_button_defaults = Flacso_Main_Page_Settings::get_hero_button_defaults();
                     $hero_buttons = $settings['hero']['buttons'] ?? $hero_button_defaults;
@@ -153,23 +153,23 @@ class Flacso_Main_Page_Admin {
                         $button = $hero_buttons[$index] ?? $button_default;
                     ?>
                         <fieldset class="flacso-hero-button">
-                            <legend><?php printf(esc_html__('Botón %s', 'flacso-main-page'), $index + 1); ?></legend>
+                            <legend><?php printf(esc_html__('Botón %s', 'flacso-uruguay'), $index + 1); ?></legend>
                             <p>
                                 <label>
                                     <input type="checkbox" name="Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][enabled]" value="1" <?php checked(!empty($button['enabled'])); ?>>
-                                    <?php esc_html_e('Mostrar este botón', 'flacso-main-page'); ?>
+                                    <?php esc_html_e('Mostrar este botón', 'flacso-uruguay'); ?>
                                 </label>
                             </p>
                             <p>
                                 <label>
-                                    <span><?php esc_html_e('Texto del botón', 'flacso-main-page'); ?></span><br>
+                                    <span><?php esc_html_e('Texto del botón', 'flacso-uruguay'); ?></span><br>
                                     <input type="text" class="regular-text" name="Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][label]" value="<?php echo esc_attr($button['label']); ?>">
                                 </label>
                             </p>
-                            <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][url]', $button['url'], __('URL del botón', 'flacso-main-page'), 'https://'); ?>
+                            <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][url]', $button['url'], __('URL del botón', 'flacso-uruguay'), 'https://'); ?>
                             <p>
                                 <label>
-                                    <span><?php esc_html_e('Estilo', 'flacso-main-page'); ?></span><br>
+                                    <span><?php esc_html_e('Estilo', 'flacso-uruguay'); ?></span><br>
                                     <select name="Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][style]">
                                         <?php foreach ($style_options as $value => $label) : ?>
                                             <option value="<?php echo esc_attr($value); ?>" <?php selected($button['style'], $value); ?>><?php echo esc_html($label); ?></option>
@@ -180,25 +180,25 @@ class Flacso_Main_Page_Admin {
                         </fieldset>
                     <?php endforeach; ?>
                     <?php self::render_hero_preview($hero_buttons, !empty($settings['hero']['show_buttons'] ?? true)); ?>
-                    <h3><?php esc_html_e('Botones flotantes', 'flacso-main-page'); ?></h3>
-                    <?php self::text_input('Flacso_Main_Page_Settings[hero][bubble_primary_label]', $settings['hero']['bubble_primary_label'] ?? '', __('Etiqueta burbuja 1', 'flacso-main-page')); ?>
-                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][bubble_primary_url]', $settings['hero']['bubble_primary_url'] ?? '', __('URL burbuja 1', 'flacso-main-page'), 'https://'); ?>
-                    <?php self::select_input('Flacso_Main_Page_Settings[hero][bubble_primary_style]', $settings['hero']['bubble_primary_style'] ?? 'primary', __('Estilo burbuja 1', 'flacso-main-page'), $style_options); ?>
+                    <h3><?php esc_html_e('Botones flotantes', 'flacso-uruguay'); ?></h3>
+                    <?php self::text_input('Flacso_Main_Page_Settings[hero][bubble_primary_label]', $settings['hero']['bubble_primary_label'] ?? '', __('Etiqueta burbuja 1', 'flacso-uruguay')); ?>
+                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][bubble_primary_url]', $settings['hero']['bubble_primary_url'] ?? '', __('URL burbuja 1', 'flacso-uruguay'), 'https://'); ?>
+                    <?php self::select_input('Flacso_Main_Page_Settings[hero][bubble_primary_style]', $settings['hero']['bubble_primary_style'] ?? 'primary', __('Estilo burbuja 1', 'flacso-uruguay'), $style_options); ?>
                     <?php $bubble_primary_enabled = isset($settings['hero']['bubble_primary_enabled']) ? (bool) $settings['hero']['bubble_primary_enabled'] : true; ?>
                     <p>
                         <label>
                             <input type="checkbox" name="Flacso_Main_Page_Settings[hero][bubble_primary_enabled]" value="1" <?php checked($bubble_primary_enabled); ?>>
-                            <?php esc_html_e('Mostrar burbuja 1 en los botones flotantes', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Mostrar burbuja 1 en los botones flotantes', 'flacso-uruguay'); ?>
                         </label>
                     </p>
-                    <?php self::text_input('Flacso_Main_Page_Settings[hero][bubble_secondary_label]', $settings['hero']['bubble_secondary_label'] ?? '', __('Etiqueta burbuja 2', 'flacso-main-page')); ?>
-                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][bubble_secondary_url]', $settings['hero']['bubble_secondary_url'] ?? '', __('URL burbuja 2', 'flacso-main-page'), 'https://'); ?>
-                    <?php self::select_input('Flacso_Main_Page_Settings[hero][bubble_secondary_style]', $settings['hero']['bubble_secondary_style'] ?? 'outline', __('Estilo burbuja 2', 'flacso-main-page'), $style_options); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[hero][bubble_secondary_label]', $settings['hero']['bubble_secondary_label'] ?? '', __('Etiqueta burbuja 2', 'flacso-uruguay')); ?>
+                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[hero][bubble_secondary_url]', $settings['hero']['bubble_secondary_url'] ?? '', __('URL burbuja 2', 'flacso-uruguay'), 'https://'); ?>
+                    <?php self::select_input('Flacso_Main_Page_Settings[hero][bubble_secondary_style]', $settings['hero']['bubble_secondary_style'] ?? 'outline', __('Estilo burbuja 2', 'flacso-uruguay'), $style_options); ?>
                     <?php $bubble_secondary_enabled = isset($settings['hero']['bubble_secondary_enabled']) ? (bool) $settings['hero']['bubble_secondary_enabled'] : true; ?>
                     <p>
                         <label>
                             <input type="checkbox" name="Flacso_Main_Page_Settings[hero][bubble_secondary_enabled]" value="1" <?php checked($bubble_secondary_enabled); ?>>
-                            <?php esc_html_e('Mostrar burbuja 2 en los botones flotantes', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Mostrar burbuja 2 en los botones flotantes', 'flacso-uruguay'); ?>
                         </label>
                     </p>
                 </div>
@@ -206,15 +206,15 @@ class Flacso_Main_Page_Admin {
 
                 <?php if ($active_section === 'eventos') : ?>
                 <div id="flacso-panel-eventos" class="flacso-settings-panel" data-panel-section="eventos">
-                    <h2><?php esc_html_e('Eventos', 'flacso-main-page'); ?></h2>
+                    <h2><?php esc_html_e('Eventos', 'flacso-uruguay'); ?></h2>
                     <?php self::render_eventos_section(); ?>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($active_section === 'secciones') : ?>
                 <div id="flacso-panel-secciones" class="flacso-settings-panel" data-panel-section="secciones">
-                    <h2><?php esc_html_e('Visibilidad de secciones', 'flacso-main-page'); ?></h2>
-                    <p><?php esc_html_e('Activa únicamente las secciones que deben mostrarse en la página principal.', 'flacso-main-page'); ?></p>
+                    <h2><?php esc_html_e('Visibilidad de secciones', 'flacso-uruguay'); ?></h2>
+                    <p><?php esc_html_e('Activa únicamente las secciones que deben mostrarse en la página principal.', 'flacso-uruguay'); ?></p>
                     <?php $sections_visibility = Flacso_Main_Page_Settings::get_section_visibility(); ?>
                     <?php foreach (Flacso_Main_Page_Settings::get_section_visibility_defaults() as $section_key => $default): ?>
                         <p>
@@ -228,9 +228,9 @@ class Flacso_Main_Page_Admin {
                         </p>
                     <?php endforeach; ?>
                     <?php $section_order = Flacso_Main_Page_Settings::get_homepage_section_order(); ?>
-                    <h3><?php esc_html_e('Orden de las secciones principales', 'flacso-main-page'); ?></h3>
+                    <h3><?php esc_html_e('Orden de las secciones principales', 'flacso-uruguay'); ?></h3>
                     <p class="description">
-                        <?php esc_html_e('Reordena el recorrido de la página principal usando las flechas para mover cada bloque arriba o abajo.', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Reordena el recorrido de la página principal usando las flechas para mover cada bloque arriba o abajo.', 'flacso-uruguay'); ?>
                     </p>
                     <ul class="flacso-section-order" data-section-order-list>
                         <?php foreach ($section_order as $section_key) : ?>
@@ -239,10 +239,10 @@ class Flacso_Main_Page_Admin {
                                     <?php echo esc_html(Flacso_Main_Page_Settings::get_section_label($section_key)); ?>
                                 </span>
                                 <div class="flacso-section-order-actions">
-                                    <button type="button" class="flacso-section-order-action" data-order-action="up" aria-label="<?php esc_attr_e('Mover arriba', 'flacso-main-page'); ?>">
+                                    <button type="button" class="flacso-section-order-action" data-order-action="up" aria-label="<?php esc_attr_e('Mover arriba', 'flacso-uruguay'); ?>">
                                         &uarr;
                                     </button>
-                                    <button type="button" class="flacso-section-order-action" data-order-action="down" aria-label="<?php esc_attr_e('Mover abajo', 'flacso-main-page'); ?>">
+                                    <button type="button" class="flacso-section-order-action" data-order-action="down" aria-label="<?php esc_attr_e('Mover abajo', 'flacso-uruguay'); ?>">
                                         &darr;
                                     </button>
                                 </div>
@@ -251,7 +251,7 @@ class Flacso_Main_Page_Admin {
                     <?php endforeach; ?>
                 </ul>
                 <p class="description">
-                    <?php esc_html_e('Elige el color que deben firmar los encabezados de cada sección (el hero mantiene su configuración propia).', 'flacso-main-page'); ?>
+                    <?php esc_html_e('Elige el color que deben firmar los encabezados de cada sección (el hero mantiene su configuración propia).', 'flacso-uruguay'); ?>
                 </p>
                 <?php $heading_colors = Flacso_Main_Page_Settings::get_section_heading_colors(); ?>
                 <div class="flacso-heading-color-grid">
@@ -265,8 +265,8 @@ class Flacso_Main_Page_Admin {
                         <label class="flacso-heading-color-option">
                             <span><?php echo esc_html($label); ?></span>
                             <select name="Flacso_Main_Page_Settings[section_heading_colors][<?php echo esc_attr($section_key); ?>]">
-                                <option value="primary" <?php selected($current_choice, 'primary'); ?>><?php esc_html_e('Color institucional', 'flacso-main-page'); ?></option>
-                                <option value="palette7" <?php selected($current_choice, 'palette7'); ?>><?php esc_html_e('Blanco (palette7)', 'flacso-main-page'); ?></option>
+                                <option value="primary" <?php selected($current_choice, 'primary'); ?>><?php esc_html_e('Color institucional', 'flacso-uruguay'); ?></option>
+                                <option value="palette7" <?php selected($current_choice, 'palette7'); ?>><?php esc_html_e('Blanco (palette7)', 'flacso-uruguay'); ?></option>
                             </select>
                         </label>
                     <?php endforeach; ?>
@@ -276,32 +276,32 @@ class Flacso_Main_Page_Admin {
 
                 <?php if ($active_section === 'novedades') : ?>
                 <div id="flacso-panel-novedades" class="flacso-settings-panel" data-panel-section="novedades">
-                    <h2><?php esc_html_e('Novedades', 'flacso-main-page'); ?></h2>
+                    <h2><?php esc_html_e('Novedades', 'flacso-uruguay'); ?></h2>
                     <?php self::number_input(
                         'Flacso_Main_Page_Settings[novedades][per_page_desktop]',
                         Flacso_Main_Page_Settings::get_novedades_per_page(false),
-                        __('Cantidad de novedades en escritorio', 'flacso-main-page'),
+                        __('Cantidad de novedades en escritorio', 'flacso-uruguay'),
                         ['min' => 3, 'max' => 48]
                     ); ?>
                     <?php self::number_input(
                         'Flacso_Main_Page_Settings[novedades][per_page_mobile]',
                         Flacso_Main_Page_Settings::get_novedades_per_page(true),
-                        __('Cantidad de novedades en móvil', 'flacso-main-page'),
+                        __('Cantidad de novedades en móvil', 'flacso-uruguay'),
                         ['min' => 3, 'max' => 48]
                     ); ?>
                     <p class="description">
-                        <?php esc_html_e('Define cuántas novedades se muestran en portada para escritorio y para móvil. El resto se consulta en la vista completa de novedades.', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Define cuántas novedades se muestran en portada para escritorio y para móvil. El resto se consulta en la vista completa de novedades.', 'flacso-uruguay'); ?>
                     </p>
-                    <h3><?php esc_html_e('Destacados y búsquedas', 'flacso-main-page'); ?></h3>
+                    <h3><?php esc_html_e('Destacados y búsquedas', 'flacso-uruguay'); ?></h3>
                     <p class="description">
-                        <?php esc_html_e('Busca publicaciones de la categoría Novedades para destacarlas y verlas primero en la página.', 'flacso-main-page'); ?>
+                        <?php esc_html_e('Busca publicaciones de la categoría Novedades para destacarlas y verlas primero en la página.', 'flacso-uruguay'); ?>
                     </p>
                     <?php
                     $sticky_admin = flacso_section_novedades_admin_menu_render();
                     if ($sticky_admin) {
                         echo $sticky_admin;
                     } else {
-                        echo '<p>' . esc_html__('No hay noticias disponibles para administrar.', 'flacso-main-page') . '</p>';
+                        echo '<p>' . esc_html__('No hay noticias disponibles para administrar.', 'flacso-uruguay') . '</p>';
                     }
                     ?>
                 </div>
@@ -309,26 +309,26 @@ class Flacso_Main_Page_Admin {
 
                 <?php if ($active_section === 'posgrados') : ?>
                 <div id="flacso-panel-posgrados" class="flacso-settings-panel" data-panel-section="posgrados">
-                    <h2><?php esc_html_e('Sección Oferta Educativa', 'flacso-main-page'); ?></h2>
+                    <h2><?php esc_html_e('Sección Oferta Educativa', 'flacso-uruguay'); ?></h2>
                     <p>
                         <label>
                             <input type="checkbox" name="Flacso_Main_Page_Settings[posgrados][show_title]" value="1" <?php checked(!empty($settings['posgrados']['show_title'])); ?>>
-                            <?php esc_html_e('Mostrar título de sección', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Mostrar título de sección', 'flacso-uruguay'); ?>
                         </label>
                     </p>
-                    <?php self::text_input('Flacso_Main_Page_Settings[posgrados][title]', $settings['posgrados']['title'], __('Título', 'flacso-main-page')); ?>
-                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[posgrados][intro]', $settings['posgrados']['intro'], __('Descripción', 'flacso-main-page')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[posgrados][title]', $settings['posgrados']['title'], __('Título', 'flacso-uruguay')); ?>
+                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[posgrados][intro]', $settings['posgrados']['intro'], __('Descripción', 'flacso-uruguay')); ?>
 
-                    <h3><?php esc_html_e('Tarjetas', 'flacso-main-page'); ?></h3>
-                    <p class="description"><?php esc_html_e('Actualiza la información de cada tipo de programa.', 'flacso-main-page'); ?></p>
+                    <h3><?php esc_html_e('Tarjetas', 'flacso-uruguay'); ?></h3>
+                    <p class="description"><?php esc_html_e('Actualiza la información de cada tipo de programa.', 'flacso-uruguay'); ?></p>
                     <?php foreach ($cards as $index => $card) : ?>
                         <div class="flacso-card-block">
                             <h4><?php echo esc_html($card['title']); ?></h4>
-                            <?php self::text_input("Flacso_Main_Page_Settings[posgrados][cards][$index][title]", $card['title'], __('Título visible', 'flacso-main-page')); ?>
-                            <?php self::text_input("Flacso_Main_Page_Settings[posgrados][cards][$index][type]", $card['type'], __('Etiqueta', 'flacso-main-page')); ?>
-                            <?php self::url_input_with_preview("Flacso_Main_Page_Settings[posgrados][cards][$index][url]", $card['url'], __('URL', 'flacso-main-page'), 'https://'); ?>
-                            <?php self::image_input_with_preview("Flacso_Main_Page_Settings[posgrados][cards][$index][image]", $card['image'], __('Imagen destacada (URL)', 'flacso-main-page')); ?>
-                            <?php self::textarea_input("Flacso_Main_Page_Settings[posgrados][cards][$index][desc]", $card['desc'], __('Descripción', 'flacso-main-page')); ?>
+                            <?php self::text_input("Flacso_Main_Page_Settings[posgrados][cards][$index][title]", $card['title'], __('Título visible', 'flacso-uruguay')); ?>
+                            <?php self::text_input("Flacso_Main_Page_Settings[posgrados][cards][$index][type]", $card['type'], __('Etiqueta', 'flacso-uruguay')); ?>
+                            <?php self::url_input_with_preview("Flacso_Main_Page_Settings[posgrados][cards][$index][url]", $card['url'], __('URL', 'flacso-uruguay'), 'https://'); ?>
+                            <?php self::image_input_with_preview("Flacso_Main_Page_Settings[posgrados][cards][$index][image]", $card['image'], __('Imagen destacada (URL)', 'flacso-uruguay')); ?>
+                            <?php self::textarea_input("Flacso_Main_Page_Settings[posgrados][cards][$index][desc]", $card['desc'], __('Descripción', 'flacso-uruguay')); ?>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -336,48 +336,48 @@ class Flacso_Main_Page_Admin {
 
                 <?php if ($active_section === 'congreso') : ?>
                 <div id="flacso-panel-congreso" class="flacso-settings-panel" data-panel-section="congreso">
-                    <h2><?php esc_html_e('Sección Congreso', 'flacso-main-page'); ?></h2>
-                    <?php self::text_input('Flacso_Main_Page_Settings[congreso][title]', $settings['congreso']['title'], __('Título', 'flacso-main-page')); ?>
-                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[congreso][content]', $settings['congreso']['content'], __('Contenido', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[congreso][cta_label]', $settings['congreso']['cta_label'], __('Texto del botón', 'flacso-main-page')); ?>
-                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[congreso][cta_url]', $settings['congreso']['cta_url'], __('URL del botón', 'flacso-main-page'), 'https://'); ?>
-                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[congreso][background_image]', $settings['congreso']['background_image'] ?? '', __('Imagen de fondo (URL)', 'flacso-main-page')); ?>
+                    <h2><?php esc_html_e('Sección Congreso', 'flacso-uruguay'); ?></h2>
+                    <?php self::text_input('Flacso_Main_Page_Settings[congreso][title]', $settings['congreso']['title'], __('Título', 'flacso-uruguay')); ?>
+                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[congreso][content]', $settings['congreso']['content'], __('Contenido', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[congreso][cta_label]', $settings['congreso']['cta_label'], __('Texto del botón', 'flacso-uruguay')); ?>
+                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[congreso][cta_url]', $settings['congreso']['cta_url'], __('URL del botón', 'flacso-uruguay'), 'https://'); ?>
+                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[congreso][background_image]', $settings['congreso']['background_image'] ?? '', __('Imagen de fondo (URL)', 'flacso-uruguay')); ?>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($active_section === 'quienes') : ?>
                 <div id="flacso-panel-quienes" class="flacso-settings-panel" data-panel-section="quienes">
-                    <h2><?php esc_html_e('Sección ¿Quiénes somos?', 'flacso-main-page'); ?></h2>
-                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][title]', $settings['quienes']['title'], __('Título', 'flacso-main-page')); ?>
-                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[quienes][content]', $settings['quienes']['content'], __('Contenido', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][cta_label]', $settings['quienes']['cta_label'], __('Texto del botón', 'flacso-main-page')); ?>
-                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[quienes][cta_url]', $settings['quienes']['cta_url'], __('URL del botón', 'flacso-main-page'), 'https://'); ?>
-                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[quienes][background_image]', $settings['quienes']['background_image'], __('Imagen de fondo (URL)', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][highlight_color]', $settings['quienes']['highlight_color'], __('Color destacado (hex)', 'flacso-main-page')); ?>
+                    <h2><?php esc_html_e('Sección ¿Quiénes somos?', 'flacso-uruguay'); ?></h2>
+                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][title]', $settings['quienes']['title'], __('Título', 'flacso-uruguay')); ?>
+                    <?php self::rich_text_editor('Flacso_Main_Page_Settings[quienes][content]', $settings['quienes']['content'], __('Contenido', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][cta_label]', $settings['quienes']['cta_label'], __('Texto del botón', 'flacso-uruguay')); ?>
+                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[quienes][cta_url]', $settings['quienes']['cta_url'], __('URL del botón', 'flacso-uruguay'), 'https://'); ?>
+                    <?php self::image_input_with_preview('Flacso_Main_Page_Settings[quienes][background_image]', $settings['quienes']['background_image'], __('Imagen de fondo (URL)', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[quienes][highlight_color]', $settings['quienes']['highlight_color'], __('Color destacado (hex)', 'flacso-uruguay')); ?>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($active_section === 'contacto') : ?>
                 <div id="flacso-panel-contacto" class="flacso-settings-panel" data-panel-section="contacto">
-                    <h2><?php esc_html_e('Secci??n Contacto', 'flacso-main-page'); ?></h2>
+                    <h2><?php esc_html_e('Secci??n Contacto', 'flacso-uruguay'); ?></h2>
                     <?php $contact_settings = $settings['contacto']; ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][title]', $contact_settings['title'], __('T??tulo', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][subtitle]', $contact_settings['subtitle'], __('Subt??tulo', 'flacso-main-page')); ?>
-                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][cta_label]', $contact_settings['cta_label'], __('Texto del bot??n', 'flacso-main-page')); ?>
-                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[contacto][cta_url]', $contact_settings['cta_url'], __('URL del bot??n', 'flacso-main-page'), 'https://'); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][title]', $contact_settings['title'], __('T??tulo', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][subtitle]', $contact_settings['subtitle'], __('Subt??tulo', 'flacso-uruguay')); ?>
+                    <?php self::text_input('Flacso_Main_Page_Settings[contacto][cta_label]', $contact_settings['cta_label'], __('Texto del bot??n', 'flacso-uruguay')); ?>
+                    <?php self::url_input_with_preview('Flacso_Main_Page_Settings[contacto][cta_url]', $contact_settings['cta_url'], __('URL del bot??n', 'flacso-uruguay'), 'https://'); ?>
                     <?php
                     $background_mode = $contact_settings['background_mode'] ?? 'color';
                     $background_mode_options = [
-                        'color' => __('Solo color', 'flacso-main-page'),
-                        'gradient' => __('Gradiente', 'flacso-main-page'),
-                        'image' => __('Imagen sin filtro', 'flacso-main-page'),
-                        'image_overlay' => __('Imagen con filtro', 'flacso-main-page'),
+                        'color' => __('Solo color', 'flacso-uruguay'),
+                        'gradient' => __('Gradiente', 'flacso-uruguay'),
+                        'image' => __('Imagen sin filtro', 'flacso-uruguay'),
+                        'image_overlay' => __('Imagen con filtro', 'flacso-uruguay'),
                     ];
                     ?>
                     <div class="flacso-contacto-background-card" data-background-panel>
-                        <h3><?php esc_html_e('Fondo y estilo visual', 'flacso-main-page'); ?></h3>
+                        <h3><?php esc_html_e('Fondo y estilo visual', 'flacso-uruguay'); ?></h3>
                         <p class="description">
-                            <?php esc_html_e('Define si el bloque usar?? un color plano, un gradiente o una imagen (con o sin filtro). Cada modo habilita sus propios controles.', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Define si el bloque usar?? un color plano, un gradiente o una imagen (con o sin filtro). Cada modo habilita sus propios controles.', 'flacso-uruguay'); ?>
                         </div>
                         <script>
                         (function(){
@@ -454,7 +454,7 @@ class Flacso_Main_Page_Admin {
                             @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
                         </style>
                             <label>
-                                <span><?php esc_html_e('Modo de fondo', 'flacso-main-page'); ?></span><br>
+                                <span><?php esc_html_e('Modo de fondo', 'flacso-uruguay'); ?></span><br>
                                 <select name="Flacso_Main_Page_Settings[contacto][background_mode]" data-background-mode-selector>
                                     <?php foreach ($background_mode_options as $value => $label) : ?>
                                         <option value="<?php echo esc_attr($value); ?>" <?php selected($background_mode, $value); ?>>
@@ -464,36 +464,36 @@ class Flacso_Main_Page_Admin {
                                 </select>
                             </label>
                         </p>
-                        <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_color]', $contact_settings['background_color'] ?? '#f2f6ff', __('Color base o de respaldo', 'flacso-main-page')); ?>
+                        <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_color]', $contact_settings['background_color'] ?? '#f2f6ff', __('Color base o de respaldo', 'flacso-uruguay')); ?>
                         <div class="flacso-contacto-background-group" data-background-modes="gradient">
-                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_gradient_start]', $contact_settings['background_gradient_start'] ?? '#0f1a2d', __('Color inicial del gradiente', 'flacso-main-page')); ?>
-                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_gradient_end]', $contact_settings['background_gradient_end'] ?? '#1d3a72', __('Color final del gradiente', 'flacso-main-page')); ?>
-                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_gradient_angle]', $contact_settings['background_gradient_angle'] ?? 135, __('?ngulo del gradiente (0? a 360?)', 'flacso-main-page'), ['min' => 0, 'max' => 360, 'step' => 1]); ?>
+                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_gradient_start]', $contact_settings['background_gradient_start'] ?? '#0f1a2d', __('Color inicial del gradiente', 'flacso-uruguay')); ?>
+                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_gradient_end]', $contact_settings['background_gradient_end'] ?? '#1d3a72', __('Color final del gradiente', 'flacso-uruguay')); ?>
+                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_gradient_angle]', $contact_settings['background_gradient_angle'] ?? 135, __('?ngulo del gradiente (0? a 360?)', 'flacso-uruguay'), ['min' => 0, 'max' => 360, 'step' => 1]); ?>
                         </div>
                         <div class="flacso-contacto-background-group" data-background-modes="image,image_overlay">
-                            <?php self::image_input_with_preview('Flacso_Main_Page_Settings[contacto][background_image]', $contact_settings['background_image'] ?? '', __('Imagen de fondo', 'flacso-main-page')); ?>
+                            <?php self::image_input_with_preview('Flacso_Main_Page_Settings[contacto][background_image]', $contact_settings['background_image'] ?? '', __('Imagen de fondo', 'flacso-uruguay')); ?>
                         </div>
                         <div class="flacso-contacto-background-group" data-background-modes="image_overlay">
                             <?php
                             $overlay_style = $contact_settings['background_overlay_style'] ?? 'solid';
                             $overlay_style_options = [
-                                'solid' => __('Filtro sólido', 'flacso-main-page'),
-                                'gradient' => __('Filtro degradado', 'flacso-main-page'),
+                                'solid' => __('Filtro sólido', 'flacso-uruguay'),
+                                'gradient' => __('Filtro degradado', 'flacso-uruguay'),
                             ];
                             ?>
-                            <?php self::select_input('Flacso_Main_Page_Settings[contacto][background_overlay_style]', $overlay_style, __('Tipo de filtro', 'flacso-main-page'), $overlay_style_options); ?>
-                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_overlay_color]', $contact_settings['background_overlay_color'] ?? '#0f1a2d', __('Color del filtro (inicio)', 'flacso-main-page')); ?>
-                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_opacity]', $contact_settings['background_overlay_opacity'] ?? 0.78, __('Opacidad inicial (0 a 1)', 'flacso-main-page'), ['min' => 0, 'max' => 1, 'step' => 0.05]); ?>
-                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_overlay_color_secondary]', $contact_settings['background_overlay_color_secondary'] ?? '#0f1a2d', __('Color del filtro (final)', 'flacso-main-page')); ?>
-                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_opacity_secondary]', $contact_settings['background_overlay_opacity_secondary'] ?? 0.45, __('Opacidad final (0 a 1)', 'flacso-main-page'), ['min' => 0, 'max' => 1, 'step' => 0.05]); ?>
-                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_angle]', $contact_settings['background_overlay_angle'] ?? 180, __('?ngulo del filtro (0? a 360?)', 'flacso-main-page'), ['min' => 0, 'max' => 360, 'step' => 1]); ?>
+                            <?php self::select_input('Flacso_Main_Page_Settings[contacto][background_overlay_style]', $overlay_style, __('Tipo de filtro', 'flacso-uruguay'), $overlay_style_options); ?>
+                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_overlay_color]', $contact_settings['background_overlay_color'] ?? '#0f1a2d', __('Color del filtro (inicio)', 'flacso-uruguay')); ?>
+                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_opacity]', $contact_settings['background_overlay_opacity'] ?? 0.78, __('Opacidad inicial (0 a 1)', 'flacso-uruguay'), ['min' => 0, 'max' => 1, 'step' => 0.05]); ?>
+                            <?php self::color_input('Flacso_Main_Page_Settings[contacto][background_overlay_color_secondary]', $contact_settings['background_overlay_color_secondary'] ?? '#0f1a2d', __('Color del filtro (final)', 'flacso-uruguay')); ?>
+                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_opacity_secondary]', $contact_settings['background_overlay_opacity_secondary'] ?? 0.45, __('Opacidad final (0 a 1)', 'flacso-uruguay'), ['min' => 0, 'max' => 1, 'step' => 0.05]); ?>
+                            <?php self::number_input('Flacso_Main_Page_Settings[contacto][background_overlay_angle]', $contact_settings['background_overlay_angle'] ?? 180, __('?ngulo del filtro (0? a 360?)', 'flacso-uruguay'), ['min' => 0, 'max' => 360, 'step' => 1]); ?>
                         </div>
                     </div>
                 </div>
                 <?php endif; ?>
 
 
-                <?php submit_button(__('Guardar ajustes', 'flacso-main-page')); ?>
+                <?php submit_button(__('Guardar ajustes', 'flacso-uruguay')); ?>
             </form>
         </div>
         <style>
@@ -978,46 +978,46 @@ class Flacso_Main_Page_Admin {
     private static function render_global_overview_cards(): void {
         $cards = [
             [
-                'kicker' => __('Home', 'flacso-main-page'),
-                'title' => __('Landing principal', 'flacso-main-page'),
-                'description' => __('Hero, eventos, novedades y secciones modulares se coordinan desde aqui.', 'flacso-main-page'),
+                'kicker' => __('Home', 'flacso-uruguay'),
+                'title' => __('Landing principal', 'flacso-uruguay'),
+                'description' => __('Hero, eventos, novedades y secciones modulares se coordinan desde aqui.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page'),
-                'link_label' => __('Configurar landing', 'flacso-main-page'),
+                'link_label' => __('Configurar landing', 'flacso-uruguay'),
             ],
             [
-                'kicker' => __('Eventos', 'flacso-main-page'),
-                'title' => __('Eventos y novedades', 'flacso-main-page'),
-                'description' => __('Gestiona los eventos publicados y fija noticias destacadas en un mismo tablero.', 'flacso-main-page'),
+                'kicker' => __('Eventos', 'flacso-uruguay'),
+                'title' => __('Eventos y novedades', 'flacso-uruguay'),
+                'description' => __('Gestiona los eventos publicados y fija noticias destacadas en un mismo tablero.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page-eventos'),
-                'link_label' => __('Ver eventos', 'flacso-main-page'),
+                'link_label' => __('Ver eventos', 'flacso-uruguay'),
             ],
             [
-                'kicker' => __('Noticias', 'flacso-main-page'),
-                'title' => __('Novedades destacadas', 'flacso-main-page'),
-                'description' => __('Controla los listados, fijaciones y busquedas que irradian desde la portada.', 'flacso-main-page'),
+                'kicker' => __('Noticias', 'flacso-uruguay'),
+                'title' => __('Novedades destacadas', 'flacso-uruguay'),
+                'description' => __('Controla los listados, fijaciones y busquedas que irradian desde la portada.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page-novedades'),
-                'link_label' => __('Administrar novedades', 'flacso-main-page'),
+                'link_label' => __('Administrar novedades', 'flacso-uruguay'),
             ],
             [
-                'kicker' => __('Formacion', 'flacso-main-page'),
-                'title' => __('Oferta educativa y seminarios', 'flacso-main-page'),
-                'description' => __('Actualiza tarjetas, introducciones y etiquetas de los programas de FLACSO.', 'flacso-main-page'),
+                'kicker' => __('Formacion', 'flacso-uruguay'),
+                'title' => __('Oferta educativa y seminarios', 'flacso-uruguay'),
+                'description' => __('Actualiza tarjetas, introducciones y etiquetas de los programas de FLACSO.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page-posgrados'),
-                'link_label' => __('Editar oferta educativa', 'flacso-main-page'),
+                'link_label' => __('Editar oferta educativa', 'flacso-uruguay'),
             ],
             [
-                'kicker' => __('Institucional', 'flacso-main-page'),
-                'title' => __('Paginas institucionales', 'flacso-main-page'),
-                'description' => __('Incluye quienes somos, congreso y contacto con estilos coordinados.', 'flacso-main-page'),
+                'kicker' => __('Institucional', 'flacso-uruguay'),
+                'title' => __('Paginas institucionales', 'flacso-uruguay'),
+                'description' => __('Incluye quienes somos, congreso y contacto con estilos coordinados.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page-quienes'),
-                'link_label' => __('Gestionar paginas', 'flacso-main-page'),
+                'link_label' => __('Gestionar paginas', 'flacso-uruguay'),
             ],
             [
-                'kicker' => __('Bloques', 'flacso-main-page'),
-                'title' => __('Bloques y recursos', 'flacso-main-page'),
-                'description' => __('Accede rapido a shortcodes, bloques y enlaces de referencia del plugin.', 'flacso-main-page'),
+                'kicker' => __('Bloques', 'flacso-uruguay'),
+                'title' => __('Bloques y recursos', 'flacso-uruguay'),
+                'description' => __('Accede rapido a shortcodes, bloques y enlaces de referencia del plugin.', 'flacso-uruguay'),
                 'link' => admin_url('admin.php?page=flacso-main-page-info'),
-                'link_label' => __('Ver recursos', 'flacso-main-page'),
+                'link_label' => __('Ver recursos', 'flacso-uruguay'),
             ],
         ];
         ?>
@@ -1033,7 +1033,7 @@ class Flacso_Main_Page_Admin {
                         <?php if (!empty($card['link'])) : ?>
                             <div class="flacso-global-overview-card__actions">
                                 <a class="button button-secondary flacso-global-overview-card__action" href="<?php echo esc_url($card['link']); ?>">
-                                    <?php echo esc_html($card['link_label'] ?? __('Ver', 'flacso-main-page')); ?>
+                                    <?php echo esc_html($card['link_label'] ?? __('Ver', 'flacso-uruguay')); ?>
                                 </a>
                             </div>
                         <?php endif; ?>
@@ -1121,8 +1121,8 @@ class Flacso_Main_Page_Admin {
                     class="button button-secondary flacso-image-select"
                     data-target-input="#<?php echo esc_attr($input_id); ?>"
                     data-media-title="<?php echo esc_attr($label); ?>"
-                    data-media-button="<?php esc_attr_e('Usar imagen', 'flacso-main-page'); ?>">
-                <?php esc_html_e('Seleccionar de la biblioteca', 'flacso-main-page'); ?>
+                    data-media-button="<?php esc_attr_e('Usar imagen', 'flacso-uruguay'); ?>">
+                <?php esc_html_e('Seleccionar de la biblioteca', 'flacso-uruguay'); ?>
             </button>
             <div class="flacso-image-preview" id="<?php echo esc_attr($preview_id); ?>">
                 <img src="<?php echo esc_url($value ?: $placeholder); ?>" alt="<?php echo esc_attr($label); ?>">
@@ -1135,7 +1135,7 @@ class Flacso_Main_Page_Admin {
         $value = trim($value);
         $preview_id = 'flacso-url-preview-' . sanitize_key(str_replace(['[', ']'], '-', $name));
         $input_id = 'flacso-url-input-' . sanitize_key(str_replace(['[', ']'], '-', $name));
-        $display = $value ?: __('Sin URL', 'flacso-main-page');
+        $display = $value ?: __('Sin URL', 'flacso-uruguay');
         ?>
         <div class="flacso-url-input">
             <label>
@@ -1176,12 +1176,12 @@ class Flacso_Main_Page_Admin {
 
     private static function get_kadence_palette(): array {
         return [
-            '#1d3a72' => __('Kadence azul institucional', 'flacso-main-page'),
-            '#102449' => __('Kadence azul profundo', 'flacso-main-page'),
-            '#f7b733' => __('Kadence dorado', 'flacso-main-page'),
-            '#0f1a2d' => __('Kadence marino', 'flacso-main-page'),
-            '#6b7280' => __('Kadence gris', 'flacso-main-page'),
-            '#ffffff' => __('Kadence blanco', 'flacso-main-page'),
+            '#1d3a72' => __('Kadence azul institucional', 'flacso-uruguay'),
+            '#102449' => __('Kadence azul profundo', 'flacso-uruguay'),
+            '#f7b733' => __('Kadence dorado', 'flacso-uruguay'),
+            '#0f1a2d' => __('Kadence marino', 'flacso-uruguay'),
+            '#6b7280' => __('Kadence gris', 'flacso-uruguay'),
+            '#ffffff' => __('Kadence blanco', 'flacso-uruguay'),
         ];
     }
 
@@ -1235,7 +1235,7 @@ class Flacso_Main_Page_Admin {
         $merged = array_replace_recursive($current, $input);
         $sanitized = Flacso_Main_Page_Settings::sanitize($merged);
         update_option(Flacso_Main_Page_Settings::OPTION_KEY, $sanitized);
-        add_settings_error('flacso-main-page_messages', 'flacso-main-page_saved', __('Los ajustes fueron guardados.', 'flacso-main-page'), 'updated');
+        add_settings_error('flacso-main-page_messages', 'flacso-main-page_saved', __('Los ajustes fueron guardados.', 'flacso-uruguay'), 'updated');
     }
 
     private static function get_section_from_page(string $page_slug): string {
@@ -1255,16 +1255,16 @@ class Flacso_Main_Page_Admin {
         ?>
         <div class="flacso-hero-preview">
             <div class="flacso-hero-preview__head">
-                <strong><?php esc_html_e('Previsualización de botones', 'flacso-main-page'); ?></strong>
+                <strong><?php esc_html_e('Previsualización de botones', 'flacso-uruguay'); ?></strong>
                 <?php if (!$show_buttons) : ?>
-                    <span class="flacso-hero-preview__status"><?php esc_html_e('Botones ocultos', 'flacso-main-page'); ?></span>
+                    <span class="flacso-hero-preview__status"><?php esc_html_e('Botones ocultos', 'flacso-uruguay'); ?></span>
                 <?php endif; ?>
             </div>
             <?php if (!empty($visible_buttons)) : ?>
                 <div class="flacso-hero-preview__buttons">
                     <?php foreach ($visible_buttons as $button) : ?>
                         <?php
-                        $label = $button['label'] ?: __('Sin texto', 'flacso-main-page');
+                        $label = $button['label'] ?: __('Sin texto', 'flacso-uruguay');
                         $url = $button['url'] ?: '#';
                         ?>
                         <a href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener" class="flacso-hero-preview-btn flacso-hero-preview-btn--<?php echo esc_attr($button['style']); ?>">
@@ -1278,9 +1278,9 @@ class Flacso_Main_Page_Admin {
                     <?php if (empty($button['label']) && empty($button['url'])) : continue; endif; ?>
                     <li>
                         <span class="flacso-hero-preview__link-style"><?php echo esc_html($button['style']); ?></span>
-                        <strong><?php echo esc_html($button['label'] ?: __('Sin texto', 'flacso-main-page')); ?></strong>
+                        <strong><?php echo esc_html($button['label'] ?: __('Sin texto', 'flacso-uruguay')); ?></strong>
                         &middot;
-                        <a href="<?php echo esc_url($button['url'] ?: '#'); ?>" target="_blank" rel="noopener"><?php echo esc_html($button['url'] ? $button['url'] : __('Sin URL', 'flacso-main-page')); ?></a>
+                        <a href="<?php echo esc_url($button['url'] ?: '#'); ?>" target="_blank" rel="noopener"><?php echo esc_html($button['url'] ? $button['url'] : __('Sin URL', 'flacso-uruguay')); ?></a>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -1321,7 +1321,7 @@ class Flacso_Main_Page_Admin {
         ]);
 
         if (!$query->have_posts()) {
-            echo '<p>' . esc_html__('No hay eventos publicados.', 'flacso-main-page') . '</p>';
+            echo '<p>' . esc_html__('No hay eventos publicados.', 'flacso-uruguay') . '</p>';
             return;
         }
 
@@ -1372,11 +1372,11 @@ class Flacso_Main_Page_Admin {
                 $days_diff = (int) $today_dt->diff($start_day)->format('%r%a');
                 if ($days_diff === 0) {
                     $card_classes .= ' is-today';
-                    $status_label = __('Hoy', 'flacso-main-page');
+                    $status_label = __('Hoy', 'flacso-uruguay');
                     $status_class = 'is-today';
                 } elseif ($days_diff === 1) {
                     $card_classes .= ' is-tomorrow';
-                    $status_label = __('Mañana', 'flacso-main-page');
+                    $status_label = __('Mañana', 'flacso-uruguay');
                     $status_class = 'is-tomorrow';
                 }
             }
@@ -1403,8 +1403,8 @@ class Flacso_Main_Page_Admin {
                     <p><?php echo esc_html($excerpt); ?></p>
                 </div>
                 <div class="flacso-admin-eventos-actions">
-                    <a href="<?php echo esc_url(get_edit_post_link($event_id)); ?>"><?php esc_html_e('Editar evento', 'flacso-main-page'); ?></a>
-                    <a href="<?php echo esc_url(get_permalink($event_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Ver en el sitio', 'flacso-main-page'); ?></a>
+                    <a href="<?php echo esc_url(get_edit_post_link($event_id)); ?>"><?php esc_html_e('Editar evento', 'flacso-uruguay'); ?></a>
+                    <a href="<?php echo esc_url(get_permalink($event_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Ver en el sitio', 'flacso-uruguay'); ?></a>
                 </div>
             </article>
             <?php
@@ -1423,47 +1423,47 @@ class Flacso_Main_Page_Admin {
 
         $features = [
             [
-                'label' => __('Gestor visual de landing', 'flacso-main-page'),
-                'text'  => __('Desde la pestaña principal podés activar o desactivar secciones, reorganizar tarjetas y definir etiquetas.', 'flacso-main-page'),
+                'label' => __('Gestor visual de landing', 'flacso-uruguay'),
+                'text'  => __('Desde la pestaña principal podés activar o desactivar secciones, reorganizar tarjetas y definir etiquetas.', 'flacso-uruguay'),
                 'icon'  => 'admin-customizer',
             ],
             [
-                'label' => __('Metabox de seminarios', 'flacso-main-page'),
-                'text'  => __('Agrega campos estructurados, controla la visibilidad en formularios y sincroniza metadatos legacy.', 'flacso-main-page'),
+                'label' => __('Metabox de seminarios', 'flacso-uruguay'),
+                'text'  => __('Agrega campos estructurados, controla la visibilidad en formularios y sincroniza metadatos legacy.', 'flacso-uruguay'),
                 'icon'  => 'forms',
             ],
             [
-                'label' => __('Bloques Gutenberg/Kadence', 'flacso-main-page'),
-                'text'  => __('Todos los shortcodes tienen su bloque equivalente con vista previa en vivo y atributos editables.', 'flacso-main-page'),
+                'label' => __('Bloques Gutenberg/Kadence', 'flacso-uruguay'),
+                'text'  => __('Todos los shortcodes tienen su bloque equivalente con vista previa en vivo y atributos editables.', 'flacso-uruguay'),
                 'icon'  => 'screenoptions',
             ],
             [
-                'label' => __('Assets y estilos FLACSO', 'flacso-main-page'),
-                'text'  => __('El plugin registra estilos base, íconos y helpers reutilizables para mantener la identidad visual.', 'flacso-main-page'),
+                'label' => __('Assets y estilos FLACSO', 'flacso-uruguay'),
+                'text'  => __('El plugin registra estilos base, íconos y helpers reutilizables para mantener la identidad visual.', 'flacso-uruguay'),
                 'icon'  => 'art',
             ],
             [
-                'label' => __('Integración con eventos y posgrados', 'flacso-main-page'),
-                'text'  => __('Incluye CPT de eventos, widgets de noticias y normaliza información de posgrados vigentes.', 'flacso-main-page'),
+                'label' => __('Integración con eventos y posgrados', 'flacso-uruguay'),
+                'text'  => __('Incluye CPT de eventos, widgets de noticias y normaliza información de posgrados vigentes.', 'flacso-uruguay'),
                 'icon'  => 'calendar',
             ],
         ];
 
         ?>
         <div class="wrap flacso-plugin-info">
-            <h1><?php esc_html_e('Información general del plugin FLACSO', 'flacso-main-page'); ?></h1>
+            <h1><?php esc_html_e('Información general del plugin FLACSO', 'flacso-uruguay'); ?></h1>
             <p class="description">
                 <?php
                 printf(
                     /* translators: %s plugin version */
-                    esc_html__('Versión instalada: %s', 'flacso-main-page'),
+                    esc_html__('Versión instalada: %s', 'flacso-uruguay'),
                     esc_html(defined('FLACSO_MAIN_PAGE_VERSION') ? FLACSO_MAIN_PAGE_VERSION : '—')
                 );
                 ?>
             </p>
 
             <section class="flacso-info-section">
-                <h2><?php esc_html_e('¿Qué incluye este plugin?', 'flacso-main-page'); ?></h2>
+                <h2><?php esc_html_e('¿Qué incluye este plugin?', 'flacso-uruguay'); ?></h2>
                 <div class="flacso-info-grid">
                     <?php foreach ($features as $feature) : ?>
                         <div class="flacso-info-card">
@@ -1476,32 +1476,32 @@ class Flacso_Main_Page_Admin {
             </section>
 
             <section class="flacso-info-section">
-                <h2><?php esc_html_e('Paginas gestionadas', 'flacso-main-page'); ?></h2>
+                <h2><?php esc_html_e('Paginas gestionadas', 'flacso-uruguay'); ?></h2>
                 <?php
                 $pages = [
                     [
-                        'title' => __('Landing principal', 'flacso-main-page'),
-                        'text' => __('Administra el takeover completo del main: hero, eventos, novedades y secciones institucionales.', 'flacso-main-page'),
+                        'title' => __('Landing principal', 'flacso-uruguay'),
+                        'text' => __('Administra el takeover completo del main: hero, eventos, novedades y secciones institucionales.', 'flacso-uruguay'),
                         'link' => admin_url('admin.php?page=flacso-main-page'),
                     ],
                     [
-                        'title' => __('Eventos y novedades', 'flacso-main-page'),
-                        'text' => __('Gestiona eventos y novedades con navegacion sin recarga, buscador y vista completa.', 'flacso-main-page'),
+                        'title' => __('Eventos y novedades', 'flacso-uruguay'),
+                        'text' => __('Gestiona eventos y novedades con navegacion sin recarga, buscador y vista completa.', 'flacso-uruguay'),
                         'link' => admin_url('admin.php?page=flacso-main-page-eventos'),
                     ],
                     [
-                        'title' => __('Oferta educativa y seminarios', 'flacso-main-page'),
-                        'text' => __('Actualiza tarjetas, introducciones y enlaces para cursos y diplomas.', 'flacso-main-page'),
+                        'title' => __('Oferta educativa y seminarios', 'flacso-uruguay'),
+                        'text' => __('Actualiza tarjetas, introducciones y enlaces para cursos y diplomas.', 'flacso-uruguay'),
                         'link' => admin_url('admin.php?page=flacso-main-page-posgrados'),
                     ],
                     [
-                        'title' => __('Paginas institucionales', 'flacso-main-page'),
-                        'text' => __('Quienes somos, y congreso comparten estilos y contenidos del home unificado.', 'flacso-main-page'),
+                        'title' => __('Paginas institucionales', 'flacso-uruguay'),
+                        'text' => __('Quienes somos, y congreso comparten estilos y contenidos del home unificado.', 'flacso-uruguay'),
                         'link' => admin_url('admin.php?page=flacso-main-page-quienes'),
                     ],
                     [
-                        'title' => __('Bloques y recursos', 'flacso-main-page'),
-                        'text' => __('Shortcodes y bloques listos para insertar en cualquier pagina.', 'flacso-main-page'),
+                        'title' => __('Bloques y recursos', 'flacso-uruguay'),
+                        'text' => __('Shortcodes y bloques listos para insertar en cualquier pagina.', 'flacso-uruguay'),
                         'link' => admin_url('admin.php?page=flacso-main-page-info'),
                     ],
                 ];
@@ -1513,7 +1513,7 @@ class Flacso_Main_Page_Admin {
                             <p><?php echo esc_html($page['text']); ?></p>
                             <?php if (!empty($page['link'])) : ?>
                                 <a class="button button-small" href="<?php echo esc_url($page['link']); ?>">
-                                    <?php esc_html_e('Abrir panel', 'flacso-main-page'); ?>
+                                    <?php esc_html_e('Abrir panel', 'flacso-uruguay'); ?>
                                 </a>
                             <?php endif; ?>
                         </article>
@@ -1522,12 +1522,12 @@ class Flacso_Main_Page_Admin {
             </section>
 
             <section class="flacso-info-section">
-                <h2><?php esc_html_e('Bloques disponibles', 'flacso-main-page'); ?></h2>
+                <h2><?php esc_html_e('Bloques disponibles', 'flacso-uruguay'); ?></h2>
                 <table class="widefat fixed striped">
                     <thead>
                         <tr>
-                            <th><?php esc_html_e('Bloque', 'flacso-main-page'); ?></th>
-                            <th><?php esc_html_e('Descripción', 'flacso-main-page'); ?></th>
+                            <th><?php esc_html_e('Bloque', 'flacso-uruguay'); ?></th>
+                            <th><?php esc_html_e('Descripción', 'flacso-uruguay'); ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1545,21 +1545,21 @@ class Flacso_Main_Page_Admin {
             </section>
 
             <section class="flacso-info-section">
-                <h2><?php esc_html_e('Recursos útiles', 'flacso-main-page'); ?></h2>
+                <h2><?php esc_html_e('Recursos útiles', 'flacso-uruguay'); ?></h2>
                 <ul class="flacso-info-links">
                     <li>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=flacso-main-page')); ?>" class="button button-primary">
-                            <?php esc_html_e('Editar la portada', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Editar la portada', 'flacso-uruguay'); ?>
                         </a>
                     </li>
                     <li>
                         <a href="<?php echo esc_url(get_admin_url(null, 'edit.php?post_type=evento')); ?>" class="button">
-                            <?php esc_html_e('Gestionar eventos', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Gestionar eventos', 'flacso-uruguay'); ?>
                         </a>
                     </li>
                     <li>
                         <a href="<?php echo esc_url(site_url('/')); ?>" target="_blank" rel="noopener" class="button">
-                            <?php esc_html_e('Vista previa del sitio', 'flacso-main-page'); ?>
+                            <?php esc_html_e('Vista previa del sitio', 'flacso-uruguay'); ?>
                         </a>
                     </li>
                 </ul>

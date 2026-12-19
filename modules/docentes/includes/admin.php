@@ -151,7 +151,7 @@ add_action('admin_menu', function(){
 }, 9);
 
 function docentes_dashboard_page(){
-    if (!current_user_can('edit_posts')) wp_die(__('No tienes permisos suficientes.'));
+    if (!current_user_can('edit_posts')) wp_die(__('No tienes permisos suficientes.', 'flacso-uruguay'));
     dp_docentes_admin_shared_styles();
     $notice_slug = 'dp_docentes_dashboard';
 

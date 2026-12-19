@@ -114,13 +114,13 @@ function fc_maybe_render_gracias_page() {
 
     $nombre_completo = trim( $nombre . ' ' . $apellido );
     if ( '' === $nombre_completo ) {
-        $nombre_completo = __( 'Tu consulta', 'flacso-flacso-formulario-consultas' );
+        $nombre_completo = __( 'Tu consulta', 'flacso-uruguay' );
     }
 
     fc_apply_virtual_confirmation_title(
         $conf_fail
-            ? __( 'Consulta no confirmada', 'flacso-flacso-formulario-consultas' )
-            : __( 'Consulta enviada', 'flacso-flacso-formulario-consultas' )
+            ? __( 'Consulta no confirmada', 'flacso-uruguay' )
+            : __( 'Consulta enviada', 'flacso-uruguay' )
     );
     if ( function_exists( 'fc_enqueue_assets' ) ) {
         fc_enqueue_assets();
@@ -130,26 +130,26 @@ function fc_maybe_render_gracias_page() {
     <main class="fc-gracias">
         <div class="fc-gracias__box<?php echo $conf_fail ? ' fc-gracias__box--error' : ( $acuse_failed ? ' fc-gracias__box--warning' : '' ); ?>">
             <?php if ( $conf_fail ) : ?>
-                <h1 class="fc-gracias__title"><?php esc_html_e( 'No pudimos confirmar tu consulta', 'flacso-flacso-formulario-consultas' ); ?></h1>
-                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( '%s no pudo confirmarse en este momento. Volvé a la página de contacto e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
-                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url( '/contactos/' ) ); ?>"><?php esc_html_e( 'Volver a Contactos', 'flacso-flacso-formulario-consultas' ); ?></a></p>
+                <h1 class="fc-gracias__title"><?php esc_html_e( 'No pudimos confirmar tu consulta', 'flacso-uruguay' ); ?></h1>
+                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( '%s no pudo confirmarse en este momento. Volvé a la página de contacto e intentá nuevamente.', 'flacso-uruguay' ), $nombre_completo ) ); ?></p>
+                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url( '/contactos/' ) ); ?>"><?php esc_html_e( 'Volver a Contactos', 'flacso-uruguay' ); ?></a></p>
             <?php else : ?>
-                <h1 class="fc-gracias__title"><?php esc_html_e( '¡Gracias por tu consulta!', 'flacso-flacso-formulario-consultas' ); ?></h1>
-                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Hola %s, recibimos tu mensaje.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
+                <h1 class="fc-gracias__title"><?php esc_html_e( '¡Gracias por tu consulta!', 'flacso-uruguay' ); ?></h1>
+                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Hola %s, recibimos tu mensaje.', 'flacso-uruguay' ), $nombre_completo ) ); ?></p>
                 <?php if ( $asunto ) : ?>
-                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Asunto: %s', 'flacso-flacso-formulario-consultas' ), $asunto ) ); ?></p>
+                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Asunto: %s', 'flacso-uruguay' ), $asunto ) ); ?></p>
                 <?php endif; ?>
                 <?php if ( $conf_dup ) : ?>
-                    <p class="fc-gracias__copy"><?php esc_html_e( 'Tu consulta ya estaba registrada; no generamos un envío duplicado. El equipo responderá al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Tu consulta ya estaba registrada; no generamos un envío duplicado. El equipo responderá al correo indicado.', 'flacso-uruguay' ); ?></p>
                 <?php elseif ( $acuse_failed ) : ?>
-                    <p class="fc-gracias__copy"><?php esc_html_e( 'Recibimos tu consulta en FLACSO Uruguay, aunque no pudimos enviarte la copia automática de confirmación por correo.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Recibimos tu consulta en FLACSO Uruguay, aunque no pudimos enviarte la copia automática de confirmación por correo.', 'flacso-uruguay' ); ?></p>
                 <?php else : ?>
-                    <p class="fc-gracias__copy"><?php esc_html_e( 'Responderemos a la brevedad al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Responderemos a la brevedad al correo indicado.', 'flacso-uruguay' ); ?></p>
                 <?php endif; ?>
                 <?php if ( $email ) : ?>
-                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Correo: %s', 'flacso-flacso-formulario-consultas' ), $email ) ); ?></p>
+                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Correo: %s', 'flacso-uruguay' ), $email ) ); ?></p>
                 <?php endif; ?>
-                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Volver al inicio', 'flacso-flacso-formulario-consultas' ); ?></a></p>
+                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Volver al inicio', 'flacso-uruguay' ); ?></a></p>
             <?php endif; ?>
         </div>
     </main>

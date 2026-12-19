@@ -23,7 +23,7 @@ final class Flacso_Main_Page_Loader {
         }
         $description = apply_filters(
             'flacso_front_page_meta_description',
-            __('Oferta académica, investigación, eventos y novedades de FLACSO Uruguay.', 'flacso-main-page')
+            __('Oferta académica, investigación, eventos y novedades de FLACSO Uruguay.', 'flacso-uruguay')
         );
         $description = trim(wp_strip_all_tags((string) $description));
         if ($description !== '') {

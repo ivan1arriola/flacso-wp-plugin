@@ -78,15 +78,15 @@ class Flacso_Otros_Contactos_Block {
 
         register_block_type(self::BLOCK_NAME, [
             'api_version' => 2,
-            'title' => __('FLACSO - Otros contactos', 'flacso-main-page'),
-            'description' => __('Directorio institucional de contactos para insertar en páginas.', 'flacso-main-page'),
+            'title' => __('FLACSO - Otros contactos', 'flacso-uruguay'),
+            'description' => __('Directorio institucional de contactos para insertar en páginas.', 'flacso-uruguay'),
             'category' => 'flacso-uruguay',
             'icon' => 'id-alt',
             'keywords' => ['contactos', 'directorio', 'flacso'],
             'attributes' => [
                 'title' => [
                     'type' => 'string',
-                    'default' => __('Otros contactos', 'flacso-main-page'),
+                    'default' => __('Otros contactos', 'flacso-uruguay'),
                 ],
                 'contactos' => [
                     'type' => 'array',
@@ -113,7 +113,7 @@ class Flacso_Otros_Contactos_Block {
     public function render_block(array $attributes = []): string {
         $title = isset($attributes['title']) ? sanitize_text_field((string) $attributes['title']) : '';
         if ($title === '') {
-            $title = __('Otros contactos', 'flacso-main-page');
+            $title = __('Otros contactos', 'flacso-uruguay');
         }
 
         $raw_contacts = $attributes['contactos'] ?? [];
@@ -148,7 +148,7 @@ class Flacso_Otros_Contactos_Block {
                                     <?php echo esc_html($item['email']); ?>
                                 </a>
                             <?php else : ?>
-                                <span class="foc-email foc-email--empty"><?php esc_html_e('Correo no disponible', 'flacso-main-page'); ?></span>
+                                <span class="foc-email foc-email--empty"><?php esc_html_e('Correo no disponible', 'flacso-uruguay'); ?></span>
                             <?php endif; ?>
                         </article>
                     <?php endforeach; ?>

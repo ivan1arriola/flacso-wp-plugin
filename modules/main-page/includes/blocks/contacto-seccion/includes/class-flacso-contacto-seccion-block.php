@@ -69,8 +69,8 @@ class Flacso_Contacto_Seccion_Block {
 
         register_block_type(self::BLOCK_NAME, [
             'api_version' => 2,
-            'title' => __('FLACSO - Sección de contacto', 'flacso-main-page'),
-            'description' => __('Contenedor de la sección de contacto con mapa y otros contactos.', 'flacso-main-page'),
+            'title' => __('FLACSO - Sección de contacto', 'flacso-uruguay'),
+            'description' => __('Contenedor de la sección de contacto con mapa y otros contactos.', 'flacso-uruguay'),
             'category' => 'flacso-uruguay',
             'icon' => 'email-alt2',
             'keywords' => ['contacto', 'mapa', 'directorio'],

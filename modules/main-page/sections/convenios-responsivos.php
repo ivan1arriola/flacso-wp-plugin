@@ -206,7 +206,7 @@ if (!function_exists('flacso_render_convenios_html')) {
         $dataset = $dataset ?? flacso_convenios_get_dataset();
 
         if (empty($dataset)) {
-            return '<p class="text-center text-muted py-5">' . esc_html__('No se encontraron convenios.', 'flacso-main-page') . '</p>';
+            return '<p class="text-center text-muted py-5">' . esc_html__('No se encontraron convenios.', 'flacso-uruguay') . '</p>';
         }
 
         $placeholder = flacso_convenios_get_placeholder_image();
@@ -223,7 +223,7 @@ if (!function_exists('flacso_render_convenios_html')) {
                 <div class="convenio-logo">
                     <img
                         src="<?php echo esc_url($image, $allowed_protocols); ?>"
-                        alt="<?php echo esc_attr(sprintf(__('Logo de %s', 'flacso-main-page'), $titulo)); ?>"
+                        alt="<?php echo esc_attr(sprintf(__('Logo de %s', 'flacso-uruguay'), $titulo)); ?>"
                         onerror="this.src='<?php echo esc_attr($placeholder); ?>';"
                     >
                 </div>
@@ -247,7 +247,7 @@ if (!function_exists('flacso_convenios_responsivos_sc')) {
 
         $dataset = flacso_convenios_get_dataset();
         if (empty($dataset)) {
-            return '<p class="text-center text-muted py-5">' . esc_html__('No se encontraron convenios.', 'flacso-main-page') . '</p>';
+            return '<p class="text-center text-muted py-5">' . esc_html__('No se encontraron convenios.', 'flacso-uruguay') . '</p>';
         }
 
         if (!wp_script_is('flacso-convenios-react', 'registered')) {
@@ -265,14 +265,14 @@ if (!function_exists('flacso_convenios_responsivos_sc')) {
         $app_id = 'flacso-convenios-react-' . wp_generate_password(8, false);
         $payload = [
             'app_id' => $app_id,
-            'title' => __('Convenios', 'flacso-main-page'),
+            'title' => __('Convenios', 'flacso-uruguay'),
             'placeholder' => flacso_convenios_get_placeholder_image(),
-            'search_placeholder' => __('Buscar convenio...', 'flacso-main-page'),
-            'search_label' => __('Buscar convenio', 'flacso-main-page'),
-            'clear_label' => __('Limpiar búsqueda', 'flacso-main-page'),
-            'no_results' => __('No se encontraron resultados', 'flacso-main-page'),
-            'no_results_hint' => __('Intenta con otros términos de búsqueda.', 'flacso-main-page'),
-            'count_label' => __('resultados encontrados', 'flacso-main-page'),
+            'search_placeholder' => __('Buscar convenio...', 'flacso-uruguay'),
+            'search_label' => __('Buscar convenio', 'flacso-uruguay'),
+            'clear_label' => __('Limpiar búsqueda', 'flacso-uruguay'),
+            'no_results' => __('No se encontraron resultados', 'flacso-uruguay'),
+            'no_results_hint' => __('Intenta con otros términos de búsqueda.', 'flacso-uruguay'),
+            'count_label' => __('resultados encontrados', 'flacso-uruguay'),
             'items' => $items,
         ];
 

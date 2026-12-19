@@ -36,7 +36,7 @@ function fc_save_inquiry_draft( string $token, array $draft ): void {
  */
 function fc_handle_form_submit() {
     if ( ! isset( $_POST['fc_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['fc_nonce'] ), 'fc_form_submit' ) ) {
-        wp_die( esc_html__( 'Solicitud no válida.', 'flacso-flacso-formulario-consultas' ) );
+        wp_die( esc_html__( 'Solicitud no válida.', 'flacso-uruguay' ) );
     }
 
     $event_id = wp_generate_uuid4();
@@ -211,7 +211,7 @@ function fc_handle_form_submit() {
             );
             exit;
         }
-        wp_die( esc_html__( 'Datos incompletos o inválidos.', 'flacso-flacso-formulario-consultas' ) );
+        wp_die( esc_html__( 'Datos incompletos o inválidos.', 'flacso-uruguay' ) );
     }
 
     // Validación anti-spam adicional
@@ -255,7 +255,7 @@ function fc_handle_form_submit() {
             exit;
         }
         status_header( 429 );
-        wp_die( esc_html__( 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.', 'flacso-flacso-formulario-consultas' ) );
+        wp_die( esc_html__( 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.', 'flacso-uruguay' ) );
     }
     set_transient( $rate_limit_key, $rate_limit_count + 1, 10 * MINUTE_IN_SECONDS );
 

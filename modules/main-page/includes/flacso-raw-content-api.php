@@ -19,7 +19,7 @@ function flacso_register_post_rest_fields(): void {
                 return $post->post_content;
             },
             'schema' => [
-                'description' => __('Contenido original sin procesar', 'flacso-main-page'),
+                'description' => __('Contenido original sin procesar', 'flacso-uruguay'),
                 'type'        => 'string',
                 'context'     => ['view'],
             ],
@@ -32,7 +32,7 @@ function flacso_register_post_rest_fields(): void {
                 return trim(preg_replace('/\s+/', ' ', $content));
             },
             'schema' => [
-                'description' => __('Contenido en texto plano sin etiquetas HTML', 'flacso-main-page'),
+                'description' => __('Contenido en texto plano sin etiquetas HTML', 'flacso-uruguay'),
                 'type'        => 'string',
                 'context'     => ['view'],
             ],
@@ -47,7 +47,7 @@ function flacso_register_post_rest_fields(): void {
                 return wp_list_pluck($cats, 'name');
             },
             'schema' => [
-                'description' => __('Lista de nombres de categorías del post', 'flacso-main-page'),
+                'description' => __('Lista de nombres de categorías del post', 'flacso-uruguay'),
                 'type'        => 'array',
                 'items'       => ['type' => 'string'],
                 'context'     => ['view'],
@@ -108,16 +108,16 @@ function flacso_get_raw_content(WP_REST_Request $request) {
     $type = sanitize_key($request['type']);
 
     if (!post_type_exists($type)) {
-        return new WP_Error('invalid_type', __('El tipo solicitado no existe.', 'flacso-main-page'), ['status' => 400]);
+        return new WP_Error('invalid_type', __('El tipo solicitado no existe.', 'flacso-uruguay'), ['status' => 400]);
     }
 
     $post = get_post($id);
     if (!$post || $post->post_type !== $type) {
-        return new WP_Error('not_found', __('No se encontró el contenido solicitado.', 'flacso-main-page'), ['status' => 404]);
+        return new WP_Error('not_found', __('No se encontró el contenido solicitado.', 'flacso-uruguay'), ['status' => 404]);
     }
 
     if (!current_user_can('edit_post', $post->ID)) {
-        return new WP_Error('forbidden', __('No tenés permisos para ver este contenido.', 'flacso-main-page'), ['status' => 403]);
+        return new WP_Error('forbidden', __('No tenés permisos para ver este contenido.', 'flacso-uruguay'), ['status' => 403]);
     }
 
     return [
@@ -137,20 +137,20 @@ function flacso_update_raw_content(WP_REST_Request $request) {
     $new_content = $request['content'];
 
     if (!post_type_exists($type)) {
-        return new WP_Error('invalid_type', __('El tipo solicitado no existe.', 'flacso-main-page'), ['status' => 400]);
+        return new WP_Error('invalid_type', __('El tipo solicitado no existe.', 'flacso-uruguay'), ['status' => 400]);
     }
 
     if (!is_string($new_content)) {
-        return new WP_Error('invalid_content', __('El contenido debe ser texto.', 'flacso-main-page'), ['status' => 400]);
+        return new WP_Error('invalid_content', __('El contenido debe ser texto.', 'flacso-uruguay'), ['status' => 400]);
     }
 
     $post = get_post($id);
     if (!$post || $post->post_type !== $type) {
-        return new WP_Error('not_found', __('No se encontró el contenido a actualizar.', 'flacso-main-page'), ['status' => 404]);
+        return new WP_Error('not_found', __('No se encontró el contenido a actualizar.', 'flacso-uruguay'), ['status' => 404]);
     }
 
     if (!current_user_can('edit_post', $post->ID)) {
-        return new WP_Error('forbidden', __('No tenés permisos para editar este contenido.', 'flacso-main-page'), ['status' => 403]);
+        return new WP_Error('forbidden', __('No tenés permisos para editar este contenido.', 'flacso-uruguay'), ['status' => 403]);
     }
 
     $new_content = preg_replace_callback('/\\\\u([0-9a-fA-F]{4})/', static function ($matches) {
@@ -166,13 +166,13 @@ function flacso_update_raw_content(WP_REST_Request $request) {
     ], true);
 
     if (is_wp_error($updated_id)) {
-        return new WP_Error('update_failed', __('Error al actualizar el contenido.', 'flacso-main-page'), ['status' => 500]);
+        return new WP_Error('update_failed', __('Error al actualizar el contenido.', 'flacso-uruguay'), ['status' => 500]);
     }
 
     return [
         'success' => true,
         'id'      => $updated_id,
-        'message' => __('Contenido actualizado correctamente.', 'flacso-main-page'),
+        'message' => __('Contenido actualizado correctamente.', 'flacso-uruguay'),
     ];
 }
 
