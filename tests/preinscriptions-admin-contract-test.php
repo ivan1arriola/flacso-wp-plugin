@@ -167,8 +167,10 @@ flacso_admin_assert_same(false, strpos($rendered, 'name="html_type"'), 'no html 
 // Test saving with valid data
 $_POST['preinscripcion_admin_nonce'] = 'valid_nonce_flacso_preinscripcion_save';
 $_POST['preinscripcion_formulario'] = [
-    ['key' => 'documento', 'position' => 10, 'required' => '1'],
-    ['key' => 'titulo', 'position' => 20, 'required' => '0'],
+    ['active' => '1', 'key' => 'documento', 'position' => 10, 'required' => '1'],
+    ['active' => '1', 'key' => 'titulo', 'position' => 20, 'required' => '0'],
+    // El navegador no envía una casilla desmarcada: «Activo» falta y el campo no se guarda.
+    ['key' => 'institucion', 'position' => 30, 'required' => '1'],
 ];
 $_POST['preinscripcion_orientaciones'] = [
     [
@@ -197,7 +199,7 @@ flacso_admin_assert_same([
 // Test saving guarded by capability
 $GLOBALS['flacso_test_capability_granted'] = false;
 $_POST['preinscripcion_formulario'] = [
-    ['key' => 'institucion', 'position' => 5, 'required' => '1'],
+    ['active' => '1', 'key' => 'institucion', 'position' => 5, 'required' => '1'],
 ];
 FLACSO_Preinscriptions_Admin::save(1234, (object) ['ID' => 1234, 'post_type' => 'cohorte']);
 $saved_form_after_unauthorized = get_post_meta(1234, 'preinscripcion_formulario', true);

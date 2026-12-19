@@ -242,12 +242,7 @@ final class FLACSO_Preinscriptions_Admin {
         if (is_array($raw_inputs)) {
             $filtered_inputs = [];
             foreach ($raw_inputs as $candidate) {
-                if (!is_array($candidate)) {
-                    continue;
-                }
-                // In admin UI, check if active is checked or if direct array format without active flag
-                $is_active = isset($candidate['active']) ? !empty($candidate['active']) : true;
-                if ($is_active && isset($candidate['key'])) {
+                if (is_array($candidate) && !empty($candidate['active']) && isset($candidate['key'])) {
                     $filtered_inputs[] = [
                         'key'      => $candidate['key'],
                         'position' => $candidate['position'] ?? 10,
