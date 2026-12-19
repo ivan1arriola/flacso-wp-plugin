@@ -9,6 +9,8 @@ class FLACSO_Meta_Tracking {
     private const GRAPH_API_VERSION = 'v25.0';
     private const LAST_TEST_OPTION = 'flacso_meta_last_test_result';
     private const MAX_REQUESTS_PER_MINUTE = 30;
+    /** Único sitio WordPress que alimenta el conjunto de datos de Meta; el portal controla el suyo. */
+    private const PRODUCTION_HOST = 'flacso.edu.uy';
     private static $noscript_rendered = false;
 
     public static function init(): void {
@@ -69,6 +71,7 @@ class FLACSO_Meta_Tracking {
         $config = [
             'enabled' => $settings['enabled'] && $settings['pixel_id'] !== '',
             'pixelId' => $settings['pixel_id'],
+            'productionHost' => self::PRODUCTION_HOST,
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'ajaxAction' => self::AJAX_ACTION,
             'capiEnabled' => $settings['enabled'] && $settings['capi_enabled'],
@@ -101,10 +104,10 @@ class FLACSO_Meta_Tracking {
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- Medición pública: la página se sirve desde caché y un nonce vencería. Se controla origen y frecuencia.
-        // phpcs:disable WordPress.Security.ValidatedSanitizedInput -- sanitize_event_name, decode_params y sanitize_meta_browser_id quitan barras y validan.
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput -- sanitize_event_name, sanitize_event_source_url, decode_params y sanitize_meta_browser_id quitan barras y validan.
         $event_name = self::sanitize_event_name($_POST['event_name'] ?? '');
         $event_id = sanitize_text_field((string) wp_unslash($_POST['event_id'] ?? ''));
-        $event_source_url = esc_url_raw((string) wp_unslash($_POST['event_source_url'] ?? ''));
+        $event_source_url = self::sanitize_event_source_url((string) wp_unslash($_POST['event_source_url'] ?? ''));
         $params = self::decode_params($_POST['params'] ?? '');
         $fbp = self::sanitize_meta_browser_id($_POST['fbp'] ?? '', 'fbp');
         $fbc = self::sanitize_meta_browser_id($_POST['fbc'] ?? '', 'fbc');
@@ -133,7 +136,8 @@ class FLACSO_Meta_Tracking {
         // El seguimiento es auxiliar: no debe bloquear trabajadores PHP mientras Meta responde.
         // La IP sale de flacso_get_user_ip(): cambiar cabeceras no evita el límite.
         if (flacso_public_rate_exceeded('meta', self::MAX_REQUESTS_PER_MINUTE)) {
-            wp_send_json_success(['queued' => false, 'reason' => 'rate_limited']);
+            // 429 y no 200: así el navegador conserva el evento y lo reintenta.
+            wp_send_json_error(['queued' => false, 'reason' => 'rate_limited'], 429);
         }
 
         // La misma ID se comparte con Pixel para deduplicar. Ignorar reenvíos del navegador.
@@ -152,7 +156,7 @@ class FLACSO_Meta_Tracking {
         set_transient($dedup_key, 1, DAY_IN_SECONDS);
         // GA4 por servidor: mismo reenvío único que CAPI, así no se cuenta dos veces.
         if (class_exists('FLACSO_GA4_Measurement_Protocol')) {
-            FLACSO_GA4_Measurement_Protocol::track_from_request($event_name, $event_id, $params, $external_id);
+            FLACSO_GA4_Measurement_Protocol::track_from_request($event_name, $event_id, $params, $external_id, $event_source_url);
         }
         wp_send_json_success(['queued' => true, 'event_id' => $event_id]);
     }
@@ -318,6 +322,9 @@ class FLACSO_Meta_Tracking {
         echo "<!-- Meta Pixel Code -->
 <script>
 ";
+        // La caché puede servir esta página en otro host (www): ahí no se carga el píxel.
+        echo 'if(location.hostname===' . wp_json_encode(self::PRODUCTION_HOST) . "){
+";
         echo "!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 ";
         // Apaga los eventos automáticos de Meta (SubscribedButtonClick): el plugin envía los suyos.
@@ -325,7 +332,7 @@ class FLACSO_Meta_Tracking {
         echo 'fbq("set","autoConfig",false,' . $pixel_id . ");
 ";
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Valor codificado con wp_json_encode.
-        echo 'fbq("init",' . $pixel_id . ");window.__flacsoMetaInitialized=true;
+        echo 'fbq("init",' . $pixel_id . ");window.__flacsoMetaInitialized=true;}
 ";
         echo "</script>
 <!-- End Meta Pixel Code -->
@@ -411,6 +418,12 @@ class FLACSO_Meta_Tracking {
                     $settings['test_event_code'] = '';
                 }
             }
+
+            // Punto único: apaga píxel, noscript, AJAX, cola y GA4 por servidor en copias y entornos de prueba.
+            if (wp_parse_url(home_url('/'), PHP_URL_HOST) !== self::PRODUCTION_HOST) {
+                $settings['enabled'] = false;
+                $settings['capi_enabled'] = false;
+            }
             return $settings;
         }
 
@@ -431,6 +444,21 @@ class FLACSO_Meta_Tracking {
         return is_string($value) ? substr($value, 0, 64) : '';
     }
 
+    /** Página del evento: solo del sitio de producción y sin más consulta que la campaña (puede traer datos personales). */
+    private static function sanitize_event_source_url(string $url): string {
+        $parts = wp_parse_url($url);
+        if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') !== self::PRODUCTION_HOST) {
+            return home_url('/');
+        }
+
+        parse_str($parts['query'] ?? '', $query);
+        $query = array_filter($query, static function ($value, $key) {
+            return is_string($value) && strpos($value, '@') === false && ($key === 'fbclid' || strpos((string) $key, 'utm_') === 0);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        return esc_url_raw('https://' . self::PRODUCTION_HOST . ($parts['path'] ?? '/') . ($query ? '?' . http_build_query($query) : ''));
+    }
+
     private static function decode_params($raw): array {
         if (is_array($raw)) {
             return $raw;
@@ -441,6 +469,8 @@ class FLACSO_Meta_Tracking {
     }
 
     private static function build_capi_request_payload(string $event_name, string $event_id, array $params, array $context): array {
+        // Salen de la petición o de las cookies: los datos libres del navegador no los pisan.
+        $server_user_data_keys = ['client_ip_address', 'client_user_agent', 'fbp', 'fbc', 'external_id'];
         $reserved_user_data_keys = [
             'em',
             'ph',
@@ -450,11 +480,6 @@ class FLACSO_Meta_Tracking {
             'st',
             'zp',
             'country',
-            'external_id',
-            'client_ip_address',
-            'client_user_agent',
-            'fbp',
-            'fbc',
             'ge',
             'db',
             'madid',
@@ -469,13 +494,14 @@ class FLACSO_Meta_Tracking {
         ];
 
         if (!empty($context['external_id'])) {
-            $user_data['external_id'] = trim((string) $context['external_id']);
+            // Mismo hash que envía el portal, para que Meta una a la persona entre los dos sitios.
+            $user_data['external_id'] = self::normalize_user_data_value('external_id', $context['external_id']);
         }
 
         if (!empty($context['user_data']) && is_array($context['user_data'])) {
             foreach ($context['user_data'] as $key => $value) {
                 $key = sanitize_key((string) $key);
-                if ($key === '' || in_array($key, ['fbp', 'fbc', 'client_ip_address', 'client_user_agent'], true)) {
+                if ($key === '' || in_array($key, $server_user_data_keys, true)) {
                     continue;
                 }
                 $normalized = self::normalize_user_data_value($key, $value);
@@ -497,19 +523,13 @@ class FLACSO_Meta_Tracking {
         } elseif (!empty($_COOKIE['_fbc'])) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitize_meta_browser_id quita barras y valida el formato.
             $user_data['fbc'] = self::sanitize_meta_browser_id($_COOKIE['_fbc'], 'fbc');
-        } else {
-            $pixel_id = self::get_settings()['pixel_id'] ?? '';
-            $fbc_from_url = self::build_fbc_from_fbclid($pixel_id);
-            if ($fbc_from_url !== '') {
-                $user_data['fbc'] = $fbc_from_url;
-            }
         }
 
         $custom_data = [];
 
         foreach ($params as $key => $value) {
             $key = sanitize_key((string) $key);
-            if ($key === '') {
+            if ($key === '' || in_array($key, $server_user_data_keys, true)) {
                 continue;
             }
 
@@ -605,20 +625,6 @@ class FLACSO_Meta_Tracking {
         }
 
         return $value;
-    }
-
-    /**
-     * Construye el parámetro fbc a partir del fbclid de la URL.
-     * Formato requerido por Meta: fb.1.{milisegundos}.{fbclid}
-     * El fbclid se usa exactamente como viene en la URL, sin modificar.
-     */
-    private static function build_fbc_from_fbclid(string $pixel_id): string {
-        $fbclid = sanitize_text_field(wp_unslash($_GET['fbclid'] ?? ''));
-        if ($fbclid === '' || $pixel_id === '') {
-            return '';
-        }
-
-        return 'fb.1.' . (time() * 1000) . '.' . $fbclid;
     }
 
     private static function sanitize_custom_data_value($value, string $key = '') {

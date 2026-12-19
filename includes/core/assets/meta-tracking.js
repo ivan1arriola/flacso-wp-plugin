@@ -2,6 +2,12 @@
     "use strict";
 
     var config = window.flacsoMetaConfig || {};
+    // Copias, www o traductores: solo el sitio de producción envía a Meta.
+    // Sin productionHost es HTML en caché de una versión anterior: se mide como antes.
+    if (config.productionHost && window.location.hostname !== config.productionHost) {
+        config.enabled = false;
+        config.capiEnabled = false;
+    }
     var queueStorageKey = "flacso_meta_pending_events";
     var queueMaxItems = 100;
     var queueTtlMs = 24 * 60 * 60 * 1000;
@@ -89,6 +95,14 @@
         if (fbclid && config.pixelId) {
             return "fb.1." + Date.now() + "." + fbclid;
         }
+
+        // Cookie borrada o vencida: el clic que guardó utm-links.js, con la hora en que se capturó.
+        try {
+            var saved = JSON.parse(window.localStorage.getItem("flacso_utm") || "null");
+            if (saved && saved.exp > Date.now() && saved.utm && saved.utm.fbclid) {
+                return "fb.1." + (saved.exp - 30 * 24 * 60 * 60 * 1000) + "." + saved.utm.fbclid;
+            }
+        } catch (error) {}
 
         return "";
     }
