@@ -107,8 +107,7 @@ if (!class_exists('Flacso_Nav_Announcement')) {
                 return true;
             }
 
-            $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
-            $path = is_string($request_uri) ? (string) parse_url($request_uri, PHP_URL_PATH) : '';
+            $path = (string) parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH);
             $path = trim($path, '/');
 
             return strtolower($path) === 'formacion';

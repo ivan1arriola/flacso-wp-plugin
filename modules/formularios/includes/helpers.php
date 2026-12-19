@@ -335,7 +335,7 @@ function fc_info_request_sanitize_text_value( array $data, string $key ): string
 }
 
 function fc_get_current_request_url(): string {
-    $request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( (string) $_SERVER['REQUEST_URI'] ) : '/';
+    $request_uri = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) );
     $request_uri = '/' . ltrim( $request_uri, '/' );
 
     return esc_url_raw( home_url( $request_uri ) );

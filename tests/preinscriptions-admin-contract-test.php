@@ -36,6 +36,9 @@ function wp_nonce_field(string $action, string $name = '_wpnonce', bool $referer
     return $html;
 }
 
+function wp_unslash($value) { return is_array($value) ? array_map('wp_unslash', $value) : (is_string($value) ? stripslashes($value) : $value); }
+function sanitize_text_field($value): string { return trim(strip_tags((string) $value)); }
+
 function wp_verify_nonce($nonce, $action): bool {
     return $GLOBALS['flacso_test_nonce_valid'];
 }

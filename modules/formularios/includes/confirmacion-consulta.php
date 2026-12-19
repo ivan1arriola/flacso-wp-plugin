@@ -94,7 +94,7 @@ function fc_maybe_render_gracias_page() {
     status_header( 200 );
     nocache_headers();
 
-    $token        = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['fc_token'] ?? '' ) );
+    $token        = preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_GET['fc_token'] ?? '' ) ) );
     $conf         = '' !== $token ? get_transient( fc_confirmation_key( $token ) ) : false;
     $conf_ok      = is_array( $conf ) && ! empty( $conf['ok'] );
     $conf_fail    = ! $conf_ok;

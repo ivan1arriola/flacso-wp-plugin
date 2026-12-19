@@ -190,6 +190,7 @@ final class FLACSO_Mail_Settings {
     public static function ajax_test_mautic_contact(): void {
         self::ajax_guard();
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- ajax_guard() ya verificó el nonce y el permiso.
         $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
         $result = class_exists('FLACSO_Mautic_Client')
             ? FLACSO_Mautic_Client::test_contact_search($email)

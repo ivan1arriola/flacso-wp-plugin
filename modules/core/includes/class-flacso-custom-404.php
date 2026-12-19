@@ -28,7 +28,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 			// Los escáneres piden miles de rutas inexistentes: renderizar el tema completo para cada una
 			// (~130 KB y ~0,7 s de CPU) saturaba PHP. A ellos y a quien acumula muchos 404 seguidos
 			// se les responde un 404 mínimo.
-			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+			$request_uri = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
 			$scan_path   = trim( (string) parse_url( $request_uri, PHP_URL_PATH ), '/' );
 			if ( self::is_scanner_path( $scan_path )
 				|| ( function_exists( 'flacso_public_rate_exceeded' ) && flacso_public_rate_exceeded( '404', 20 ) ) ) {
@@ -51,7 +51,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 
 			add_action( 'wp_enqueue_scripts', [ self::class, 'enqueue_assets' ], 30 );
 
-			$requested_path = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+			$requested_path = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
 			$path           = trim( (string) parse_url( $requested_path, PHP_URL_PATH ), '/' );
 			$slug           = $path ? basename( $path ) : '';
 			$alternative    = self::get_path_alternative( $path );
@@ -155,7 +155,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 
 			// Los rastreadores piden muchas URL inexistentes y no leen sugerencias:
 			// se les ahorra la búsqueda LIKE sobre todos los posts.
-			$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+			$user_agent = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) );
 			if ( '' === $user_agent || preg_match( '/bot|crawl|spider|slurp|externalagent|externalhit|webindexer/i', $user_agent ) ) {
 				return [];
 			}
@@ -238,7 +238,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 
 			$raw_results = $wpdb->get_results(
 				$wpdb->prepare(
-					$sql,
+					$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Solo contiene condiciones fijas con marcadores; los valores van en $params.
 					array_merge( $post_types, $params )
 				)
 			);

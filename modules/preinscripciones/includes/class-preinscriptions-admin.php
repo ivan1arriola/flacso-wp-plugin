@@ -34,11 +34,11 @@ final class FLACSO_Preinscriptions_Admin {
         <p class="description"><?php esc_html_e('Estas listas se aplican a las cohortes de esta oferta. Orientación y mención son independientes.', 'flacso-uruguay'); ?></p>
         <h4><?php esc_html_e('Orientaciones', 'flacso-uruguay'); ?></h4>
         <?php for ($i = 0; $i < max(3, count($orientations)); $i++): $item = $orientations[$i] ?? []; ?>
-            <p><input type="text" name="preinscripcion_orientaciones[<?php echo $i; ?>][id]" value="<?php echo esc_attr($item['id'] ?? ''); ?>" placeholder="id" /> <input type="text" name="preinscripcion_orientaciones[<?php echo $i; ?>][name]" value="<?php echo esc_attr($item['name'] ?? ''); ?>" placeholder="Nombre de la orientación" /></p>
+            <p><input type="text" name="preinscripcion_orientaciones[<?php echo esc_attr((string) $i); ?>][id]" value="<?php echo esc_attr($item['id'] ?? ''); ?>" placeholder="id" /> <input type="text" name="preinscripcion_orientaciones[<?php echo esc_attr((string) $i); ?>][name]" value="<?php echo esc_attr($item['name'] ?? ''); ?>" placeholder="Nombre de la orientación" /></p>
         <?php endfor; ?>
         <h4><?php esc_html_e('Menciones', 'flacso-uruguay'); ?></h4>
         <?php for ($i = 0; $i < max(3, count($mentions)); $i++): $item = $mentions[$i] ?? []; ?>
-            <p><input type="text" name="preinscripcion_menciones[<?php echo $i; ?>][id]" value="<?php echo esc_attr($item['id'] ?? ''); ?>" placeholder="id" /> <input type="text" name="preinscripcion_menciones[<?php echo $i; ?>][name]" value="<?php echo esc_attr($item['name'] ?? ''); ?>" placeholder="Nombre de la mención" /></p>
+            <p><input type="text" name="preinscripcion_menciones[<?php echo esc_attr((string) $i); ?>][id]" value="<?php echo esc_attr($item['id'] ?? ''); ?>" placeholder="id" /> <input type="text" name="preinscripcion_menciones[<?php echo esc_attr((string) $i); ?>][name]" value="<?php echo esc_attr($item['name'] ?? ''); ?>" placeholder="Nombre de la mención" /></p>
         <?php endfor;
     }
 
@@ -94,18 +94,18 @@ final class FLACSO_Preinscriptions_Admin {
                     ?>
                     <tr>
                         <td style="text-align: center;">
-                            <input type="checkbox" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo $row_index; ?>][active]" value="1" <?php checked($is_configured, true); ?> />
-                            <input type="hidden" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo $row_index; ?>][key]" value="<?php echo esc_attr($key); ?>" />
+                            <input type="checkbox" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo esc_attr((string) $row_index); ?>][active]" value="1" <?php checked($is_configured, true); ?> />
+                            <input type="hidden" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo esc_attr((string) $row_index); ?>][key]" value="<?php echo esc_attr($key); ?>" />
                         </td>
                         <td>
                             <strong><?php echo esc_html($label); ?></strong>
                             <code>(<?php echo esc_html($key); ?>)</code>
                         </td>
                         <td>
-                            <input type="number" min="1" step="1" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo $row_index; ?>][position]" value="<?php echo esc_attr($position); ?>" class="small-text" />
+                            <input type="number" min="1" step="1" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo esc_attr((string) $row_index); ?>][position]" value="<?php echo esc_attr($position); ?>" class="small-text" />
                         </td>
                         <td style="text-align: center;">
-                            <input type="checkbox" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo $row_index; ?>][required]" value="1" <?php checked($is_required, true); ?> />
+                            <input type="checkbox" name="<?php echo esc_attr(self::META_INPUTS); ?>[<?php echo esc_attr((string) $row_index); ?>][required]" value="1" <?php checked($is_required, true); ?> />
                         </td>
                     </tr>
                     <?php
@@ -140,11 +140,11 @@ final class FLACSO_Preinscriptions_Admin {
                     $document_defer = $document_configured ? !empty($indexed_documents[$document_key]['canDefer']) : false;
                 ?>
                     <tr>
-                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo $document_index; ?>][active]" value="1" <?php checked($document_configured, true); ?> /><input type="hidden" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo $document_index; ?>][key]" value="<?php echo esc_attr($document_key); ?>" /></td>
+                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo esc_attr((string) $document_index); ?>][active]" value="1" <?php checked($document_configured, true); ?> /><input type="hidden" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo esc_attr((string) $document_index); ?>][key]" value="<?php echo esc_attr($document_key); ?>" /></td>
                         <td><strong><?php echo esc_html($document_label); ?></strong> <code>(<?php echo esc_html($document_key); ?>)</code></td>
-                        <td><input type="number" min="1" step="1" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo $document_index; ?>][position]" value="<?php echo esc_attr($document_position); ?>" class="small-text" /></td>
-                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo $document_index; ?>][required]" value="1" <?php checked($document_required, true); ?> /></td>
-                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo $document_index; ?>][canDefer]" value="1" <?php checked($document_defer, true); ?> /></td>
+                        <td><input type="number" min="1" step="1" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo esc_attr((string) $document_index); ?>][position]" value="<?php echo esc_attr($document_position); ?>" class="small-text" /></td>
+                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo esc_attr((string) $document_index); ?>][required]" value="1" <?php checked($document_required, true); ?> /></td>
+                        <td style="text-align: center;"><input type="checkbox" name="<?php echo esc_attr(self::META_DOCUMENTS); ?>[<?php echo esc_attr((string) $document_index); ?>][canDefer]" value="1" <?php checked($document_defer, true); ?> /></td>
                     </tr>
                 <?php $document_index++; endforeach; ?>
                 </tbody>
@@ -162,16 +162,16 @@ final class FLACSO_Preinscriptions_Admin {
                 <?php else: ?>
                     <?php foreach ($saved_orientations as $o_idx => $orient): ?>
                         <div style="background: #f9f9f9; padding: 10px; margin-bottom: 10px; border: 1px solid #e5e5e5; border-radius: 4px;">
-                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo $o_idx; ?>][id]" value="<?php echo esc_attr($orient['id'] ?? ''); ?>" />
-                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo $o_idx; ?>][name]" value="<?php echo esc_attr($orient['name'] ?? ''); ?>" />
+                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo esc_attr((string) $o_idx); ?>][id]" value="<?php echo esc_attr($orient['id'] ?? ''); ?>" />
+                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo esc_attr((string) $o_idx); ?>][name]" value="<?php echo esc_attr($orient['name'] ?? ''); ?>" />
                             <strong><?php echo esc_html($orient['name'] ?? ''); ?></strong> <code>(<?php echo esc_html($orient['id'] ?? ''); ?>)</code>
 
                             <?php if (!empty($orient['mentions'])): ?>
                                 <ul style="margin: 8px 0 0 20px; list-style: disc;">
                                     <?php foreach ($orient['mentions'] as $m_idx => $mention): ?>
                                         <li>
-                                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo $o_idx; ?>][mentions][<?php echo $m_idx; ?>][id]" value="<?php echo esc_attr($mention['id'] ?? ''); ?>" />
-                                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo $o_idx; ?>][mentions][<?php echo $m_idx; ?>][name]" value="<?php echo esc_attr($mention['name'] ?? ''); ?>" />
+                                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo esc_attr((string) $o_idx); ?>][mentions][<?php echo esc_attr((string) $m_idx); ?>][id]" value="<?php echo esc_attr($mention['id'] ?? ''); ?>" />
+                                            <input type="hidden" name="<?php echo esc_attr(self::META_ORIENTATIONS); ?>[<?php echo esc_attr((string) $o_idx); ?>][mentions][<?php echo esc_attr((string) $m_idx); ?>][name]" value="<?php echo esc_attr($mention['name'] ?? ''); ?>" />
                                             <?php echo esc_html($mention['name'] ?? ''); ?> <code>(<?php echo esc_html($mention['id'] ?? ''); ?>)</code>
                                         </li>
                                     <?php endforeach; ?>
@@ -200,14 +200,16 @@ final class FLACSO_Preinscriptions_Admin {
         if (function_exists('wp_is_post_revision') && wp_is_post_revision($post_id)) {
             return;
         }
-        if (!isset($_POST[self::NONCE_FIELD]) || !function_exists('wp_verify_nonce') || !wp_verify_nonce($_POST[self::NONCE_FIELD], self::NONCE_ACTION)) {
+        if (!isset($_POST[self::NONCE_FIELD]) || !function_exists('wp_verify_nonce') || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[self::NONCE_FIELD])), self::NONCE_ACTION)) {
             return;
         }
         if (function_exists('current_user_can') && !current_user_can('manage_options') && !current_user_can('edit_post', $post_id)) {
             return;
         }
-        update_post_meta($post_id, self::META_ORIENTATIONS, FLACSO_Preinscriptions_Config::sanitize_orientations($_POST[self::META_ORIENTATIONS] ?? []));
-        update_post_meta($post_id, 'preinscripcion_menciones', FLACSO_Preinscriptions_Config::sanitize_mentions($_POST['preinscripcion_menciones'] ?? []));
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Preinscriptions_Config sanea cada campo.
+        update_post_meta($post_id, self::META_ORIENTATIONS, FLACSO_Preinscriptions_Config::sanitize_orientations(wp_unslash($_POST[self::META_ORIENTATIONS] ?? [])));
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Preinscriptions_Config sanea cada campo.
+        update_post_meta($post_id, 'preinscripcion_menciones', FLACSO_Preinscriptions_Config::sanitize_mentions(wp_unslash($_POST['preinscripcion_menciones'] ?? [])));
     }
 
     public static function save(int $post_id, $post): void {
@@ -221,7 +223,7 @@ final class FLACSO_Preinscriptions_Admin {
         if (
             !isset($_POST[self::NONCE_FIELD]) ||
             !function_exists('wp_verify_nonce') ||
-            !wp_verify_nonce($_POST[self::NONCE_FIELD], self::NONCE_ACTION)
+            !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[self::NONCE_FIELD])), self::NONCE_ACTION)
         ) {
             return;
         }
@@ -235,7 +237,8 @@ final class FLACSO_Preinscriptions_Admin {
         }
 
         // Process inputs
-        $raw_inputs = $_POST[self::META_INPUTS] ?? [];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Preinscriptions_Config sanea cada campo.
+        $raw_inputs = wp_unslash($_POST[self::META_INPUTS] ?? []);
         if (is_array($raw_inputs)) {
             $filtered_inputs = [];
             foreach ($raw_inputs as $candidate) {
@@ -258,12 +261,14 @@ final class FLACSO_Preinscriptions_Admin {
 
         // Process orientations
         if (isset($_POST[self::META_ORIENTATIONS])) {
-            $raw_orientations = $_POST[self::META_ORIENTATIONS];
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Preinscriptions_Config sanea cada campo.
+            $raw_orientations = wp_unslash($_POST[self::META_ORIENTATIONS]);
             $clean_orientations = FLACSO_Preinscriptions_Config::sanitize_orientations($raw_orientations);
             update_post_meta($post_id, self::META_ORIENTATIONS, $clean_orientations);
         }
 
-        $raw_documents = $_POST[self::META_DOCUMENTS] ?? [];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Preinscriptions_Config sanea cada campo.
+        $raw_documents = wp_unslash($_POST[self::META_DOCUMENTS] ?? []);
         if (is_array($raw_documents)) {
             $filtered_documents = [];
             foreach ($raw_documents as $candidate) {

@@ -179,8 +179,7 @@ final class Flacso_Mailing_Subscription {
 
     private static function read_status(): string {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- lectura de estado visual devuelto tras redirección.
-        $raw = isset($_GET['flacso_mailing_status']) ? (string) wp_unslash($_GET['flacso_mailing_status']) : '';
-        return sanitize_key($raw);
+        return sanitize_key(wp_unslash($_GET['flacso_mailing_status'] ?? ''));
     }
 
     private static function render_assets_once(): void {
@@ -310,14 +309,16 @@ final class Flacso_Mailing_Subscription {
     public static function is_configured(): bool { return class_exists('FLACSO_Mautic_Client') && FLACSO_Mautic_Client::is_configured(); }
 
     public static function handle_submission(): void {
-        $result = self::process($_POST);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- process() verifica el nonce antes de usar los datos.
+        $result = self::process(wp_unslash($_POST));
         $redirect = wp_get_referer() ?: home_url('/');
         wp_safe_redirect(add_query_arg('flacso_mailing_status', $result['status'], $redirect));
         exit;
     }
 
     public static function handle_ajax_submission(): void {
-        $result = self::process($_POST);
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- process() verifica el nonce antes de usar los datos.
+        $result = self::process(wp_unslash($_POST));
         wp_send_json($result, !empty($result['success']) ? 200 : 422);
     }
 
