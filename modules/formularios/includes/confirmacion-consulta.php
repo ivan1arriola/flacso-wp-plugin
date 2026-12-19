@@ -96,8 +96,8 @@ function fc_maybe_render_gracias_page() {
 
     $token        = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['fc_token'] ?? '' ) );
     $conf         = '' !== $token ? get_transient( fc_confirmation_key( $token ) ) : false;
-    $conf_fail    = is_array( $conf ) && array_key_exists( 'ok', $conf ) && empty( $conf['ok'] );
     $conf_ok      = is_array( $conf ) && ! empty( $conf['ok'] );
+    $conf_fail    = ! $conf_ok;
     $conf_dup     = $conf_ok && ! empty( $conf['duplicate'] );
     $acuse_failed = $conf_ok && 'failed' === (string) ( $conf['acuse'] ?? '' );
     $nombre       = $conf_ok ? sanitize_text_field( (string) ( $conf['nombre'] ?? '' ) ) : '';
@@ -122,31 +122,34 @@ function fc_maybe_render_gracias_page() {
             ? __( 'Consulta no confirmada', 'flacso-flacso-formulario-consultas' )
             : __( 'Consulta enviada', 'flacso-flacso-formulario-consultas' )
     );
+    if ( function_exists( 'fc_enqueue_assets' ) ) {
+        fc_enqueue_assets();
+    }
     get_header();
     ?>
-    <main class="fc-gracias container" style="padding:2rem 0;">
-        <div class="fc-gracias__box" style="background:#fff;border:1px solid #ddd;padding:2rem;max-width:760px;margin:0 auto;border-radius:6px;">
+    <main class="fc-gracias">
+        <div class="fc-gracias__box<?php echo $conf_fail ? ' fc-gracias__box--error' : ( $acuse_failed ? ' fc-gracias__box--warning' : '' ); ?>">
             <?php if ( $conf_fail ) : ?>
-                <h1 style="margin-top:0;"><?php esc_html_e( 'No pudimos confirmar tu consulta', 'flacso-flacso-formulario-consultas' ); ?></h1>
-                <p style="font-size:1.05rem;"><?php echo esc_html( sprintf( __( '%s no pudo confirmarse en este momento. Volvé a la página de contacto e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
-                <p style="margin-top:1rem;"><a class="button" style="display:inline-flex;align-items:center;min-height:44px;" href="<?php echo esc_url( home_url( '/contactos/' ) ); ?>"><?php esc_html_e( 'Volver a Contactos', 'flacso-flacso-formulario-consultas' ); ?></a></p>
+                <h1 class="fc-gracias__title"><?php esc_html_e( 'No pudimos confirmar tu consulta', 'flacso-flacso-formulario-consultas' ); ?></h1>
+                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( '%s no pudo confirmarse en este momento. Volvé a la página de contacto e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
+                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url( '/contactos/' ) ); ?>"><?php esc_html_e( 'Volver a Contactos', 'flacso-flacso-formulario-consultas' ); ?></a></p>
             <?php else : ?>
-                <h1 style="margin-top:0;"><?php esc_html_e( '¡Gracias por tu consulta!', 'flacso-flacso-formulario-consultas' ); ?></h1>
-                <p style="font-size:1.05rem;"><?php echo esc_html( sprintf( __( 'Hola %s, recibimos tu mensaje.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
+                <h1 class="fc-gracias__title"><?php esc_html_e( '¡Gracias por tu consulta!', 'flacso-flacso-formulario-consultas' ); ?></h1>
+                <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Hola %s, recibimos tu mensaje.', 'flacso-flacso-formulario-consultas' ), $nombre_completo ) ); ?></p>
                 <?php if ( $asunto ) : ?>
-                    <p style="font-size:1rem;"><?php echo esc_html( sprintf( __( 'Asunto: %s', 'flacso-flacso-formulario-consultas' ), $asunto ) ); ?></p>
+                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Asunto: %s', 'flacso-flacso-formulario-consultas' ), $asunto ) ); ?></p>
                 <?php endif; ?>
                 <?php if ( $conf_dup ) : ?>
-                    <p style="font-size:1rem;"><?php esc_html_e( 'Tu consulta ya estaba registrada; no generamos un envío duplicado. El equipo responderá al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Tu consulta ya estaba registrada; no generamos un envío duplicado. El equipo responderá al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
                 <?php elseif ( $acuse_failed ) : ?>
-                    <p style="font-size:1rem;"><?php esc_html_e( 'Recibimos tu consulta en FLACSO Uruguay, aunque no pudimos enviarte la copia automática de confirmación por correo.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Recibimos tu consulta en FLACSO Uruguay, aunque no pudimos enviarte la copia automática de confirmación por correo.', 'flacso-flacso-formulario-consultas' ); ?></p>
                 <?php else : ?>
-                    <p style="font-size:1rem;"><?php esc_html_e( 'Responderemos a la brevedad al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
+                    <p class="fc-gracias__copy"><?php esc_html_e( 'Responderemos a la brevedad al correo indicado.', 'flacso-flacso-formulario-consultas' ); ?></p>
                 <?php endif; ?>
                 <?php if ( $email ) : ?>
-                    <p style="font-size:1rem;"><?php echo esc_html( sprintf( __( 'Correo: %s', 'flacso-flacso-formulario-consultas' ), $email ) ); ?></p>
+                    <p class="fc-gracias__copy"><?php echo esc_html( sprintf( __( 'Correo: %s', 'flacso-flacso-formulario-consultas' ), $email ) ); ?></p>
                 <?php endif; ?>
-                <p style="margin-top:1rem;"><a class="button" style="display:inline-flex;align-items:center;min-height:44px;" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Volver al inicio', 'flacso-flacso-formulario-consultas' ); ?></a></p>
+                <p class="fc-gracias__actions"><a class="fc-gracias__btn" href="<?php echo esc_url( home_url() ); ?>"><?php esc_html_e( 'Volver al inicio', 'flacso-flacso-formulario-consultas' ); ?></a></p>
             <?php endif; ?>
         </div>
     </main>
