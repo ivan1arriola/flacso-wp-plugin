@@ -17,6 +17,9 @@ abstract class FLACSO_Base_Inquiry_Repository {
         $this->table_name = $table_name;
     }
 
+    /** Inserta una consulta y devuelve el registro guardado. */
+    abstract public function insert(array $data): array;
+
     /**
      * Limpia la caché estática de columnas (útil en pruebas automatizadas).
      */

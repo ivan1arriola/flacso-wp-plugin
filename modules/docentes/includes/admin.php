@@ -25,10 +25,15 @@ class Docente_List_Table extends WP_List_Table {
         ];
     }
 
+    /** @param WP_Post $item */
     function column_cb($item){
         return sprintf('<input type="checkbox" name="docente[]" value="%d">', $item->ID);
     }
 
+    /**
+     * @param WP_Post $item
+     * @param string  $column_name
+     */
     function column_default($item, $column_name){
         switch($column_name){
             case 'thumbnail':

@@ -18,7 +18,7 @@ add_action('restrict_manage_posts', function() {
     <?php
 });
 
-add_filter('parse_query', function($query) {
+add_action('parse_query', function($query) {
     global $pagenow, $typenow;
     if (!is_admin() || $pagenow !== 'edit.php' || $typenow !== 'docente') {
         return;

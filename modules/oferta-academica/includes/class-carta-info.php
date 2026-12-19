@@ -227,7 +227,7 @@ final class FLACSO_Carta_Info {
 
     public static function purge_page_cache($post_id, $post): void {
         if ($post->post_type === self::POST_TYPE && class_exists('FLACSO_Page_Cache')) {
-            add_action('shutdown', ['FLACSO_Page_Cache', 'purge']);
+            add_action('shutdown', ['FLACSO_Page_Cache', 'purge_on_shutdown']);
         }
     }
 

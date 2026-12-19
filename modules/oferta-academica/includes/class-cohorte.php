@@ -66,7 +66,7 @@ final class FLACSO_Cohorte {
             add_filter('manage_' . self::POST_TYPE . '_posts_columns', [self::class, 'register_columns']);
             add_action('manage_' . self::POST_TYPE . '_posts_custom_column', [self::class, 'render_column'], 10, 2);
             add_action('restrict_manage_posts', [self::class, 'render_admin_filters']);
-            add_filter('parse_query', [self::class, 'filter_query_by_parent']);
+            add_action('parse_query', [self::class, 'filter_query_by_parent']);
             add_action('admin_footer-post.php', [self::class, 'render_start_date_preview_script']);
             add_action('admin_footer-post-new.php', [self::class, 'render_start_date_preview_script']);
         }

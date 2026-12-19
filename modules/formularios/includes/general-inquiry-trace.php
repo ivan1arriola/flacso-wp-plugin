@@ -19,7 +19,9 @@ final class FLACSO_General_Inquiry_Trace {
             return;
         }
         add_action('init', [self::class, 'ensure_initialized'], 20);
-        add_action(self::CRON_HOOK, [self::class, 'purge_expired']);
+        add_action(self::CRON_HOOK, static function (): void {
+            self::purge_expired();
+        });
     }
 
     public static function table(): string {
@@ -113,12 +115,15 @@ final class FLACSO_General_Inquiry_Trace {
 
             $table = self::table();
             if (method_exists($wpdb, 'get_var') && method_exists($wpdb, 'query')) {
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Nombre de tabla fijo del plugin.
                 $size = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
                 if ($size >= self::MAX_ROWS) {
                     self::purge_expired();
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Nombre de tabla fijo del plugin.
                     $size = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table}");
                     if ($size >= self::MAX_ROWS) {
                         $excess = ($size - self::MAX_ROWS) + 1;
+                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Nombre de tabla fijo del plugin y límite entero.
                         $wpdb->query("DELETE FROM {$table} ORDER BY id ASC LIMIT " . (int) $excess);
                     }
                 }
@@ -142,6 +147,7 @@ final class FLACSO_General_Inquiry_Trace {
         }
         $cutoff = gmdate('Y-m-d H:i:s', time() - (self::RETENTION_DAYS * 86400));
         try {
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Nombre de tabla fijo del plugin.
             $deleted = $wpdb->query($wpdb->prepare('DELETE FROM ' . self::table() . ' WHERE created_at < %s', $cutoff));
             return is_int($deleted) ? $deleted : 0;
         } catch (\Throwable $e) {
