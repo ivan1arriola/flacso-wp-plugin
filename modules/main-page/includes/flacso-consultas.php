@@ -895,7 +895,7 @@ $form.find('input, select').each(function() {
 				url: '<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>',
 				type: 'POST',
 				data: payload + '&action=flacso_enviar_consulta',
-				timeout: <?php echo ( FLACSO_WEBHOOK_TIMEOUT * 1000 ) + 5000; ?>,
+				timeout: <?php echo (int) ( FLACSO_WEBHOOK_TIMEOUT * 1000 ) + 5000; ?>,
 				success: function(response) {
 					// Solo redirigir a /gracias si la respuesta confirma envío correcto.
 					// No disparar Lead si el servidor reportó error.
@@ -1292,7 +1292,7 @@ function flacso_consultas_render_preinscripcion_button() {
  */
 function flacso_enviar_consulta_func() {
 	if ( FLACSO_USE_NONCE ) {
-		if ( empty( $_POST['flacso_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['flacso_nonce'] ), 'flacso_consultas_form' ) ) {
+		if ( empty( $_POST['flacso_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['flacso_nonce'] ) ), 'flacso_consultas_form' ) ) {
 			if ( ! FLACSO_RELAXED_MODE ) {
 				wp_send_json_error( 'Error de seguridad. Recargá la página e intentá nuevamente.' );
 			} else {
@@ -1316,8 +1316,9 @@ function flacso_enviar_consulta_func() {
 
 	// Honeypot y hora mínima: se responde como si todo hubiera salido bien, pero sin
 	// guardar nada y avisando al navegador para que no registre una conversión.
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Solo se comprueba si vino vacío.
 	$honeypot       = isset( $_POST['flacso_hp_ref'] ) ? trim( (string) wp_unslash( $_POST['flacso_hp_ref'] ) ) : '';
-	$form_token     = isset( $_POST['flacso_form_token'] ) ? (string) wp_unslash( $_POST['flacso_form_token'] ) : '';
+	$form_token     = sanitize_text_field( wp_unslash( $_POST['flacso_form_token'] ?? '' ) );
 	$token_status   = flacso_consultas_check_form_token( $form_token );
 	$token_required = (bool) apply_filters( 'flacso_consultas_require_form_token', false );
 	if ( '' !== $honeypot
@@ -1335,7 +1336,7 @@ function flacso_enviar_consulta_func() {
 		);
 	}
 
-	$submit_key = isset( $_POST['consulta_key'] ) ? strtolower( trim( (string) wp_unslash( $_POST['consulta_key'] ) ) ) : '';
+	$submit_key = strtolower( sanitize_text_field( wp_unslash( $_POST['consulta_key'] ?? '' ) ) );
 	if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $submit_key ) ) {
 		$submit_key = '';
 	}
@@ -1385,6 +1386,7 @@ function flacso_enviar_consulta_func() {
 	);
 	$data = array();
 	foreach ( $fields as $f ) {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo se sanea abajo según su tipo.
 		$val = isset( $_POST[ $f ] ) ? wp_unslash( $_POST[ $f ] ) : '';
 		if ( 'id_pagina' === $f ) {
 			$data[ $f ] = absint( $val );
@@ -1403,14 +1405,14 @@ function flacso_enviar_consulta_func() {
 	$data['ip_usuario']  = flacso_get_user_ip();
 	$data['user_agent']  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 	$selected_offer_ids = isset( $_POST['selected_offers'] ) && is_array( $_POST['selected_offers'] )
-		? flacso_consultas_normalize_offer_ids( wp_unslash( $_POST['selected_offers'] ) )
+		? flacso_consultas_normalize_offer_ids( array_map( 'absint', wp_unslash( $_POST['selected_offers'] ) ) )
 		: array();
 	if ( empty( $selected_offer_ids ) && isset( $_POST['selected_offers'] ) && ! is_array( $_POST['selected_offers'] ) ) {
-		$selected_offer_ids = flacso_consultas_normalize_offer_ids( array( wp_unslash( $_POST['selected_offers'] ) ) );
+		$selected_offer_ids = flacso_consultas_normalize_offer_ids( array( absint( $_POST['selected_offers'] ) ) );
 	}
 	if ( empty( $selected_offer_ids ) && ! empty( $_POST['selected_offer_ids'] ) ) {
 		$selected_offer_ids = flacso_consultas_normalize_offer_ids(
-			preg_split( '/\s*,\s*/', (string) wp_unslash( $_POST['selected_offer_ids'] ), -1, PREG_SPLIT_NO_EMPTY )
+			preg_split( '/\s*,\s*/', sanitize_text_field( wp_unslash( $_POST['selected_offer_ids'] ) ), -1, PREG_SPLIT_NO_EMPTY )
 		);
 	}
 
@@ -1619,7 +1621,7 @@ function flacso_consultas_apply_virtual_page_title( $base_title ) {
 }
 
 function flacso_render_gracias_virtual() {
-        $path = wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH );
+        $path = (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH );
         if ( ! preg_match( '#/(gracias|confirmacion-consulta)/?$#', $path ) ) {
                 return;
         }
@@ -1662,7 +1664,7 @@ function flacso_render_gracias_virtual() {
 
         $volver_href = $pid ? get_permalink( $pid ) : home_url( '/' );
 
-        $tipo = isset( $_GET['tipo'] ) ? sanitize_text_field( $_GET['tipo'] ) : 'consulta';
+        $tipo = isset( $_GET['tipo'] ) ? sanitize_text_field( wp_unslash( $_GET['tipo'] ) ) : 'consulta';
         // Ensure backward compatibility or expected types
         if ( $tipo === 'preinscripcion' ) {
             $tipo = 'preinscripcion_oferta';
@@ -1677,7 +1679,7 @@ function flacso_render_gracias_virtual() {
                         ? flacso_intro_con_articulo( $dynamic_offer_titles[0] ?? '' )
                         : 'las ofertas seleccionadas';
         }
-        
+
         // Define page title based on type
         if ( $tipo === 'preinscripcion_oferta' || $tipo === 'preinscripcion_seminario' ) {
             $page_title = $titulo_programa ? sprintf( 'Preinscripción enviada - %s', $titulo_programa ) : 'Preinscripción enviada';

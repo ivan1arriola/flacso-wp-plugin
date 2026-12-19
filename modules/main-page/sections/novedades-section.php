@@ -16,7 +16,7 @@ if (!function_exists('flacso_section_novedades_render')) {
         $results = flacso_section_novedades_responsivas_render([
             'nonce' => $ajax_nonce,
         ]);
-        
+
         $destacadas_html = $show_destacadas ? flacso_section_novedades_destacadas_render(false) : '';
 
         ob_start();
@@ -27,16 +27,16 @@ if (!function_exists('flacso_section_novedades_render')) {
                     <h2><?php esc_html_e('Novedades', 'flacso-uruguay'); ?></h2>
                 </header>
             </div>
-            
+
             <?php if ($destacadas_html): ?>
                 <div class="flacso-novedades-destacadas-merged">
-                    <?php echo $destacadas_html; ?>
+                    <?php echo $destacadas_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                 </div>
             <?php endif; ?>
-            
+
             <div class="flacso-content-shell mt-2 pt-2">
                 <div class="flacso-novedades-results" data-novedades-wrapper>
-                    <?php echo $results; ?>
+                    <?php echo $results; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                 </div>
             </div>
         </section>
@@ -1785,7 +1785,7 @@ if (!function_exists('flacso_section_novedades_busqueda_render')) {
         ob_start(); ?>
         <section id="<?php echo esc_attr($unique_id); ?>" class="flacso-novedades-busqueda">
             <div class="flacso-content-shell">
-                <?php echo $search; ?>
+                <?php echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
             </div>
         </section>
         <?php
@@ -1830,7 +1830,7 @@ if (!function_exists('flacso_section_novedades_responsivas_render')) {
              data-nonce="<?php echo esc_attr($nonce); ?>"
              data-ajax-url="<?php echo esc_url($ajax_url); ?>"
              data-search-term="<?php echo esc_attr($search_term); ?>">
-            <?php echo $list_markup; ?>
+            <?php echo $list_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
         </div>
         <?php if (!empty($args['with_styles'])) : ?>
         <style>
@@ -2227,14 +2227,14 @@ if (!function_exists('flacso_section_novedades_admin_render_post_item')) {
     function flacso_section_novedades_admin_render_post_item($post, int $order_index = 0, bool $show_order_controls = true)
     {
         $is_sticky = is_sticky($post->ID);
-        $title = esc_html(get_the_title($post->ID));
+        $title = get_the_title($post->ID);
         ob_start(); ?>
         <div class="flacso-novedades-admin-item" data-post-id="<?php echo esc_attr($post->ID); ?>">
             <div class="flacso-novedades-admin-item__label">
                 <?php if ($show_order_controls) : ?>
                     <span class="flacso-novedades-admin-order" aria-hidden="true"><?php echo esc_html($order_index + 1); ?></span>
                 <?php endif; ?>
-                <span class="flacso-novedades-admin-title"><?php echo $title; ?></span>
+                <span class="flacso-novedades-admin-title"><?php echo esc_html($title); ?></span>
             </div>
             <div class="flacso-novedades-admin-actions">
                 <?php if ($show_order_controls) : ?>
@@ -2306,7 +2306,7 @@ if (!function_exists('flacso_section_novedades_render_post_card')) {
         $has_thumbnail = has_post_thumbnail($post->ID);
         $image_id = $has_thumbnail ? get_post_thumbnail_id($post->ID) : 0;
         $image_url = $has_thumbnail ? (wp_get_attachment_image_src($image_id, 'large')[0] ?? '') : '';
-        $post_title = esc_html(get_the_title($post->ID));
+        $post_title = get_the_title($post->ID);
         $post_link = get_permalink($post->ID);
         $post_date = get_the_date('', $post->ID);
         $modified_date = get_the_modified_date('', $post->ID);
@@ -2347,7 +2347,7 @@ if (!function_exists('flacso_section_novedades_render_post_card')) {
                 <div class="card-body">
                     <h3 id="<?php echo esc_attr($heading_id); ?>">
                         <a href="<?php echo esc_url($post_link); ?>">
-                            <?php echo $post_title; ?>
+                            <?php echo esc_html($post_title); ?>
                         </a>
                     </h3>
                     <div id="<?php echo esc_attr($excerpt_id); ?>" class="card-text">
@@ -2541,8 +2541,8 @@ if (!function_exists('flacso_section_novedades_admin_search_ajax')) {
             wp_send_json_error(__('No tienes permisos para buscar novedades.', 'flacso-uruguay'), 403);
         }
 
-        $search_term = sanitize_text_field($_POST['search_term'] ?? '');
-        
+        $search_term = sanitize_text_field(wp_unslash($_POST['search_term'] ?? ''));
+
         // El panel de destacadas administra solo posts de la categoria novedades.
         $args = [
             'post_type'      => 'post',

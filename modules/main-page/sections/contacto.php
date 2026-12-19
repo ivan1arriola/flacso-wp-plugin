@@ -34,9 +34,9 @@ function flacso_section_contacto_render() {
     $settings = Flacso_Main_Page_Settings::get_section('contacto');
     $unique_id = 'contacto_' . wp_generate_password(6, false);
 
-    $title = esc_html($settings['title']);
-    $subtitle = esc_html($settings['subtitle']);
-    $cta_label = esc_html($settings['cta_label']);
+    $title = $settings['title'];
+    $subtitle = $settings['subtitle'];
+    $cta_label = $settings['cta_label'];
     $cta_url = Flacso_Main_Page_Settings::normalize_url_output($settings['cta_url']);
     $background_image = Flacso_Main_Page_Settings::normalize_url_output($settings['background_image'] ?? '');
     $background_color = sanitize_hex_color($settings['background_color'] ?? '#f2f6ff') ?: '#f2f6ff';
@@ -121,12 +121,12 @@ function flacso_section_contacto_render() {
                     <svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.48 8.5 8.5 0 0 1-3.5-.98L4 20l1.4-4.2A7.5 7.5 0 1 1 20 11.5Z"></path><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"></path></svg>
                 </span>
                 <div class="flacso-contacto-copy">
-                    <h2 class="flacso-contacto-heading"><?php echo $title; ?></h2>
-                    <p class="flacso-contacto-subtitle"><?php echo $subtitle; ?></p>
+                    <h2 class="flacso-contacto-heading"><?php echo esc_html($title); ?></h2>
+                    <p class="flacso-contacto-subtitle"><?php echo esc_html($subtitle); ?></p>
                 </div>
                 <?php if ($cta_url): ?>
                     <a href="<?php echo esc_url($cta_url); ?>" class="flacso-btn flacso-contacto-cta">
-                        <span><?php echo $cta_label; ?></span>
+                        <span><?php echo esc_html($cta_label); ?></span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                     </a>
                 <?php endif; ?>
@@ -137,4 +137,3 @@ function flacso_section_contacto_render() {
     return ob_get_clean();
     }
 }
-

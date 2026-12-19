@@ -226,7 +226,7 @@ if (!function_exists('flacso_listar_categoria_shortcode')) {
             <?php if (!empty($featured_posts)) : ?>
                 <div class="flacso-categoria-vista__featured" aria-label="<?php esc_attr_e('Novedades destacadas', 'flacso-uruguay'); ?>">
                     <?php foreach ($featured_posts as $featured_post) : ?>
-                        <?php echo $render_card($featured_post, true); ?>
+                        <?php echo $render_card($featured_post, true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
@@ -235,7 +235,7 @@ if (!function_exists('flacso_listar_categoria_shortcode')) {
                 <div class="flacso-categoria-vista__compact">
                     <div class="flacso-categoria-vista__compact-grid" aria-label="<?php esc_attr_e('Mas novedades', 'flacso-uruguay'); ?>">
                         <?php foreach ($compact_posts as $compact_post) : ?>
-                            <?php echo $render_card($compact_post, false); ?>
+                            <?php echo $render_card($compact_post, false); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                         <?php endforeach; ?>
                     </div>
                 </div>

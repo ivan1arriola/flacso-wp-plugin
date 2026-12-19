@@ -6,9 +6,9 @@
 if (!function_exists('flacso_section_congreso_render')) {
 function flacso_section_congreso_render() {
     $settings = Flacso_Main_Page_Settings::get_section('congreso');
-    $title = esc_html($settings['title']);
-    $content = wp_kses_post($settings['content']);
-    $cta_label = esc_html($settings['cta_label']);
+    $title = $settings['title'];
+    $content = $settings['content'];
+    $cta_label = $settings['cta_label'];
     $cta_url = Flacso_Main_Page_Settings::normalize_url_output($settings['cta_url']);
     $background = esc_url($settings['background_image']);
     $background_value = $background ? sprintf("url('%s')", $background) : 'none';
@@ -19,11 +19,11 @@ function flacso_section_congreso_render() {
     <section class="flacso-congreso-section" style="<?php echo esc_attr($background_style); ?>">
         <div class="flacso-congreso-media" aria-hidden="true"></div>
         <div class="flacso-congreso-content flacso-fade-in">
-            <h2 class="flacso-congreso-heading"><?php echo $title; ?></h2>
-            <p class="flacso-congreso-text"><?php echo $content; ?></p>
+            <h2 class="flacso-congreso-heading"><?php echo esc_html($title); ?></h2>
+            <p class="flacso-congreso-text"><?php echo wp_kses_post($content); ?></p>
             <?php if ($cta_url): ?>
                 <a href="<?php echo esc_url($cta_url); ?>" class="flacso-btn flacso-congreso-btn">
-                    <span><?php echo $cta_label; ?></span>
+                    <span><?php echo esc_html($cta_label); ?></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
                 </a>
             <?php endif; ?>
@@ -34,4 +34,3 @@ function flacso_section_congreso_render() {
     return ob_get_clean();
     }
 }
-

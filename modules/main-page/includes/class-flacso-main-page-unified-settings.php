@@ -264,16 +264,16 @@ class Flacso_Main_Page_Unified_Settings {
         <div class="flacso-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
         <?php foreach ($items as $index => $item): ?>
             <div class="flacso-admin-card-slot" style="background: #f9f9f9; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-                <h4 style="margin-top: 0;">Tarjeta <?php echo $index + 1; ?></h4>
+                <h4 style="margin-top: 0;">Tarjeta <?php echo (int) $index + 1; ?></h4>
                 
                 <div class="flacso-form-group" style="margin-bottom: 10px;">
                     <label style="display: block; font-size: 12px; margin-bottom: 5px;">Título / Texto</label>
-                    <input type="text" name="festejos[items][<?php echo $index; ?>][title]" value="<?php echo esc_attr($item['title'] ?? ''); ?>" style="width: 100%;">
+                    <input type="text" name="festejos[items][<?php echo esc_attr((string) $index); ?>][title]" value="<?php echo esc_attr($item['title'] ?? ''); ?>" style="width: 100%;">
                 </div>
                 
                 <div class="flacso-form-group" style="margin-bottom: 10px;">
                     <label style="display: block; font-size: 12px; margin-bottom: 5px;">Tipo de Contenido</label>
-                    <select name="festejos[items][<?php echo $index; ?>][type]" style="width: 100%;">
+                    <select name="festejos[items][<?php echo esc_attr((string) $index); ?>][type]" style="width: 100%;">
                         <option value="link" <?php selected(($item['type'] ?? 'link'), 'link'); ?>>Enlace Normal</option>
                         <option value="instagram" <?php selected(($item['type'] ?? 'link'), 'instagram'); ?>>Post de Instagram</option>
                         <option value="video" <?php selected(($item['type'] ?? 'link'), 'video'); ?>>Video (YouTube, etc)</option>
@@ -282,13 +282,13 @@ class Flacso_Main_Page_Unified_Settings {
                 
                 <div class="flacso-form-group" style="margin-bottom: 10px;">
                     <label style="display: block; font-size: 12px; margin-bottom: 5px;">URL de Destino</label>
-                    <input type="url" name="festejos[items][<?php echo $index; ?>][url]" value="<?php echo esc_attr($item['url'] ?? ''); ?>" style="width: 100%;" placeholder="https://...">
+                    <input type="url" name="festejos[items][<?php echo esc_attr((string) $index); ?>][url]" value="<?php echo esc_attr($item['url'] ?? ''); ?>" style="width: 100%;" placeholder="https://...">
                 </div>
                 
                 <div class="flacso-form-group" style="margin-bottom: 10px;">
                     <label style="display: block; font-size: 12px; margin-bottom: 5px;">URL de la Imagen de Portada</label>
                     <div style="display: flex; gap: 5px;">
-                        <input type="url" id="festejos_img_<?php echo $index; ?>" name="festejos[items][<?php echo $index; ?>][image]" value="<?php echo esc_attr($item['image'] ?? ''); ?>" style="flex-grow: 1;">
+                        <input type="url" id="festejos_img_<?php echo esc_attr((string) $index); ?>" name="festejos[items][<?php echo esc_attr((string) $index); ?>][image]" value="<?php echo esc_attr($item['image'] ?? ''); ?>" style="flex-grow: 1;">
                     </div>
                     <?php if (!empty($item['image'])): ?>
                         <div style="margin-top: 5px; height: 100px; background: #e5e5e5; border-radius: 4px; overflow: hidden;">
@@ -374,7 +374,7 @@ class Flacso_Main_Page_Unified_Settings {
             $button = $hero_buttons[$index] ?? $button_default;
         ?>
             <fieldset class="flacso-hero-button">
-                <legend><?php printf(esc_html__('Botón %s', 'flacso-uruguay'), $index + 1); ?></legend>
+                <legend><?php printf(esc_html__('Botón %s', 'flacso-uruguay'), (int) $index + 1); ?></legend>
                 <div class="flacso-form-group">
                     <label>
                         <input 
@@ -553,7 +553,7 @@ class Flacso_Main_Page_Unified_Settings {
         if (function_exists('flacso_section_novedades_admin_menu_render')) {
             $sticky_admin = flacso_section_novedades_admin_menu_render();
             if ($sticky_admin) {
-                echo $sticky_admin;
+                echo $sticky_admin; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo.
             } else {
                 echo '<p>' . esc_html__('No hay noticias disponibles para administrar.', 'flacso-uruguay') . '</p>';
             }

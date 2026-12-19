@@ -26,30 +26,30 @@ if (!function_exists('flacso_preguntas_frecuentes_shortcode')) {
 
         $mail = sanitize_email($atts['mail']);
         $mail_label = sanitize_text_field($atts['mail_label']);
-        $titulo = wp_kses_post($atts['titulo']);
-        $descripcion = wp_kses_post($atts['descripcion']);
-        $cta_url = esc_url($atts['cta_url']);
+        $titulo = $atts['titulo'];
+        $descripcion = $atts['descripcion'];
+        $cta_url = $atts['cta_url'];
         $cta_label = sanitize_text_field($atts['cta_label']);
-        $bg_image = esc_url($atts['background_image']);
+        $bg_image = $atts['background_image'];
 
         ob_start();
         ?>
         <section class="flacso-faq-contact-block flacso-fade-in" aria-labelledby="flacso-faq-heading">
-            <div class="flacso-faq-card" style="--faq-bg:url('<?php echo $bg_image; ?>');">
+            <div class="flacso-faq-card" style="--faq-bg:url('<?php echo esc_url($bg_image); ?>');">
                 <div class="flacso-faq-card__overlay"></div>
                 <div class="flacso-faq-card__inner flacso-content-shell">
                     <div class="flacso-faq-card__content">
                         <p class="flacso-faq-card__eyebrow"><?php esc_html_e('¿Tenés dudas?', 'flacso-uruguay'); ?></p>
-                        <h2 id="flacso-faq-heading"><?php echo $titulo; ?></h2>
+                        <h2 id="flacso-faq-heading"><?php echo wp_kses_post($titulo); ?></h2>
                         <p class="flacso-faq-card__description">
-                            <?php echo $descripcion; ?>
+                            <?php echo wp_kses_post($descripcion); ?>
                         </p>
                         <p class="flacso-faq-card__mail">
                             <span><?php esc_html_e('Escribinos a', 'flacso-uruguay'); ?></span>
                             <a href="mailto:<?php echo esc_attr($mail); ?>"><?php echo esc_html($mail); ?></a>
                         </p>
                         <div class="flacso-faq-card__actions">
-                            <a href="<?php echo $cta_url; ?>" class="flacso-btn flacso-btn-primary flacso-btn-anim" target="_blank" rel="noopener">
+                            <a href="<?php echo esc_url($cta_url); ?>" class="flacso-btn flacso-btn-primary flacso-btn-anim" target="_blank" rel="noopener">
                                 <?php echo esc_html($cta_label); ?>
                             </a>
                             <a href="mailto:<?php echo esc_attr($mail); ?>" class="flacso-btn flacso-btn-outline flacso-btn-anim">

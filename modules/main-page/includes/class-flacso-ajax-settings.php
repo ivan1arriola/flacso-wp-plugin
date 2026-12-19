@@ -18,8 +18,9 @@ class Flacso_AJAX_Settings {
             wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-uruguay')]);
         }
 
-        $section = isset($_POST['section']) ? sanitize_text_field($_POST['section']) : '';
-        $data = isset($_POST['data']) ? (array) $_POST['data'] : [];
+        $section = isset($_POST['section']) ? sanitize_text_field(wp_unslash($_POST['section'])) : '';
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Solo administradores: sanitize_section_data() trata cada sección y la portada escapa al imprimir.
+        $data = (array) wp_unslash($_POST['data'] ?? []);
 
         if (empty($section)) {
             wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-uruguay')]);

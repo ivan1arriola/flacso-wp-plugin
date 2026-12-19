@@ -16,7 +16,7 @@ class Flacso_AJAX_Handler {
     public static function save_section(): void {
         try {
             // Validar nonce
-            if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'flacso-settings-ajax')) {
+            if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'flacso-settings-ajax')) {
                 wp_send_json_error(['message' => __('Token de seguridad inválido.', 'flacso-uruguay')]);
             }
 
@@ -26,14 +26,15 @@ class Flacso_AJAX_Handler {
             }
 
             // Obtener datos
-            $section = isset($_POST['section']) ? sanitize_text_field($_POST['section']) : '';
+            $section = isset($_POST['section']) ? sanitize_text_field(wp_unslash($_POST['section'])) : '';
 
             if (empty($section)) {
                 wp_send_json_error(['message' => __('Sección no especificada.', 'flacso-uruguay')]);
             }
 
             // Compilar datos de la sección desde el array principal (hero, posgrados, etc.)
-            $data = $_POST[$section] ?? [];
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_array() sanea cada campo abajo.
+            $data = wp_unslash($_POST[$section] ?? []);
             if (!is_array($data)) {
                 $data = [];
             } else {

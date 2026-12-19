@@ -276,17 +276,16 @@ if (!function_exists('flacso_convenios_responsivos_sc')) {
             'items' => $items,
         ];
 
-        $payload_json = wp_json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $payload_json = wp_json_encode($payload, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if (!is_string($payload_json) || $payload_json === '') {
             return '<div class="flacso-convenios-fallback">' . flacso_render_convenios_html($dataset) . '</div>';
         }
 
-        $payload_json = str_replace('</script', '<\\/script', $payload_json);
 
         ob_start(); ?>
         <section class="flacso-convenios-react-shortcode">
             <div id="<?php echo esc_attr($app_id); ?>" class="flacso-convenios-react-root" data-convenios-app="<?php echo esc_attr($app_id); ?>"></div>
-            <script type="application/json" id="<?php echo esc_attr($app_id . '-data'); ?>"><?php echo $payload_json; ?></script>
+            <script type="application/json" id="<?php echo esc_attr($app_id . '-data'); ?>"><?php echo $payload_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con < y > codificados (JSON_HEX_TAG). ?></script>
             <noscript>
                 <div class="flacso-convenios-fallback">
                     <?php echo flacso_render_convenios_html($dataset); ?>
