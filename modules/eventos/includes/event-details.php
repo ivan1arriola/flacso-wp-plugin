@@ -82,7 +82,7 @@ function flacso_eventos_render_details_meta_box($post): void {
     <p><label><?php esc_html_e('Oferta académica relacionada (opcional)', 'flacso-uruguay'); ?><br>
         <select name="evento_programa_id"><option value="0">—</option>
         <?php foreach ($programas as $p) {
-            printf('<option value="%d"%s>%s</option>', $p->ID, selected((int) $m('_evento_programa_id', 0), $p->ID, false), esc_html($p->post_title));
+            printf('<option value="%d"%s>%s</option>', (int) $p->ID, selected((int) $m('_evento_programa_id', 0), $p->ID, false), esc_html($p->post_title));
         } ?>
         </select></label></p>
     <?php
@@ -99,6 +99,7 @@ function flacso_eventos_save_details($post_id): void {
         return;
     }
     $in = static function (string $key): string {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- El nonce se verifica al comienzo de la función.
         return sanitize_text_field(wp_unslash($_POST[$key] ?? ''));
     };
 
@@ -248,6 +249,7 @@ function flacso_eventos_serve_ics(): void {
     nocache_headers();
     header('Content-Type: text/calendar; charset=utf-8');
     header('Content-Disposition: attachment; filename="evento-' . $id . '.ics"');
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Archivo de calendario, no HTML; los valores se escapan según iCalendar.
     echo implode("\r\n", $lines) . "\r\n";
     exit;
 }

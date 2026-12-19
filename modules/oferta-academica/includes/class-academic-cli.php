@@ -151,6 +151,7 @@ class FLACSO_Academic_CLI_Command {
                             'post_status' => 'publish',
                         ]);
                         if (is_wp_error($prog_id)) {
+                            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
                             throw new Exception("Error al crear programa $title: " . $prog_id->get_error_message());
                         }
                     } else {
@@ -181,6 +182,7 @@ class FLACSO_Academic_CLI_Command {
                 $prog_id = $programa_map[$prog_source] ?? null;
 
                 if (!$prog_id) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
                     throw new Exception("No se encontró programa para $prog_source en $source_key");
                 }
 
@@ -249,6 +251,7 @@ class FLACSO_Academic_CLI_Command {
                 $prog_id = $programa_map[$prog_source] ?? null;
 
                 if (!$prog_id) {
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
                     throw new Exception("No se encontró programa para $prog_source en seminario $source_key");
                 }
 
@@ -330,6 +333,7 @@ class FLACSO_Academic_CLI_Command {
                     ]);
 
                     if (is_wp_error($cohorte_id)) {
+                        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
                         throw new Exception("Error al crear cohorte: " . $cohorte_id->get_error_message());
                     }
 
@@ -385,6 +389,7 @@ class FLACSO_Academic_CLI_Command {
                     ]);
 
                     if (is_wp_error($ed_id)) {
+                        // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
                         throw new Exception("Error al crear edición: " . $ed_id->get_error_message());
                     }
 
@@ -516,10 +521,12 @@ class FLACSO_Academic_CLI_Command {
 
     private static function load_json(string $path): array {
         if (!file_exists($path)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
             throw new Exception("Archivo no encontrado: $path");
         }
         $data = json_decode(file_get_contents($path), true);
         if ($data === null) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Mensaje de consola, no para HTML.
             throw new Exception("Error al parsear JSON: $path");
         }
         return $data;

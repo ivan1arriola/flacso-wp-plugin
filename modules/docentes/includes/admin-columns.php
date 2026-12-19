@@ -30,7 +30,7 @@ add_action('manage_docente_posts_custom_column', function ($column, $post_id) {
                     $output[] = '<span class="flacso-team-role flacso-team-role--' . esc_attr($role) . '">' . esc_html($label) . '</span>';
                 }
             }
-            echo $output ? implode(' ', $output) : '<span class="flacso-team-muted">—</span>';
+            echo wp_kses_post($output ? implode(' ', $output) : '<span class="flacso-team-muted">—</span>');
             break;
         case 'cargo':
             $cargo = trim((string) get_post_meta($post_id, 'cargo', true));

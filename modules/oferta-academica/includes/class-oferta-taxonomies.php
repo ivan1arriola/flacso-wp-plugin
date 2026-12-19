@@ -87,7 +87,7 @@ final class Oferta_Taxonomies {
 
     public static function fix_carta_request(array $query_vars): array {
         if (isset($_SERVER['REQUEST_URI'])) {
-            $path = trim((string) wp_parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $path = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH), '/');
             if (preg_match('#^formacion/([^/]+)/([^/]+)/carta$#', $path, $matches)) {
                 $query_vars['post_type'] = FLACSO_Oferta_Academica::POST_TYPE;
                 $query_vars[FLACSO_Oferta_Academica::POST_TYPE] = $matches[2];

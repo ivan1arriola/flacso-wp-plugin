@@ -23,6 +23,8 @@
   <rule ref="WordPress.Security.EscapeOutput">
     <properties><property name="customAutoEscapedFunctions" type="array">
       <element value="fc_render_form"/>
+      <element value="dp_avatar_markup"/>
+      <element value="dp_safe_cv_html"/>
     </property></properties>
   </rule>
   <rule ref="WordPress.DB.PreparedSQL"/>

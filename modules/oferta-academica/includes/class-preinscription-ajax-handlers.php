@@ -20,6 +20,7 @@ final class FLACSO_Preinscription_Ajax_Handlers {
 
     public static function abrir_cohorte(): void {
         self::verify_nonce();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_nonce() ya lo verificó.
         $cohorte_id = absint($_POST['cohorte_id'] ?? 0);
         $oferta_id = self::cohort_offer_id($cohorte_id);
         self::assert_editable_cohort($cohorte_id, $oferta_id);
@@ -41,6 +42,7 @@ final class FLACSO_Preinscription_Ajax_Handlers {
 
     public static function cerrar_cohorte(): void {
         self::verify_nonce();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_nonce() ya lo verificó.
         $cohorte_id = absint($_POST['cohorte_id'] ?? 0);
         $oferta_id = self::cohort_offer_id($cohorte_id);
         self::assert_editable_cohort($cohorte_id, $oferta_id);
@@ -61,6 +63,7 @@ final class FLACSO_Preinscription_Ajax_Handlers {
 
     public static function abrir_edicion(): void {
         self::verify_nonce();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_nonce() ya lo verificó.
         $edicion_id = absint($_POST['edicion_id'] ?? 0);
         $seminario_id = self::edition_seminar_id($edicion_id);
         self::assert_editable_edition($edicion_id, $seminario_id);
@@ -94,6 +97,7 @@ final class FLACSO_Preinscription_Ajax_Handlers {
 
     public static function cerrar_edicion(): void {
         self::verify_nonce();
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verify_nonce() ya lo verificó.
         $edicion_id = absint($_POST['edicion_id'] ?? 0);
         $seminario_id = self::edition_seminar_id($edicion_id);
         self::assert_editable_edition($edicion_id, $seminario_id);

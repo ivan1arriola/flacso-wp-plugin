@@ -159,9 +159,8 @@ final class Flacso_Convenios {
         if (trim(wp_strip_all_tags($post->post_title)) === '') {
             $missing[] = __('nombre', 'flacso-uruguay');
         }
-        $submitted_thumbnail_id = isset($_POST['_thumbnail_id'])
-            ? absint(wp_unslash($_POST['_thumbnail_id']))
-            : 0;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress ya verificó el nonce del editor; solo se lee si hay imagen.
+        $submitted_thumbnail_id = absint($_POST['_thumbnail_id'] ?? 0);
         if (!has_post_thumbnail($post_id) && $submitted_thumbnail_id < 1) {
             $missing[] = __('imagen', 'flacso-uruguay');
         }

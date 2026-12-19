@@ -67,7 +67,7 @@ function flacso_eventos_render_speakers_meta_box($post): void {
         echo '<option value="">' . esc_html__('— Elegir persona —', 'flacso-uruguay') . '</option>';
         foreach ($people as $person) {
             $label = function_exists('dp_nombre_completo') ? dp_nombre_completo($person->ID) : $person->post_title;
-            printf('<option value="%d"%s>%s</option>', $person->ID, selected($current, $person->ID, false), esc_html($label));
+            printf('<option value="%d"%s>%s</option>', (int) $person->ID, selected($current, $person->ID, false), esc_html($label));
         }
         echo '</select> <button type="button" class="button-link-delete flacso-speaker-remove">'
             . esc_html__('Quitar', 'flacso-uruguay') . '</button></p>';
@@ -106,7 +106,7 @@ function flacso_eventos_save_speakers($post_id): void {
         return;
     }
 
-    $ids = flacso_eventos_clean_speaker_ids(wp_unslash($_POST['evento_expositores'] ?? []));
+    $ids = flacso_eventos_clean_speaker_ids(array_map('absint', (array) wp_unslash($_POST['evento_expositores'] ?? [])));
     $ids = array_values(array_filter($ids, static function (int $id): bool {
         return get_post_type($id) === 'docente';
     }));

@@ -247,7 +247,7 @@ function dp_docente_destacado($attributes = []) {
     $titulo = dp_nombre_completo($doc_id);
     $pref_abrev = trim((string) get_post_meta($doc_id, 'prefijo_abrev', true));
     $tit_acad   = trim((string) get_post_meta($doc_id, 'titulo_academico', true));
-    
+
     $display_name = $titulo;
     $academic_label = $tit_acad ? $tit_acad : $pref_abrev;
 
@@ -269,9 +269,9 @@ function dp_docente_destacado($attributes = []) {
     ?>
     <section class="docente-destacado-v2" aria-labelledby="dest-<?php echo esc_attr($doc_id); ?>">
         <?php if ($admin): ?>
-            <?php echo $admin; ?>
+            <?php echo $admin; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
         <?php endif; ?>
-        
+
         <div class="dd-container">
             <div class="dd-header">
                 <div class="dd-avatar-column">
@@ -281,9 +281,9 @@ function dp_docente_destacado($attributes = []) {
                     <?php if ($rol): ?>
                         <span class="dd-kicker"><?php echo esc_html($rol); ?></span>
                     <?php endif; ?>
-                    
+
                     <h2 id="dest-<?php echo esc_attr($doc_id); ?>" class="dd-name"><?php echo esc_html($display_name); ?></h2>
-                    
+
                     <?php if ($academic_label): ?>
                         <p class="dd-academic-title"><?php echo esc_html($academic_label); ?></p>
                     <?php endif; ?>
@@ -309,7 +309,7 @@ function dp_docente_destacado($attributes = []) {
         --dd-muted: #64748b;
         --dd-bg: #ffffff;
         --dd-radius: 20px;
-        
+
         position: relative;
         background: var(--dd-bg);
         border: 1px solid #e2e8f0;
@@ -319,7 +319,7 @@ function dp_docente_destacado($attributes = []) {
         margin: 1.5rem 0;
         overflow: hidden;
     }
-    
+
     .dd-container { position: relative; z-index: 2; }
 
     .dd-header {
@@ -332,7 +332,7 @@ function dp_docente_destacado($attributes = []) {
     }
 
     .dd-avatar-column { flex-shrink: 0; }
-    
+
     .dd-img {
         width: 140px !important; /* Tamaño más equilibrado */
         height: 140px !important;
@@ -345,14 +345,14 @@ function dp_docente_destacado($attributes = []) {
         align-items: center;
         justify-content: center;
     }
-    
-    .dd-img img { 
+
+    .dd-img img {
         display: block;
-        max-width: 100% !important; 
-        max-height: 100% !important; 
+        max-width: 100% !important;
+        max-height: 100% !important;
         width: auto !important;
         height: auto !important;
-        object-fit: contain !important; 
+        object-fit: contain !important;
         background: #f8fafc;
     }
 
@@ -392,7 +392,7 @@ function dp_docente_destacado($attributes = []) {
         line-height: 1.65;
         color: var(--dd-text);
     }
-    
+
     .dd-bio-full p { margin-bottom: 1rem; }
     .dd-bio-full p:last-child { margin-bottom: 0; }
 
@@ -489,18 +489,18 @@ function flacso_render_docente_profile($atts = []) {
         <div class="row align-items-center gy-4 gx-4">
           <?php if ($avatar_html): ?>
           <div class="col-12 col-sm-4 col-md-3 text-sm-start text-center">
-            <?php echo $avatar_html; ?>
+            <?php echo $avatar_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
           </div>
           <?php endif; ?>
           <div class="col">
-                        <?php echo $heading; ?> id="<?php echo esc_attr($heading_id); ?>" class="fw-bold mb-3 docente-nombre">
+                        <<?php echo tag_escape($heading); ?> id="<?php echo esc_attr($heading_id); ?>" class="fw-bold mb-3 docente-nombre">
                                                         <?php echo esc_html($heading_name); ?>
-                        </<?php echo $heading; ?>>
+                        </<?php echo tag_escape($heading); ?>>
                         <?php if ($titulo_academico !== ''): ?>
                             <p class="text-muted small mb-3"><?php echo esc_html($titulo_academico); ?></p>
                         <?php endif; ?>
             <div class="flacso-docente-cv">
-              <?php echo $cv_html; ?>
+              <?php echo $cv_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
             </div>
             <?php if (current_user_can('edit_post', $doc_id)): ?>
               <div class="mt-3 d-print-none">
