@@ -19,9 +19,7 @@ function modality_assert(bool $condition, string $message): void {
 }
 
 $cohorte = file_get_contents($root . '/modules/oferta-academica/includes/class-cohorte.php');
-modality_assert(strpos($cohorte, "['virtual', 'virtual-sincronica', 'presencial', 'semipresencial', 'hibrida']") !== false, 'sanitize_modality acepta el valor');
-modality_assert(strpos($cohorte, 'value="virtual-sincronica"') !== false, 'el selector de cohorte lo ofrece');
-modality_assert(strpos($cohorte, 'Virtual con encuentros sincrónicos') !== false, 'etiqueta visible en el selector');
+modality_assert(strpos($cohorte, "'virtual-sincronica' => __('Virtual con encuentros sincrónicos'") !== false, 'la lista común de Cohorte y Edición incluye el valor y su etiqueta');
 modality_assert(strpos(file_get_contents($root . '/modules/academico/logica/dominio/valores/Modalidad.php'), "'virtual-sincronica'") !== false, 'el valor de dominio lo permite');
 modality_assert(strpos(file_get_contents($root . '/modules/consultas/services/class-flacso-inquiry-context-service.php'), "'virtual-sincronica'") !== false, 'el servicio de contexto lo permite');
 

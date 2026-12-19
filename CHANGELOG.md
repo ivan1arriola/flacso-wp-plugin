@@ -1,6 +1,8 @@
 ## Unreleased
 
 ### Cambios
+- Edición de seminario: el año se calcula desde la fecha de inicio (ahora obligatoria), se retira el semestre y la modalidad usa el mismo selector que Cohorte. Un seminario puede tener dos ediciones en el mismo año, pero no con la misma fecha de inicio. El editor usa el diseño común de los editores académicos.
+- Retira los seminarios integrados (`componentes`, `ediciones_componentes` y sus valores derivados) y el texto libre `acreditacion` de Seminario. Los metadatos guardados no se borran solos.
 - Medición GA4: nuevos eventos `info_request_start` (primer cambio en el formulario de consulta) y `offer_scroll` (50 % y 90 % en páginas de oferta y seminario, parámetro `percent_scrolled`). Sin Meta.
 - Medición: se apagan los eventos automáticos de Meta (`autoConfig` en falso antes de cada `init` del píxel) y se documenta el plan de medición GA4 y Meta en `docs/architecture.md`.
 - La sección «Información práctica» de la carta pasa a un tipo de contenido propio: un ítem por texto, con ícono, orden y las ofertas donde se muestra. Una migración única crea los ítems a partir de los textos vigentes.

@@ -71,11 +71,6 @@ final class FLACSO_Academic_Catalog {
             return [];
         }
 
-        // Los valores derivados de Seminarios Integrados se resuelven en
-        // FLACSO_Seminario_Integrado a través de get_post_meta(). En particular,
-        // una Edición integrada toma docentes y encuentros exclusivamente de
-        // `ediciones_componentes`; nunca de la "edición vigente" arbitraria de
-        // cada Seminario componente.
         $editions = FLACSO_Academic_Repository::list('ediciones', ['parent_id' => $seminar_id, 'per_page' => 200]);
         $seminar['ediciones'] = $editions;
         // Nunca rescatar ediciones canceladas, finalizadas o sin vigencia.

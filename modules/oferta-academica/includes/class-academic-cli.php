@@ -274,7 +274,6 @@ class FLACSO_Academic_CLI_Command {
                     update_post_meta($canonical_id, 'carga_horaria', $data['carga_horaria'] !== null ? (float)$data['carga_horaria'] : '');
                     update_post_meta($canonical_id, 'carga_horaria_descripcion', $data['carga_horaria_descripcion'] ?? '');
                     update_post_meta($canonical_id, 'creditos', $data['creditos'] !== null ? (float)$data['creditos'] : '');
-                    update_post_meta($canonical_id, 'acreditacion', $data['acreditacion'] ?? '');
                     update_post_meta($canonical_id, 'acredita_maestria', (bool)($data['acredita_maestria'] ?? false));
                     update_post_meta($canonical_id, 'acredita_doctorado', (bool)($data['acredita_doctorado'] ?? false));
 
@@ -400,7 +399,6 @@ class FLACSO_Academic_CLI_Command {
                     update_post_meta($ed_id, 'tabla_precio_id', $d['tabla_precio_id'] ?? '');
                     update_post_meta($ed_id, 'link_preinscripcion', $d['link_preinscripcion'] ?? '');
                     update_post_meta($ed_id, 'mostrar_en_formulario', (bool)($d['mostrar_en_formulario'] ?? false));
-                    update_post_meta($ed_id, 'ediciones_componentes', $d['ediciones_componentes'] ?? []);
                 }
             }
 
@@ -441,29 +439,6 @@ class FLACSO_Academic_CLI_Command {
                 WP_CLI::log("  - Oferta #$of_id: guardando " . count($sems_arr) . " relaciones con seminarios.");
                 if (!$is_dry_run) {
                     update_post_meta($of_id, 'seminarios', $sems_arr);
-                }
-            }
-
-            // Componentes de seminarios
-            $comp_json = self::load_json($data_dir . '/staging_local/componentes_seminario.json');
-            $comp_grouped = [];
-            foreach ($comp_json as $c) {
-                $padre_id = (int)str_replace('seminario:', '', $c['seminario_source_key'] ?? $c['seminario_padre_source_key'] ?? '');
-                $hijo_id = (int)str_replace('seminario:', '', $c['componente_source_key'] ?? $c['seminario_hijo_source_key'] ?? '');
-                $hijo_id = $sem_canonical_alias[$hijo_id] ?? $hijo_id;
-
-                if (!isset($comp_grouped[$padre_id])) {
-                    $comp_grouped[$padre_id] = [];
-                }
-                $comp_grouped[$padre_id][] = [
-                    'seminario_id' => $hijo_id,
-                    'orden' => (int)($c['orden'] ?? count($comp_grouped[$padre_id])),
-                ];
-            }
-            foreach ($comp_grouped as $padre_id => $comps) {
-                WP_CLI::log("  - Seminario compuesto #$padre_id: guardando " . count($comps) . " componentes.");
-                if (!$is_dry_run) {
-                    update_post_meta($padre_id, 'componentes', $comps);
                 }
             }
 

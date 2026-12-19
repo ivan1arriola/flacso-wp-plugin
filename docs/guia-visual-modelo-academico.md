@@ -4,7 +4,7 @@
 **Objetivo:** entender qué es cada registro, qué campos tiene, de quién depende y qué cambia de una cursada a otra.  
 **Alcance:** Programa Académico, Oferta Académica, Cohorte, Seminario y Edición, con sus relaciones con personas docentes y tablas de precios.
 
-> Esta guía describe el **modelo de contenido del plugin WordPress**, no un diagrama de tablas físicas de la base de datos. Se contrastó con los registros y metadatos del código vigente en octubre de 2026. Para contratos de API, validaciones y detalles de implementación, consultar [modelo-academico-final.md](modelo-academico-final.md), [seminarios-integrados.md](seminarios-integrados.md) y [API.md](../API.md). Cuando la documentación histórica difiera del código operativo, se indica expresamente.
+> Esta guía describe el **modelo de contenido del plugin WordPress**, no un diagrama de tablas físicas de la base de datos. Se contrastó con los registros y metadatos del código vigente en octubre de 2026. Para contratos de API, validaciones y detalles de implementación, consultar [modelo-academico-final.md](modelo-academico-final.md) y [API.md](../API.md). Cuando la documentación histórica difiera del código operativo, se indica expresamente.
 
 ## 1. El sistema, de un vistazo
 
@@ -57,7 +57,7 @@ Un seminario **no es un tipo de oferta**. Puede dictarse por sí mismo y, ademá
 | Nombre, tipo, plan formativo, malla, créditos y títulos de una maestría/diploma | **Oferta Académica** | Datos que se mantienen al abrir nuevas cohortes. |
 | Número de cohorte, fecha de inicio, modalidad, calendario y preinscripción | **Cohorte** | Datos propios de una cursada de esa oferta. |
 | Contenido, objetivos, horas y créditos de un seminario | **Seminario** | Datos académicos reutilizados entre ediciones. |
-| Año, semestre, fechas, clases, docentes y preinscripción de un seminario | **Edición** | Datos que pueden cambiar en cada realización. |
+| Fechas, modalidad, clases, docentes y preinscripción de un seminario | **Edición** | Datos que pueden cambiar en cada realización. |
 | Aranceles | **Tabla de Precios**, vinculada desde Cohorte o Edición | Evita guardar precios contradictorios en el contenido estable. |
 
 > **Ejemplo ilustrativo:** una maestría puede mantener el mismo nombre y la misma malla durante años, mientras se crean Cohorte IV, V y VI con distintas fechas, modalidades y tablas de precios. Del mismo modo, un seminario puede ofrecer una edición en 2026 y otra en 2027 con docentes diferentes.
@@ -71,8 +71,6 @@ Un seminario **no es un tipo de oferta**. Puede dictarse por sí mismo y, ademá
 | Oferta Académica | Cohorte | Una oferta puede tener **muchas cohortes**; cada cohorte pertenece a **una sola oferta**. |
 | Seminario | Edición | Un seminario puede tener **muchas ediciones**; cada edición pertenece a **un solo seminario**. |
 | Oferta Académica | Seminario | Una oferta puede incluir **varios seminarios**, obligatorios u opcionales, con orden y créditos reconocidos. Un seminario puede reutilizarse. |
-| Seminario integrado | Seminario componente | Un seminario puede componerse de otros seminarios; no puede incluirse a sí mismo. |
-| Edición integrada | Edición componente | La edición integrada enlaza las **ediciones concretas** correspondientes a los seminarios componentes. |
 | Cohorte / Edición | Tabla de Precios | Cada cohorte o edición puede referenciar **una tabla**; la misma tabla puede reutilizarse. |
 | Programa / Oferta / Edición | Persona docente | Programa: coordinación; Oferta: equipos académicos; Edición: quienes dictan esa realización. |
 
@@ -165,7 +163,7 @@ La Oferta Académica **no guarda el número de cohorte ni la fecha de inicio de 
 
 ### 4.4 Seminario
 
-**Qué representa:** actividad académica estable, con contenidos y características propios. Puede ofrecerse de forma independiente, incorporarse a una oferta o ser un seminario integrado.
+**Qué representa:** actividad académica estable, con contenidos y características propios. Puede ofrecerse de forma independiente o incorporarse a una oferta.
 
 | Grupo | Campos internos | Para qué sirven |
 |---|---|---|
@@ -178,10 +176,9 @@ La Oferta Académica **no guarda el número de cohorte ni la fecha de inicio de 
 | Contenidos | composicion_academica | Unidades o secciones con *titulo* y *contenido*. |
 | Evaluación | forma_aprobacion | Condiciones académicas de aprobación. |
 | Dedicación | carga_horaria, carga_horaria_descripcion, creditos | Horas, detalle de horas y créditos. |
-| Reconocimiento | acreditacion, acredita_maestria, acredita_doctorado | Acreditación y posibilidad de reconocer créditos en estudios de posgrado. |
-| Seminarios componentes | componentes | Otros seminarios que integran académicamente uno mayor, con *seminario_id* y *orden*. |
+| Reconocimiento | acredita_maestria, acredita_doctorado | Posibilidad de reconocer créditos en estudios de posgrado. |
 
-Un seminario **no tiene sus propios docentes de dictado ni fechas de una realización específica**: se consultan en sus Ediciones. En un seminario integrado, créditos y otros valores pueden calcularse desde sus componentes, según las reglas de integración.
+Un seminario **no tiene sus propios docentes de dictado ni fechas de una realización específica**: se consultan en sus Ediciones.
 
 ### 4.5 Edición
 
@@ -190,24 +187,22 @@ Un seminario **no tiene sus propios docentes de dictado ni fechas de una realiza
 | Campo visible | Campo interno | Qué guarda |
 |---|---|---|
 | Seminario | seminario_id | Referencia obligatoria al Seminario correspondiente. |
-| Año | anio | Año de la edición. |
-| Semestre | semestre | Semestre, cuando corresponda. |
-| Nombre mostrado | derivado | «Edición 2027» o «Edición 2027 — Semestre 1». |
-| Fechas | fecha_inicio, fecha_fin | Período de dictado. |
+| Año | anio (derivado) | Año de la fecha de inicio; no se escribe a mano. |
+| Nombre mostrado | derivado | «Edición 2027». |
+| Fechas | fecha_inicio, fecha_fin | Período de dictado. La fecha de inicio es obligatoria. |
 | Estado | estado | Planificada, en curso, finalizada o cancelada. |
-| Modalidad | modalidad | Modalidad de esa realización. |
+| Modalidad | modalidad | Una de las cinco opciones que también usa Cohorte. |
 | Encuentros sincrónicos | encuentros_sincronicos | Lista de encuentros concretos. |
 | Docentes | docentes | Personas que dictan **esa edición**. |
 | Aranceles | tabla_precio_id | Tabla de Precios usada en la edición. |
 | Enlace de preinscripción | link_preinscripcion | URL de la plataforma externa. |
 | Habilitación de preinscripción | preinscripcion_habilitada | Permite o impide nuevas preinscripciones, sujeto a las demás reglas. |
 | Inclusión en formulario | mostrar_en_formulario | Define si aparece en el catálogo externo correspondiente. |
-| Ediciones componentes | ediciones_componentes | Ediciones concretas que forman una edición integrada, con *edicion_id* y *orden*. |
 | Modalidad asincrónica | es_asincronica (derivado) | Se determina a partir de la ausencia de encuentros sincrónicos. |
 
 **Cada encuentro sincrónico** incluye *fecha*, *hora_inicio*, *hora_fin* y *zona_horaria*. Los horarios de encuentro corresponden a la **Edición**, no al Seminario estable.
 
-Las ediciones del mismo seminario no pueden duplicar la combinación de **año y semestre**. Una edición cancelada no debe tratarse como vigente. La apertura de preinscripción no depende únicamente del interruptor: también puede quedar restringida por estado y reglas temporales.
+Las ediciones del mismo seminario no pueden compartir la **fecha de inicio**; sí puede haber más de una en el mismo año. Una edición cancelada no debe tratarse como vigente. La apertura de preinscripción no depende únicamente del interruptor: también puede quedar restringida por estado y reglas temporales.
 
 ## 5. Recursos compartidos importantes
 
@@ -234,30 +229,7 @@ Hay tres relaciones distintas que deben conservarse separadas:
 
 **Una cohorte no posee el mismo campo de docentes de dictado que una Edición.** No hay que interpretar automáticamente el equipo estable de una oferta como una lista de docentes asignada a todas sus cohortes.
 
-## 6. Seminarios integrados: dos niveles de relación
-
-~~~mermaid
-flowchart LR
-    SI["Seminario integrado<br/>Define la composición estable"]
-    SA["Seminario A"]
-    SB["Seminario B"]
-    EI["Edición integrada 2027<br/>Selecciona realizaciones concretas"]
-    EA["Edición A · 2027"]
-    EB["Edición B · 2027"]
-    SI -->|"componente"| SA
-    SI -->|"componente"| SB
-    SI -.->|"tiene"| EI
-    EI -->|"edición componente"| EA
-    EI -->|"edición componente"| EB
-    SA -.-> EA
-    SB -.-> EB
-~~~
-
-La **composición académica** se define en Seminario mediante *componentes*. La **selección temporal** se realiza en Edición mediante *ediciones_componentes*. No se deben mezclar ambas cosas: una edición integrada necesita saber **qué ediciones concretas** de los componentes se cursan juntas.
-
-En ediciones integradas, los **docentes y encuentros** se obtienen de las ediciones componentes y se consolidan sin duplicarlos; no se deben copiar a mano. Consultar [Seminarios integrados](seminarios-integrados.md) para las reglas de validación, recursión y límites.
-
-## 7. Reglas prácticas para cargar y publicar información
+## 6. Reglas prácticas para cargar y publicar información
 
 | Situación | Qué hacer | Qué no hacer |
 |---|---|---|
@@ -265,7 +237,6 @@ En ediciones integradas, los **docentes y encuentros** se obtienen de las edicio
 | Cambia la fecha de inicio o modalidad de una cohorte | Editar esa Cohorte. | Modificar la definición general de la Oferta. |
 | Se dicta nuevamente un seminario con otros docentes | Crear nueva Edición y asignar allí docentes y encuentros. | Duplicar el Seminario estable. |
 | Una oferta incorpora seminarios | Editar la lista *seminarios* de Oferta y su carácter, orden y créditos. | Asociar una Edición en lugar del Seminario. |
-| Un seminario es integrado | Definir seminarios componentes y, en cada edición integrada, ediciones componentes. | Copiar manualmente docentes y horarios de sus componentes. |
 | Cambian los aranceles para un nuevo dictado | Asignar la Tabla de Precios apropiada a la Cohorte o Edición. | Guardar un precio global que afecte todas las cursadas. |
 | Se cancela una edición | Marcarla cancelada y revisar visibilidad e inscripción. | Mantenerla como edición vigente o mostrarla solo por tener un enlace activo. |
 
@@ -273,7 +244,7 @@ En ediciones integradas, los **docentes y encuentros** se obtienen de las edicio
 
 **Preinscripciones:** se gestionan en **https://preinscripciones.flacso.edu.uy**. El plugin conserva los enlaces y expone información al catálogo; no procesa la preinscripción como un formulario WordPress local.
 
-## 8. Glosario rápido
+## 7. Glosario rápido
 
 | Palabra | Significado sencillo |
 |---|---|
@@ -288,7 +259,7 @@ En ediciones integradas, los **docentes y encuentros** se obtienen de las edicio
 | **Vigente** | Cohorte o edición que cumple las reglas para considerarse actual; no equivale siempre a «preinscripción abierta». |
 | **Slug / ID** | Identificador legible de URL / identificador numérico interno. |
 
-## 9. Notas de precisión técnica (para quien mantiene el sistema)
+## 8. Notas de precisión técnica (para quien mantiene el sistema)
 
 - Las entidades públicas principales son *programa-academico*, *oferta-academica* y *seminario*. *cohorte* y *edicion* son dependientes y no tienen URL pública propia.
 - Los metadatos de Oferta actualmente registrados priorizan **presentación, composición, perfiles, malla, documentos, equipos y certificaciones**. Campos como **objetivo_general, objetivos_especificos, forma_aprobacion y acreditacion** pueden encontrarse en documentación anterior o datos heredados de ofertas, pero **no forman parte del listado principal de metadatos activos de Oferta** en *class-oferta-academica.php*. En cambio, algunos sí están activos para **Seminario**.
@@ -298,7 +269,7 @@ En ediciones integradas, los **docentes y encuentros** se obtienen de las edicio
 
 ### Fuentes del repositorio
 
-- [Modelo académico formal](modelo-academico-final.md) y [Seminarios integrados](seminarios-integrados.md).
+- [Modelo académico formal](modelo-academico-final.md).
 - [Definiciones y campos de las APIs académicas](../modules/oferta-academica/includes/class-academic-repositories.php).
 - [Programa Académico](../modules/oferta-academica/includes/class-cpt-programa-academico.php).
 - [Oferta Académica](../modules/oferta-academica/includes/class-oferta-academica.php).

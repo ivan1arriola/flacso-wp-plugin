@@ -41,17 +41,17 @@ final class FLACSO_Academic_Repository {
                 'fields' => [
                     'programa_academico_id', 'oferta_academica_id', 'correo', 'correo_seminario', 'presentacion', 'objetivo_general',
                     'objetivos_especificos', 'composicion_academica', 'forma_aprobacion',
-                    'carga_horaria', 'carga_horaria_descripcion', 'creditos', 'acreditacion',
-                    'acredita_maestria', 'acredita_doctorado', 'componentes', 'denominacion',
+                    'carga_horaria', 'carga_horaria_descripcion', 'creditos',
+                    'acredita_maestria', 'acredita_doctorado', 'denominacion',
                 ],
             ],
             'ediciones' => [
                 'post_type' => FLACSO_Edicion::POST_TYPE,
                 'fields' => [
-                    'seminario_id', 'anio', 'semestre', 'fecha_inicio', 'fecha_fin', 'estado', 'modalidad',
+                    'seminario_id', 'anio', 'fecha_inicio', 'fecha_fin', 'estado', 'modalidad',
                     'encuentros_sincronicos', 'docentes', 'tabla_precio_id', 'es_gratuito',
                     'link_preinscripcion', 'preinscripcion_habilitada',
-                    'mostrar_en_formulario', 'ediciones_componentes', 'coordinacion_academica',
+                    'mostrar_en_formulario', 'coordinacion_academica',
                     'fecha_cierre_inscripcion', 'fecha_descuento_anticipado', 'requisitos_ingreso',
                 ],
             ],
@@ -148,10 +148,8 @@ final class FLACSO_Academic_Repository {
             $data['link_preinscripcion'] = (string) ($data['preinscripcion']['url'] ?? '');
         }
         if ($entity === 'ediciones' || $entity === 'ediciones-seminario') {
-            $anio = absint($data['anio'] ?? 0);
-            $semestre = class_exists('FLACSO_Edicion') ? FLACSO_Edicion::sanitize_semester($data['semestre'] ?? null) : (!empty($data['semestre']) ? (int) $data['semestre'] : null);
-            $data['semestre'] = $semestre;
-            $data['nombre'] = $semestre ? sprintf('Edición %d — Semestre %d', $anio, $semestre) : sprintf('Edición %d', $anio);
+            $data['anio'] = absint($data['anio']);
+            $data['nombre'] = FLACSO_Edicion::display_name($data['anio']);
             $data['es_asincronica'] = empty($data['encuentros_sincronicos']);
             $data['preinscripcion'] = FLACSO_Preinscripcion::for_edition((int) $post->ID);
         }
@@ -169,6 +167,9 @@ final class FLACSO_Academic_Repository {
         $validation = self::validate_payload($entity, $payload, $id);
         if (is_wp_error($validation)) {
             return $validation;
+        }
+        if ($entity === 'ediciones') {
+            unset($payload['anio']); // Se calcula desde fecha_inicio.
         }
         $post_data = ['post_type' => $definition['post_type']];
         if ($entity === 'cohortes') {
@@ -213,6 +214,9 @@ final class FLACSO_Academic_Repository {
                     update_post_meta($post_id, $field, $value);
                 }
             }
+        }
+        if ($entity === 'ediciones') {
+            FLACSO_Edicion::sync_title((int) $post_id);
         }
         if ($entity === 'cohortes' && array_key_exists('preinscripcion_habilitada', $payload)) {
             FLACSO_Preinscription_Ajax_Handlers::close_sibling_cohorts((int) $post_id);
@@ -304,18 +308,14 @@ final class FLACSO_Academic_Repository {
             $seminar_id = array_key_exists('seminario_id', $payload)
                 ? absint($payload['seminario_id'])
                 : absint($id ? get_post_meta($id, 'seminario_id', true) : 0);
-            $anio = array_key_exists('anio', $payload)
-                ? (class_exists('FLACSO_Edicion') ? FLACSO_Edicion::sanitize_year($payload['anio']) : absint($payload['anio']))
-                : absint($id ? get_post_meta($id, 'anio', true) : (int) date('Y'));
-            $semestre = array_key_exists('semestre', $payload)
-                ? (class_exists('FLACSO_Edicion') ? FLACSO_Edicion::sanitize_semester($payload['semestre']) : (!empty($payload['semestre']) ? (int) $payload['semestre'] : null))
-                : (class_exists('FLACSO_Edicion') ? FLACSO_Edicion::sanitize_semester(get_post_meta($id, 'semestre', true)) : null);
-
-            if (class_exists('FLACSO_Edicion') && FLACSO_Edicion::exists_for_seminar($seminar_id, $anio, $semestre, $id)) {
-                $msg = $semestre
-                    ? sprintf(__('El seminario ya tiene una edición para el año %d y semestre %d.', 'flacso-uruguay'), $anio, $semestre)
-                    : sprintf(__('El seminario ya tiene una edición para el año %d sin semestre.', 'flacso-uruguay'), $anio);
-                return new WP_Error('duplicate_edition', $msg, ['status' => 409]);
+            $start = FLACSO_Edicion::sanitize_date(
+                array_key_exists('fecha_inicio', $payload) ? $payload['fecha_inicio'] : ($id ? get_post_meta($id, 'fecha_inicio', true) : '')
+            );
+            if ($start === '') {
+                return new WP_Error('required_start_date', __('La fecha de inicio es obligatoria y debe tener el formato AAAA-MM-DD.', 'flacso-uruguay'), ['status' => 400]);
+            }
+            if (FLACSO_Edicion::exists_for_seminar($seminar_id, $start, $id)) {
+                return new WP_Error('duplicate_edition', __('El seminario ya tiene una edición con esa fecha de inicio.', 'flacso-uruguay'), ['status' => 409]);
             }
         }
         $date_pairs = [['fecha_inicio', 'fecha_fin']];
@@ -340,8 +340,6 @@ final class FLACSO_Academic_Repository {
         }
         $relation_rules = [
             'seminarios' => ['seminario_id', FLACSO_Seminario::POST_TYPE],
-            'componentes' => ['seminario_id', FLACSO_Seminario::POST_TYPE],
-            'ediciones_componentes' => ['edicion_id', FLACSO_Edicion::POST_TYPE],
         ];
         foreach ($relation_rules as $field => $rule) {
             if (!array_key_exists($field, $payload) || !is_array($payload[$field])) {

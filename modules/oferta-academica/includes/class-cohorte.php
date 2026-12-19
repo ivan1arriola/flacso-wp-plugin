@@ -84,7 +84,29 @@ final class FLACSO_Cohorte {
 
     public static function sanitize_modality($value): string {
         $modality = sanitize_key((string) $value);
-        return in_array($modality, ['virtual', 'virtual-sincronica', 'presencial', 'semipresencial', 'hibrida'], true) ? $modality : '';
+        return isset(self::modality_options()[$modality]) ? $modality : '';
+    }
+
+    /** Opciones de modalidad comunes a Cohorte y Edición. @return array<string,string> */
+    public static function modality_options(): array {
+        return [
+            'virtual' => __('Virtual', 'flacso-uruguay'),
+            'virtual-sincronica' => __('Virtual con encuentros sincrónicos', 'flacso-uruguay'),
+            'presencial' => __('Presencial', 'flacso-uruguay'),
+            'semipresencial' => __('Semipresencial', 'flacso-uruguay'),
+            'hibrida' => __('Híbrida', 'flacso-uruguay'),
+        ];
+    }
+
+    public static function modality_label($value): string {
+        return self::modality_options()[(string) $value] ?? '';
+    }
+
+    public static function render_modality_options(string $selected): void {
+        echo '<option value="">' . esc_html__('— Sin completar —', 'flacso-uruguay') . '</option>';
+        foreach (self::modality_options() as $value => $label) {
+            printf('<option value="%s"%s>%s</option>', esc_attr($value), selected($selected, $value, false), esc_html($label));
+        }
     }
 
     public static function sanitize_year($value): int {
@@ -416,7 +438,7 @@ final class FLACSO_Cohorte {
             <?php FLACSO_Academic_Admin_UI::section_end(); ?>
 
             <?php
-            $course_summary = $modalidad !== '' ? ucfirst($modalidad) : '';
+            $course_summary = self::modality_label($modalidad);
             FLACSO_Academic_Admin_UI::section_start(
                 'flacso-cohorte-cursado',
                 __('Cursado', 'flacso-uruguay'),
@@ -429,12 +451,7 @@ final class FLACSO_Cohorte {
                     <label class="flacso-academic-field">
                         <span><?php esc_html_e('Modalidad', 'flacso-uruguay'); ?></span>
                         <select name="modalidad">
-                            <option value=""><?php esc_html_e('— Sin completar —', 'flacso-uruguay'); ?></option>
-                            <option value="virtual" <?php selected($modalidad, 'virtual'); ?>><?php esc_html_e('Virtual', 'flacso-uruguay'); ?></option>
-                            <option value="virtual-sincronica" <?php selected($modalidad, 'virtual-sincronica'); ?>><?php esc_html_e('Virtual con encuentros sincrónicos', 'flacso-uruguay'); ?></option>
-                            <option value="presencial" <?php selected($modalidad, 'presencial'); ?>><?php esc_html_e('Presencial', 'flacso-uruguay'); ?></option>
-                            <option value="semipresencial" <?php selected($modalidad, 'semipresencial'); ?>><?php esc_html_e('Semipresencial', 'flacso-uruguay'); ?></option>
-                            <option value="hibrida" <?php selected($modalidad, 'hibrida'); ?>><?php esc_html_e('Híbrida', 'flacso-uruguay'); ?></option>
+                            <?php self::render_modality_options($modalidad); ?>
                         </select>
                     </label>
                     <label class="flacso-cohort-checkbox">

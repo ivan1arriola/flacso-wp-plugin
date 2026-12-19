@@ -11,7 +11,6 @@ use FLACSO\Academico\Contratos\RepositorioAcademicoInterface;
 use FLACSO\Academico\Dominio\Entidades\Cohorte;
 use FLACSO\Academico\Dominio\Entidades\Edicion;
 use FLACSO\Academico\Dominio\Entidades\Seminario;
-use FLACSO\Academico\Dominio\Servicios\ResolutorSeminarioIntegrado;
 use FLACSO\Academico\Dominio\Servicios\SelectorCohorteActual;
 use FLACSO\Academico\Dominio\Valores\EstadoAcademico;
 use FLACSO\Academico\Dominio\Valores\NumeroCohorte;
@@ -64,16 +63,13 @@ academic_logic_throws(static function (): void {
     $cohorte->setPreinscripcionesAbiertas(true);
 }, 'Cohorte finalizada no admite una apertura estratégica.');
 
-$edicionAbierta = new Edicion(20, 101, new PeriodoEdicion(2026, 1), new EstadoAcademico('planificada'), new RangoFechas('2026-03-01', null));
+$edicionAbierta = new Edicion(20, 101, new PeriodoEdicion(2026), new EstadoAcademico('planificada'), new RangoFechas('2026-03-01', null));
 academic_logic_assert($edicionAbierta->tienePreinscripcionesAbiertas(new DateTimeImmutable('2026-03-11 23:59:59'), 10) === true, 'Edicion permanece abierta hasta el cierre configurado.');
 academic_logic_assert($edicionAbierta->tienePreinscripcionesAbiertas(new DateTimeImmutable('2026-03-12 00:00:00'), 10) === false, 'Edicion se cierra después del plazo configurado.');
 $edicionAbierta->setEstado(new EstadoAcademico('cancelada'));
 academic_logic_assert($edicionAbierta->tienePreinscripcionesAbiertas(new DateTimeImmutable('2026-03-02'), 10) === false, 'Edicion cancelada se cierra aunque esté dentro del plazo.');
 
-$componente = new Seminario(101, 'Componente', 12.0);
-$integrado = new Seminario(102, 'Integrado', 0.0, [101]);
-$resolutor = new ResolutorSeminarioIntegrado();
-academic_logic_assert($resolutor->resolverCargaHoraria($integrado, [101 => $componente, 102 => $integrado]) === 12.0, 'ResolutorSeminarioIntegrado suma la carga horaria transitiva.');
+academic_logic_assert((new PeriodoEdicion(2026))->getEtiqueta() === 'Edición 2026', 'PeriodoEdicion se nombra solo por su año.');
 
 $repository = new class implements RepositorioAcademicoInterface {
     public $saved;

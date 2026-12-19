@@ -23,6 +23,7 @@ final class FLACSO_Academic_Admin_UI {
         'programa-academico',
         'oferta-academica',
         'cohorte',
+        'edicion',
         'tabla-precio',
     ];
 
@@ -195,7 +196,7 @@ final class FLACSO_Academic_Admin_UI {
             .flacso-academic-section__body{padding:16px 18px 20px;border-top:1px solid #f0f0f1}
             .flacso-academic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
             .flacso-academic-grid--three{grid-template-columns:repeat(3,minmax(0,1fr))}
-            .flacso-academic-field{display:grid;gap:6px;min-width:0}
+            .flacso-academic-field{display:grid;align-content:start;gap:6px;min-width:0}
             .flacso-academic-field>span,.flacso-academic-label{font-weight:600}
             .flacso-academic-field input,.flacso-academic-field select,.flacso-academic-field textarea{width:100%;max-width:none}
             .flacso-academic-field input,.flacso-academic-field select{min-height:38px}

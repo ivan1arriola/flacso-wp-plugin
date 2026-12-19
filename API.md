@@ -48,8 +48,12 @@ Los datos transformados localmente se cargan por `POST` en este orden:
 4. ofertas académicas;
 5. ediciones de seminario;
 6. cohortes;
-7. relaciones `seminarios`, `componentes` y `ediciones_componentes` mediante
-   `PATCH` cuando ya se conocen todos los IDs de WordPress.
+7. relación `seminarios` de las ofertas mediante `PATCH` cuando ya se conocen
+   todos los IDs de WordPress.
+
+En una edición, `fecha_inicio` es obligatoria (400 `required_start_date`) y no
+puede repetirse en el mismo seminario (409 `duplicate_edition`). `anio` y
+`nombre` se calculan desde esa fecha: un `anio` enviado se ignora.
 
 Los `POST` de creación no deben enviar `id`. WordPress asigna IDs totalmente
 nuevos y cada respuesta devuelve el ID creado. El proceso local mantiene una

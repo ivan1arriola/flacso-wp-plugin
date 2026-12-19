@@ -357,7 +357,7 @@ parameters:
 		-
 			message: '#^Call to static method log\(\) on an unknown class WP_CLI\.$#'
 			identifier: class.notFound
-			count: 18
+			count: 17
 			path: modules/oferta-academica/includes/class-academic-cli.php
 
 		-

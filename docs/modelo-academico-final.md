@@ -12,8 +12,7 @@ ProgramaAcademico
 │   ├── Cohorte
 │   └── seminarios[] ───────────────┐
 └── Seminario                       │
-    ├── Edicion                     │
-    └── componentes[] -> Seminario  │
+    └── Edicion                     │
                                      │
 OfertaAcademica <────────────────────┘
 
@@ -26,8 +25,7 @@ Edicion.docentes[] ────────────────> Docente
 
 `OfertaAcademica` y `Seminario` son raíces distintas. `Cohorte` sólo puede
 pertenecer a una oferta y `Edicion` sólo puede pertenecer a un
-seminario. Los docentes pertenecen a la `Edicion`. En caso de un `Seminario Integrado`,
-los docentes, encuentros y fechas de la edición se obtienen de forma transitiva de sus componentes.
+seminario. Los docentes pertenecen a la `Edicion`.
 
 ## ProgramaAcademico
 
@@ -123,23 +121,18 @@ semestre, período ni un título editable.
 
 CPT público: `seminario`, URL `/formacion/seminarios/{slug}/`.
 
-Tiene los mismos campos académicos estables de OfertaAcademica y además:
+Tiene los mismos campos académicos estables de OfertaAcademica, salvo el texto
+libre `acreditacion`, y además:
 
 | Campo | Tipo | Regla |
 |---|---|---|
 | `programa_academico_id` | integer | ProgramaAcademico obligatorio |
 | `acredita_maestria` | boolean | dato estable |
 | `acredita_doctorado` | boolean | dato estable |
-| `componentes` | object[] | `{seminario_id, orden}` |
 | `denominacion` | string | opcional; se muestra sobre el título junto al año de la edición |
 
 `Seminario` no guarda docentes; el equipo docente pertenece exclusivamente a la
-`Edicion`. `componentes` describe que un seminario se compone académicamente de
-otros seminarios (Seminario Integrado). En este caso, el seminario tiene de forma
-transitiva lo que tengan sus componentes, y la edición de un Seminario Integrado
-hereda de forma transitiva los docentes, encuentros sincrónicos y fechas de las
-ediciones de sus componentes. No referencia ediciones directamente y no puede
-contenerse a sí mismo.
+`Edicion`.
 
 ## Edicion
 
@@ -148,11 +141,12 @@ CPT interno: `edicion`. No tiene URL pública propia.
 | Campo | Tipo | Regla |
 |---|---|---|
 | `seminario_id` | integer | padre obligatorio |
-| `nombre` | string | nombre visible de la edición |
-| `anio` | integer | 2000–2200 |
-| `fecha_inicio`, `fecha_fin` | date | `YYYY-MM-DD` |
+| `nombre` | string derivado | «Edición 2027» |
+| `anio` | integer derivado | año de `fecha_inicio`; no se edita |
+| `fecha_inicio` | date | obligatoria, `YYYY-MM-DD`; única dentro del seminario |
+| `fecha_fin` | date | `YYYY-MM-DD` |
 | `estado` | enum | igual que Cohorte |
-| `modalidad` | string | modalidad de esta edición |
+| `modalidad` | enum | igual que Cohorte (`FLACSO_Cohorte::modality_options()`), sin descripción |
 | `encuentros_sincronicos` | object[] | `{fecha, hora_inicio, hora_fin, zona_horaria, titulo?}`; `titulo` solo en encuentros con nombre propio |
 | `docentes` | integer[] | docentes efectivos de la edición |
 | `coordinacion_academica` | integer[] | subconjunto de `docentes` que coordina |
@@ -162,11 +156,10 @@ CPT interno: `edicion`. No tiene URL pública propia.
 | `tabla_precio_id` | integer/null | referencia a TablaPrecio |
 | `link_preinscripcion` | URL | debe usar `https://preinscripciones.flacso.edu.uy` |
 | `mostrar_en_formulario` | boolean | inclusión en catálogo externo |
-| `ediciones_componentes` | object[] | `{edicion_id, orden}` |
 | `es_asincronica` | boolean derivado | verdadero si no hay encuentros sincrónicos |
 
-`ediciones_componentes` enlaza las ediciones concretas que se cursan juntas.
-No reemplaza la composición académica estable del Seminario.
+Un seminario puede tener dos ediciones en el mismo año. Ambas se publican como
+«Edición 2026»; el título interno suma la fecha de inicio para distinguirlas.
 
 ## TablaPrecio
 

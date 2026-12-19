@@ -41,19 +41,6 @@ final class FLACSO_Edicion_Admin_Fields {
         return array_values(array_filter(array_map('absint', $value)));
     }
 
-    private static function edition_label(int $edition_id): string {
-        $seminario_id = absint(get_post_meta($edition_id, FLACSO_Edicion::META_PARENT_ID, true));
-        $seminario = $seminario_id ? get_the_title($seminario_id) : '';
-        $anio = absint(get_post_meta($edition_id, 'anio', true));
-        $semestre = FLACSO_Edicion::sanitize_semester(get_post_meta($edition_id, 'semestre', true));
-
-        $suffix = $anio ? (string) $anio : ('#' . $edition_id);
-        if ($semestre) {
-            $suffix .= ' · S' . $semestre;
-        }
-        return trim(($seminario ?: __('Edición', 'flacso-uruguay')) . ' — ' . $suffix);
-    }
-
     public static function render($post): void {
         $docentes = self::get_selected_ids($post->ID, 'docentes');
         $coordinacion = self::get_selected_ids($post->ID, 'coordinacion_academica');
@@ -62,8 +49,6 @@ final class FLACSO_Edicion_Admin_Fields {
         $mostrar = metadata_exists('post', $post->ID, 'mostrar_en_formulario')
             ? rest_sanitize_boolean(get_post_meta($post->ID, 'mostrar_en_formulario', true))
             : true;
-        $componentes = get_post_meta($post->ID, 'ediciones_componentes', true);
-        $componentes = is_array($componentes) ? FLACSO_Edicion::sanitize_components($componentes) : [];
 
         $all_docentes = get_posts([
             'post_type' => 'docente',
@@ -72,20 +57,12 @@ final class FLACSO_Edicion_Admin_Fields {
             'orderby' => 'title',
             'order' => 'ASC',
         ]);
-        $all_ediciones = get_posts([
-            'post_type' => FLACSO_Edicion::POST_TYPE,
-            'post_status' => ['publish', 'private', 'draft', 'pending'],
-            'posts_per_page' => -1,
-            'post__not_in' => [$post->ID],
-            'orderby' => 'title',
-            'order' => 'ASC',
-        ]);
 
         wp_nonce_field('save_edicion_admin_fields', 'edicion_admin_fields_nonce');
         wp_enqueue_script('jquery-ui-sortable');
         ?>
         <style>
-            .flacso-edicion-admin { display:grid; gap:20px; }
+            .flacso-edicion-admin { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
             .flacso-edicion-card { border:1px solid #dcdcde; border-radius:8px; background:#fff; padding:16px; }
             .flacso-edicion-card h3 { margin:0 0 6px; font-size:15px; }
             .flacso-edicion-card > p:first-of-type { margin-top:0; color:#646970; }
@@ -99,7 +76,7 @@ final class FLACSO_Edicion_Admin_Fields {
             .flacso-selected-item .dashicons-menu { cursor:grab; color:#646970; }
             .flacso-selected-item strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             .flacso-empty { color:#646970; margin:8px 0 0; }
-            .flacso-meeting-row { display:grid; grid-template-columns:minmax(140px,1fr) 110px 110px minmax(170px,1fr) minmax(170px,1fr) auto; gap:8px; align-items:end; margin-bottom:8px; }
+            .flacso-meeting-row { display:grid; grid-template-columns:minmax(130px,1fr) 100px 100px minmax(0,1fr) minmax(0,1fr) auto; gap:8px; align-items:end; margin-bottom:8px; }
             .flacso-edicion-switch { display:flex; align-items:center; gap:8px; font-weight:600; }
             @media (max-width: 782px) {
                 .flacso-meeting-row { grid-template-columns:1fr 1fr; }
@@ -183,36 +160,6 @@ final class FLACSO_Edicion_Admin_Fields {
                     <p class="description" id="flacso-requisitos-ayuda"><?php esc_html_e('Se muestra en la página junto a las fechas de inscripción y el correo de contacto del seminario.', 'flacso-uruguay'); ?></p>
                 </div>
             </section>
-
-            <section class="flacso-edicion-card">
-                <h3><?php esc_html_e('Ediciones componentes', 'flacso-uruguay'); ?></h3>
-                <p><?php esc_html_e('Usalo únicamente cuando esta edición agrupa otras ediciones. El orden también se conserva.', 'flacso-uruguay'); ?></p>
-                <div class="flacso-selector-toolbar">
-                    <select id="flacso-componente-selector">
-                        <option value=""><?php esc_html_e('Seleccionar edición componente…', 'flacso-uruguay'); ?></option>
-                        <?php foreach ($all_ediciones as $edition) : ?>
-                            <option value="<?php echo esc_attr((string) $edition->ID); ?>" data-label="<?php echo esc_attr(self::edition_label((int) $edition->ID)); ?>">
-                                <?php echo esc_html(self::edition_label((int) $edition->ID)); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button type="button" class="button" id="flacso-add-componente"><?php esc_html_e('Agregar edición', 'flacso-uruguay'); ?></button>
-                </div>
-                <ul class="flacso-selected-list" id="flacso-componentes-seleccionados">
-                    <?php foreach ($componentes as $index => $item) :
-                        $edition_id = absint($item['edicion_id'] ?? 0);
-                        if (!$edition_id) { continue; }
-                        ?>
-                        <li class="flacso-selected-item" data-id="<?php echo esc_attr((string) $edition_id); ?>">
-                            <span class="dashicons dashicons-menu" aria-hidden="true"></span>
-                            <strong><?php echo esc_html(self::edition_label($edition_id)); ?></strong>
-                            <button type="button" class="button-link-delete flacso-remove-componente"><?php esc_html_e('Quitar', 'flacso-uruguay'); ?></button>
-                            <input type="hidden" name="ediciones_componentes[<?php echo esc_attr((string) $index); ?>][edicion_id]" value="<?php echo esc_attr((string) $edition_id); ?>">
-                            <input type="hidden" class="flacso-component-order" name="ediciones_componentes[<?php echo esc_attr((string) $index); ?>][orden]" value="<?php echo esc_attr((string) ($index + 1)); ?>">
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </section>
         </div>
 
         <script type="text/html" id="tmpl-flacso-encuentro-row">
@@ -258,11 +205,6 @@ final class FLACSO_Edicion_Admin_Fields {
                 });
             });
 
-            // Oculta el checklist legado del metabox principal para que exista una sola UI de docentes.
-            $('#flacso_edicion_meta').find('label').filter(function() {
-                return $(this).text().indexOf('<?php echo esc_js(__('Docentes a cargo de la edición:', 'flacso-uruguay')); ?>') !== -1;
-            }).first().parent().hide();
-
             var meetingIndex = <?php echo (int) count($encuentros); ?>;
             $('#flacso-add-encuentro').on('click', function() {
                 var html = $('#tmpl-flacso-encuentro-row').html().replaceAll('__INDEX__', meetingIndex++);
@@ -271,33 +213,6 @@ final class FLACSO_Edicion_Admin_Fields {
             $('#flacso-encuentros-list').on('click', '.flacso-remove-encuentro', function() {
                 $(this).closest('.flacso-meeting-row').remove();
             });
-
-            var $componentList = $('#flacso-componentes-seleccionados');
-            var $componentSelect = $('#flacso-componente-selector');
-            function syncComponentNames() {
-                $componentList.children('.flacso-selected-item').each(function(index) {
-                    $(this).find('input[type="hidden"]').first().attr('name', 'ediciones_componentes[' + index + '][edicion_id]');
-                    $(this).find('.flacso-component-order').attr('name', 'ediciones_componentes[' + index + '][orden]').val(index + 1);
-                });
-            }
-            $('#flacso-add-componente').on('click', function() {
-                var $option = $componentSelect.find('option:selected');
-                var id = $option.val();
-                if (!id || $componentList.children('[data-id="' + id + '"]').length) return;
-                var $item = $('<li class="flacso-selected-item" data-id="' + id + '"></li>');
-                $item.append('<span class="dashicons dashicons-menu" aria-hidden="true"></span>');
-                $('<strong></strong>').text($option.data('label') || $option.text()).appendTo($item);
-                $item.append('<button type="button" class="button-link-delete flacso-remove-componente"><?php echo esc_js(__('Quitar', 'flacso-uruguay')); ?></button>');
-                $('<input>', {type:'hidden', value:id}).appendTo($item);
-                $('<input>', {type:'hidden', class:'flacso-component-order'}).appendTo($item);
-                $componentList.append($item);
-                $componentSelect.val('');
-                syncComponentNames();
-            });
-            $componentList.on('click', '.flacso-remove-componente', function() {
-                $(this).closest('.flacso-selected-item').remove();
-                syncComponentNames();
-            }).sortable({handle:'.dashicons-menu', update:syncComponentNames});
         });
         </script>
         <?php
@@ -354,11 +269,6 @@ final class FLACSO_Edicion_Admin_Fields {
         update_post_meta($post_id, 'encuentros_sincronicos', $encuentros);
 
         update_post_meta($post_id, 'mostrar_en_formulario', isset($_POST['mostrar_en_formulario']));
-
-        $componentes = isset($_POST['ediciones_componentes']) && is_array($_POST['ediciones_componentes'])
-            ? FLACSO_Edicion::sanitize_components(wp_unslash($_POST['ediciones_componentes']))
-            : [];
-        update_post_meta($post_id, 'ediciones_componentes', $componentes);
     }
 
     /** @param string|array $value */

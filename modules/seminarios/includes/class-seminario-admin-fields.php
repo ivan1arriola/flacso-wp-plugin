@@ -20,10 +20,8 @@ final class FLACSO_Seminario_Admin_Fields {
         'carga_horaria'             => '_seminario_carga_horaria',
         'carga_horaria_descripcion' => '_seminario_descripcion_horas',
         'creditos'                  => '_seminario_creditos',
-        'acreditacion'              => '_seminario_acreditacion',
         'acredita_maestria'         => '_seminario_acredita_maestria',
         'acredita_doctorado'        => '_seminario_acredita_doctorado',
-        'componentes'               => '_seminario_seminarios_componentes',
     ];
 
     private static $initialized = false;
@@ -84,18 +82,9 @@ final class FLACSO_Seminario_Admin_Fields {
         $legacy_key = self::LEGACY_KEYS[$field] ?? '';
         if ($legacy_key !== '' && metadata_exists('post', $post_id, $legacy_key)) {
             $from_legacy = true;
-            $value = get_post_meta($post_id, $legacy_key, true);
-            if ($field === 'componentes' && is_array($value)) {
-                return array_values(array_map(static function ($seminar_id, $index): array {
-                    return [
-                        'seminario_id' => absint($seminar_id),
-                        'orden'        => $index + 1,
-                    ];
-                }, $value, array_keys($value)));
-            }
-            return $value;
+            return get_post_meta($post_id, $legacy_key, true);
         }
-        return in_array($field, ['objetivos_especificos', 'composicion_academica', 'componentes'], true) ? [] : '';
+        return in_array($field, ['objetivos_especificos', 'composicion_academica'], true) ? [] : '';
     }
 
     public static function render_meta_box($post): void {
@@ -121,10 +110,8 @@ final class FLACSO_Seminario_Admin_Fields {
         $carga_horaria = $get('carga_horaria');
         $carga_descripcion = (string) $get('carga_horaria_descripcion');
         $creditos = $get('creditos');
-        $acreditacion = (string) $get('acreditacion');
         $acredita_maestria = rest_sanitize_boolean($get('acredita_maestria'));
         $acredita_doctorado = rest_sanitize_boolean($get('acredita_doctorado'));
-        $componentes = FLACSO_Seminario::sanitize_components($get('componentes'));
 
         $programs = get_posts([
             'post_type'      => 'programa-academico',
@@ -133,22 +120,6 @@ final class FLACSO_Seminario_Admin_Fields {
             'orderby'        => 'title',
             'order'          => 'ASC',
         ]);
-        $seminars = get_posts([
-            'post_type'      => FLACSO_Seminario::POST_TYPE,
-            'post_status'    => ['publish', 'draft', 'pending', 'private'],
-            'posts_per_page' => -1,
-            'post__not_in'   => [(int) $post->ID],
-            'orderby'        => 'title',
-            'order'          => 'ASC',
-        ]);
-        $component_ids = array_values(array_filter(array_map(static function (array $item): int {
-            return absint($item['seminario_id'] ?? 0);
-        }, $componentes)));
-        $seminars_by_id = [];
-        foreach ($seminars as $seminar) {
-            $seminars_by_id[(int) $seminar->ID] = $seminar;
-        }
-
         wp_nonce_field(self::NONCE_ACTION, self::NONCE_NAME);
         ?>
         <div class="flacso-seminar-fields">
@@ -257,48 +228,6 @@ final class FLACSO_Seminario_Admin_Fields {
                         'teeny'         => true,
                     ]); ?>
                 </div>
-                <div class="flacso-seminar-editor-field">
-                    <label for="flacso_seminario_acreditacion"><strong><?php esc_html_e('Acreditación', 'flacso-uruguay'); ?></strong></label>
-                    <?php wp_editor($acreditacion, 'flacso_seminario_acreditacion', [
-                        'textarea_name' => 'flacso_seminario[acreditacion]',
-                        'textarea_rows' => 4,
-                        'media_buttons' => false,
-                        'teeny'         => true,
-                    ]); ?>
-                </div>
-            </section>
-
-            <section class="flacso-seminar-section">
-                <div class="flacso-seminar-section__heading">
-                    <h3><?php esc_html_e('Seminario integrado', 'flacso-uruguay'); ?></h3>
-                    <p><?php esc_html_e('Seleccione y ordene los seminarios que componen esta propuesta. Déjelo vacío para un seminario independiente.', 'flacso-uruguay'); ?></p>
-                </div>
-                <div id="flacso-seminar-components" class="flacso-components">
-                    <div class="flacso-components__selected">
-                        <?php foreach ($component_ids as $index => $component_id) :
-                            if (!isset($seminars_by_id[$component_id])) {
-                                continue;
-                            }
-                        ?>
-                            <div class="flacso-component-row" data-id="<?php echo esc_attr((string) $component_id); ?>">
-                                <span class="dashicons dashicons-menu" aria-hidden="true"></span>
-                                <strong><?php echo esc_html(get_the_title($seminars_by_id[$component_id])); ?></strong>
-                                <input type="hidden" data-field="seminario_id" name="flacso_seminario[componentes][<?php echo esc_attr((string) $index); ?>][seminario_id]" value="<?php echo esc_attr((string) $component_id); ?>">
-                                <input type="hidden" data-field="orden" name="flacso_seminario[componentes][<?php echo esc_attr((string) $index); ?>][orden]" value="<?php echo esc_attr((string) ($index + 1)); ?>">
-                                <button type="button" class="button-link-delete flacso-remove-component"><?php esc_html_e('Quitar', 'flacso-uruguay'); ?></button>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <div class="flacso-components__add">
-                        <select class="flacso-component-picker">
-                            <option value=""><?php esc_html_e('— Seleccionar seminario —', 'flacso-uruguay'); ?></option>
-                            <?php foreach ($seminars as $seminar) : ?>
-                                <option value="<?php echo esc_attr((string) $seminar->ID); ?>" <?php disabled(in_array((int) $seminar->ID, $component_ids, true)); ?>><?php echo esc_html(get_the_title($seminar)); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="button" class="button flacso-add-component"><?php esc_html_e('Agregar componente', 'flacso-uruguay'); ?></button>
-                    </div>
-                </div>
             </section>
         </div>
         <?php
@@ -354,7 +283,7 @@ final class FLACSO_Seminario_Admin_Fields {
                 update_post_meta($post_id, 'correo_seminario', $seminar_emails);
             }
         }
-        foreach (['presentacion', 'objetivo_general', 'forma_aprobacion', 'acreditacion'] as $field) {
+        foreach (['presentacion', 'objetivo_general', 'forma_aprobacion'] as $field) {
             self::save_scalar($post_id, $field, wp_kses_post((string) ($raw[$field] ?? '')));
         }
         self::save_scalar($post_id, 'carga_horaria_descripcion', sanitize_text_field((string) ($raw['carga_horaria_descripcion'] ?? '')));
@@ -376,17 +305,6 @@ final class FLACSO_Seminario_Admin_Fields {
 
         $composition = FLACSO_Seminario::sanitize_sections($raw['composicion_academica'] ?? []);
         self::save_collection($post_id, 'composicion_academica', $composition);
-
-        $components = FLACSO_Seminario::sanitize_components($raw['componentes'] ?? []);
-        $components = array_values(array_filter($components, static function (array $component) use ($post_id): bool {
-            $component_id = absint($component['seminario_id'] ?? 0);
-            return $component_id !== $post_id && get_post_type($component_id) === FLACSO_Seminario::POST_TYPE;
-        }));
-        foreach ($components as $index => &$component) {
-            $component['orden'] = $index + 1;
-        }
-        unset($component);
-        self::save_collection($post_id, FLACSO_Seminario::META_COMPONENTES, $components);
     }
 
     private static function save_scalar(int $post_id, string $field, $value): void {
@@ -438,23 +356,17 @@ final class FLACSO_Seminario_Admin_Fields {
             .flacso-repeatable { padding: 14px; border: 1px solid #dcdcde; border-radius: 5px; background: #f9f9f9; }
             .flacso-repeatable__heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
             .flacso-repeatable__rows { display: grid; gap: 8px; }
-            .flacso-repeatable-row,
-            .flacso-component-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+            .flacso-repeatable-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
             .flacso-repeatable-row textarea,
             .flacso-composition-row input { width: 100%; }
             .flacso-composition-row > div { display: grid; gap: 7px; }
-            .flacso-repeatable-row .dashicons,
-            .flacso-component-row .dashicons { color: #8c8f94; cursor: move; }
-            .flacso-components__selected { display: grid; gap: 8px; margin-bottom: 10px; }
-            .flacso-components__add { display: flex; gap: 8px; }
-            .flacso-component-picker { width: min(100%, 620px); }
+            .flacso-repeatable-row .dashicons { color: #8c8f94; cursor: move; }
             @media (max-width: 900px) {
                 .flacso-seminar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             }
             @media (max-width: 600px) {
                 .flacso-seminar-grid { grid-template-columns: 1fr; }
                 .flacso-seminar-field--wide { grid-column: auto; }
-                .flacso-components__add { flex-direction: column; }
             }
         </style>
         <?php
@@ -475,16 +387,9 @@ final class FLACSO_Seminario_Admin_Fields {
                 });
             }
 
-            function reindexComponents() {
-                $('#flacso-seminar-components .flacso-component-row').each(function(index) {
-                    $(this).find('[data-field="seminario_id"]').attr('name', 'flacso_seminario[componentes][' + index + '][seminario_id]');
-                    $(this).find('[data-field="orden"]').attr('name', 'flacso_seminario[componentes][' + index + '][orden]').val(index + 1);
-                });
-            }
-
-            $('#flacso-seminar-objectives .flacso-repeatable__rows, #flacso-seminar-composition .flacso-repeatable__rows, .flacso-components__selected').sortable({
+            $('#flacso-seminar-objectives .flacso-repeatable__rows, #flacso-seminar-composition .flacso-repeatable__rows').sortable({
                 handle: '.dashicons-menu',
-                update: function() { reindexComposition(); reindexComponents(); }
+                update: reindexComposition
             });
 
             $(document).on('click', '.flacso-add-objective', function() {
@@ -501,25 +406,6 @@ final class FLACSO_Seminario_Admin_Fields {
                 reindexComposition();
             });
 
-            $(document).on('click', '.flacso-add-component', function() {
-                var picker = $('.flacso-component-picker');
-                var option = picker.find('option:selected');
-                var id = String(option.val() || '');
-                if (!id) return;
-                var row = $('<div class="flacso-component-row" data-id="' + id + '"><span class="dashicons dashicons-menu" aria-hidden="true"></span><strong></strong><input type="hidden" data-field="seminario_id" value="' + id + '"><input type="hidden" data-field="orden"><button type="button" class="button-link-delete flacso-remove-component"><?php echo esc_js(__('Quitar', 'flacso-uruguay')); ?></button></div>');
-                row.find('strong').text(option.text());
-                $('.flacso-components__selected').append(row);
-                option.prop('disabled', true);
-                picker.val('');
-                reindexComponents();
-            });
-
-            $(document).on('click', '.flacso-remove-component', function() {
-                var row = $(this).closest('.flacso-component-row');
-                $('.flacso-component-picker option[value="' + row.data('id') + '"]').prop('disabled', false);
-                row.remove();
-                reindexComponents();
-            });
         })(jQuery);
         </script>
         <?php

@@ -44,29 +44,8 @@ final class FLACSO_Preinscriptions_Serializer {
             ? FLACSO_Edicion::META_PARENT_ID
             : 'seminario_id');
 
-        // La preinscripción de un Seminario Integrado corresponde al integrado,
-        // no a sus ediciones componentes individuales.
-        $component_edition_ids = [];
-        if (class_exists('FLACSO_Seminario_Integrado')) {
-            $parent_key = defined('FLACSO_Edicion::META_PARENT_ID')
-                ? FLACSO_Edicion::META_PARENT_ID
-                : 'seminario_id';
-            foreach ($edition_posts as $post) {
-                $edition_id = (int) $post->ID;
-                $seminar_id = (int) get_post_meta($edition_id, $parent_key, true);
-                if ($seminar_id > 0 && FLACSO_Seminario_Integrado::is_integrated($seminar_id)) {
-                    foreach (FLACSO_Seminario_Integrado::component_edition_ids($edition_id) as $comp_id) {
-                        $component_edition_ids[(int) $comp_id] = true;
-                    }
-                }
-            }
-        }
-
         $edition_targets = [];
         foreach ($edition_posts as $post) {
-            if (isset($component_edition_ids[(int) $post->ID])) {
-                continue;
-            }
             $serialized = self::for_edition((int) $post->ID);
             if ($serialized !== null) {
                 $edition_targets[] = $serialized;
@@ -255,11 +234,13 @@ final class FLACSO_Preinscriptions_Serializer {
         $target_id = sprintf('target_%s', substr(hash('sha256', 'edicion:' . $edition_id), 0, 12));
         $edition_number = get_post_meta($edition_id, 'numero', true);
         $edition_name = get_post_meta($edition_id, 'nombre', true);
+        // El título interno incluye la fecha de inicio; el portal muestra solo el año.
+        $edition_year = (int) get_post_meta($edition_id, 'anio', true);
 
         return [
             'id'                 => $target_id,
             'kind'               => 'seminar',
-            'title'              => $edition->post_title ?: ($parent->post_title . ' - Edición ' . $edition_number),
+            'title'              => $edition_year ? sprintf('%s — Edición %d', $parent->post_title, $edition_year) : $edition->post_title,
             'notificationEmail'  => $notification_emails[0] ?? null,
             'notificationEmails' => $notification_emails,
             'wordpress'          => [

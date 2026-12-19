@@ -19,11 +19,10 @@ final class Edicion {
     private $fechas;
     private $modalidad;
     private $docenteIds;
-    private $componentes;
-    public function __construct(int $id, int $seminarioId, PeriodoEdicion $periodo, EstadoAcademico $estado, RangoFechas $fechas, ?Modalidad $modalidad = null, array $docenteIds = [], array $componentes = []) {
+    public function __construct(int $id, int $seminarioId, PeriodoEdicion $periodo, EstadoAcademico $estado, RangoFechas $fechas, ?Modalidad $modalidad = null, array $docenteIds = []) {
         if ($seminarioId < 1) { throw new ReglaDeDominioException('La edición debe pertenecer a un seminario.'); }
         $this->id = $id; $this->seminarioId = $seminarioId; $this->periodo = $periodo; $this->estado = $estado; $this->fechas = $fechas; $this->modalidad = $modalidad;
-        $this->setDocenteIds($docenteIds); $this->setComponentes($componentes);
+        $this->setDocenteIds($docenteIds);
     }
     public function getId(): int { return $this->id; }
     public function getSeminarioId(): int { return $this->seminarioId; }
@@ -37,8 +36,6 @@ final class Edicion {
     public function setModalidad(?Modalidad $modalidad): void { $this->modalidad = $modalidad; }
     public function getDocenteIds(): array { return $this->docenteIds; }
     public function setDocenteIds(array $ids): void { $this->docenteIds = self::ids($ids); }
-    public function getComponentes(): array { return $this->componentes; }
-    public function setComponentes(array $ids): void { $this->componentes = array_values(array_filter(self::ids($ids), function (int $id): bool { return $id !== $this->id; })); }
     public function tienePreinscripcionesAbiertas(DateTimeImmutable $ahora, int $diasPosterioresAlInicio): bool {
         if ($diasPosterioresAlInicio < 0 || $this->estado->es('cancelada')) {
             return false;

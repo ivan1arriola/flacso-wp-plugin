@@ -23,7 +23,6 @@ links_admin_assert(strpos($admin, "canonical_parent_url(\$seminar_id, 'seminario
 links_admin_assert(strpos($admin, "post_ids('cohorte')") === false, 'las cohortes no guardan link propio');
 links_admin_assert(strpos($admin, 'FLACSO_Edicion::sanitize_registration_url') !== false, 'debe validar links de ediciones');
 links_admin_assert(strpos($admin, "update_post_meta(\$id, 'link_preinscripcion', \$sanitized)") !== false, 'debe persistir el link canónico');
-links_admin_assert(strpos($admin, 'component_edition_ids') !== false, 'debe respetar la herencia de seminarios integrados');
 links_admin_assert(strpos($admin, 'Generar y guardar todos los links') !== false, 'la UI debe ofrecer generación masiva explícita');
 
 echo "OK preinscription links generator contract\n";
