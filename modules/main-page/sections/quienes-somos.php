@@ -10,9 +10,9 @@ if (!function_exists('flacso_section_quienes_somos_render')) {
         $url_sobre_nosotros = Flacso_Main_Page_Settings::normalize_url_output($settings['cta_url']);
         $unique_id = 'flacso-quienes-' . wp_generate_password(6, false);
         $logo_url = 'https://flacso.edu.uy/wp-content/uploads/2026/02/cropped-cropped-Logos-FLACSO-Claro.png';
-        $title = esc_html($settings['title']);
-        $content = wp_kses_post($settings['content']);
-        $cta_label = esc_html($settings['cta_label']);
+        $title = $settings['title'];
+        $content = $settings['content'];
+        $cta_label = $settings['cta_label'];
         $accent = sanitize_hex_color($settings['highlight_color'] ?: '#fcd116');
 
         if (!$accent) {
@@ -37,14 +37,14 @@ if (!function_exists('flacso_section_quienes_somos_render')) {
                     </div>
 
                     <div class="flacso-quienes-copy">
-                        <h2 id="<?php echo esc_attr($unique_id); ?>" class="flacso-quienes-title"><?php echo $title; ?></h2>
+                        <h2 id="<?php echo esc_attr($unique_id); ?>" class="flacso-quienes-title"><?php echo esc_html($title); ?></h2>
                         <div class="flacso-quienes-text">
-                            <?php echo $content; ?>
+                            <?php echo wp_kses_post($content); ?>
                         </div>
 
                         <?php if ($url_sobre_nosotros): ?>
                             <a class="flacso-quienes-cta" href="<?php echo esc_url($url_sobre_nosotros); ?>">
-                                <span><?php echo $cta_label; ?></span>
+                                <span><?php echo esc_html($cta_label); ?></span>
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M5 12h14"></path>
                                     <path d="m13 6 6 6-6 6"></path>

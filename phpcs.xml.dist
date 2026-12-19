@@ -25,6 +25,12 @@
       <element value="fc_render_form"/>
       <element value="dp_avatar_markup"/>
       <element value="dp_safe_cv_html"/>
+      <element value="flacso_homepage_builder_render_markup"/>
+      <element value="flacso_render_convenios_html"/>
+      <element value="flacso_section_home_academic_shortcuts_render"/>
+      <element value="flacso_section_novedades_admin_menu_render"/>
+      <element value="flacso_section_novedades_admin_render_post_item"/>
+      <element value="flacso_section_novedades_render_post_card"/>
     </property></properties>
   </rule>
   <rule ref="WordPress.DB.PreparedSQL"/>

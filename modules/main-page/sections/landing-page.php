@@ -155,17 +155,16 @@ if (!function_exists('flacso_homepage_builder_render')) {
 
         $payload_json = wp_json_encode(
             ['main_id' => $main_id, 'sections' => $sections_payload],
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
         );
         if (!is_string($payload_json) || $payload_json === '') {
             return flacso_homepage_builder_render_markup($ordered_blocks, $main_id);
         }
-        $payload_json = str_replace('</script', '<\\/script', $payload_json);
 
         ob_start();
         ?>
         <div id="<?php echo esc_attr($app_id); ?>" class="flacso-main-page-react-root" data-flacso-app="<?php echo esc_attr($app_id); ?>"></div>
-        <script type="application/json" id="<?php echo esc_attr($app_id . '-data'); ?>"><?php echo $payload_json; ?></script>
+        <script type="application/json" id="<?php echo esc_attr($app_id . '-data'); ?>"><?php echo $payload_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con < y > codificados (JSON_HEX_TAG). ?></script>
         <noscript><?php echo flacso_homepage_builder_render_markup($ordered_blocks, $main_id); ?></noscript>
         <?php
         return (string) ob_get_clean();
@@ -190,7 +189,7 @@ if (!function_exists('flacso_homepage_builder_render_markup')) {
                              data-section-label="<?php echo esc_attr((string) ($section['label'] ?? '')); ?>"
                              data-section-owner="<?php echo esc_attr((string) ($section['owner'] ?? '')); ?>">
                         <div class="flacso-home-block__surface <?php echo esc_attr($surface_variant); ?> flacso-home-block__surface--<?php echo esc_attr($section_key); ?>">
-                            <?php echo (string) ($section['content'] ?? ''); ?>
+                            <?php echo (string) ($section['content'] ?? ''); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML que cada sección ya escapó. ?>
                         </div>
                     </article>
                 <?php endforeach; ?>

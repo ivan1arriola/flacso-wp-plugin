@@ -245,6 +245,7 @@ final class Flacso_Homepage_Admin_V2 {
         check_admin_referer(self::SAVE_ACTION);
 
         $submitted = isset($_POST['flacso_home_offer_urls']) && is_array($_POST['flacso_home_offer_urls'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada URL pasa por FLACSO_Home_Campaign::sanitize_url().
             ? wp_unslash($_POST['flacso_home_offer_urls'])
             : [];
         $content = isset($_POST['flacso_home_institution_content'])

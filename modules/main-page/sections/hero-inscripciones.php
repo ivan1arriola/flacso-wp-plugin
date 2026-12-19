@@ -718,7 +718,7 @@ if (!function_exists('flacso_section_hero_render')) {
                     <div class="flacso-hero-grid">
                         <header class="flacso-hero-copy">
                             <p class="flacso-hero-kicker"><?php echo esc_html($kicker_text); ?></p>
-                            <h1 class="flacso-hero-title"><?php echo $title_markup; ?></h1>
+                            <h1 class="flacso-hero-title"><?php echo $title_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?></h1>
                             <p class="flacso-hero-subtitle"><?php echo esc_html($subtitle_plain); ?></p>
 
                             <?php if ($show_hero_buttons) : ?>

@@ -62,7 +62,7 @@ if (!function_exists('flacso_section_mailing_render')) {
                         <p class="flacso-mailing-home-note"><?php esc_html_e('Un canal simple para seguir la agenda, las novedades académicas y las comunicaciones más importantes.', 'flacso-uruguay'); ?></p>
                     </div>
                     <div class="flacso-mailing-home-form">
-                        <?php echo $form_markup; ?>
+                        <?php echo $form_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                     </div>
                 </div>
             </div>

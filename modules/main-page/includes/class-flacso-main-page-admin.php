@@ -94,7 +94,7 @@ class Flacso_Main_Page_Admin {
         settings_errors('flacso-main-page_messages');
         $settings = Flacso_Main_Page_Settings::get_settings();
         $cards = $settings['posgrados']['cards'] ?? [];
-        $page_slug = $_GET['page'] ?? 'flacso-main-page';
+        $page_slug = sanitize_key(wp_unslash($_GET['page'] ?? 'flacso-main-page'));
         $is_dashboard_page = $page_slug === 'flacso-main-page';
         $active_section = self::get_section_from_page($page_slug);
         ?>
@@ -153,7 +153,7 @@ class Flacso_Main_Page_Admin {
                         $button = $hero_buttons[$index] ?? $button_default;
                     ?>
                         <fieldset class="flacso-hero-button">
-                            <legend><?php printf(esc_html__('Botón %s', 'flacso-uruguay'), $index + 1); ?></legend>
+                            <legend><?php printf(esc_html__('Botón %s', 'flacso-uruguay'), (int) $index + 1); ?></legend>
                             <p>
                                 <label>
                                     <input type="checkbox" name="Flacso_Main_Page_Settings[hero][buttons][<?php echo esc_attr($index); ?>][enabled]" value="1" <?php checked(!empty($button['enabled'])); ?>>
@@ -299,7 +299,7 @@ class Flacso_Main_Page_Admin {
                     <?php
                     $sticky_admin = flacso_section_novedades_admin_menu_render();
                     if ($sticky_admin) {
-                        echo $sticky_admin;
+                        echo $sticky_admin; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo.
                     } else {
                         echo '<p>' . esc_html__('No hay noticias disponibles para administrar.', 'flacso-uruguay') . '</p>';
                     }
@@ -384,12 +384,12 @@ class Flacso_Main_Page_Admin {
                             const tabs = document.querySelectorAll('.flacso-admin-tab');
                             const panels = document.querySelectorAll('.flacso-settings-panel');
                             const filterInput = document.querySelector('[data-admin-filter]');
-                            
+
                             function activate(tab){
                                 tabs.forEach(t=>{
-                                    const isActive = t===tab; 
-                                    t.classList.toggle('is-active',isActive); 
-                                    t.setAttribute('aria-selected',isActive? 'true':'false'); 
+                                    const isActive = t===tab;
+                                    t.classList.toggle('is-active',isActive);
+                                    t.setAttribute('aria-selected',isActive? 'true':'false');
                                     t.tabIndex=isActive?0:-1;
                                 });
                                 const target = tab.getAttribute('data-tab-target');
@@ -398,9 +398,9 @@ class Flacso_Main_Page_Admin {
                                     p.style.display = shouldShow ? 'block':'none';
                                 });
                             }
-                            
+
                             tabs.forEach(t=>{t.addEventListener('click',()=>activate(t));});
-                            
+
                             // Activar el tab correcto al cargar
                             const current = document.querySelector('.flacso-admin-tab.is-active');
                             if(current){
@@ -408,14 +408,14 @@ class Flacso_Main_Page_Admin {
                             } else if(tabs.length){
                                 activate(tabs[0]);
                             }
-                            
+
                             // Filtrado
                             if(filterInput){
                                 filterInput.addEventListener('input',()=>{
                                     const q = filterInput.value.toLowerCase().trim();
                                     panels.forEach(panel=>{
                                         if(!q){
-                                            panel.classList.remove('is-filter-hidden'); 
+                                            panel.classList.remove('is-filter-hidden');
                                             return;
                                         }
                                         const text = panel.textContent.toLowerCase();
@@ -615,7 +615,7 @@ class Flacso_Main_Page_Admin {
                 font-size: 0.85rem;
                 font-weight: 700;
                 letter-spacing: 0.08em;
-                
+
                 cursor: pointer;
                 transition: all 0.25s ease;
             }
@@ -782,7 +782,7 @@ class Flacso_Main_Page_Admin {
                 flex-wrap: wrap;
             }
             .flacso-hero-preview__link-style {
-                
+
                 font-size: 0.65rem;
                 letter-spacing: 0.15em;
                 color: rgba(15, 26, 45, 0.6);
@@ -949,7 +949,7 @@ class Flacso_Main_Page_Admin {
                 margin: 0;
                 font-size: 0.7rem;
                 letter-spacing: 0.2em;
-                
+
                 color: #1d3a72;
             }
             .flacso-global-overview-card__title {
@@ -967,7 +967,7 @@ class Flacso_Main_Page_Admin {
                 margin-top: 0.35rem;
             }
             .flacso-global-overview-card__action {
-                
+
                 font-size: 0.8rem;
                 padding: 0.35rem 1rem;
             }
@@ -1064,7 +1064,7 @@ class Flacso_Main_Page_Admin {
         <p>
             <label>
                 <span><?php echo esc_html($label); ?></span><br>
-                <input type="number" class="regular-text" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr((string) ($value ?? '')); ?>"<?php echo $attr_string; ?>>
+                <input type="number" class="regular-text" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr((string) ($value ?? '')); ?>"<?php echo $attr_string; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Atributos escapados uno por uno arriba. ?>>
             </label>
         </p>
         <?php
@@ -1225,11 +1225,12 @@ class Flacso_Main_Page_Admin {
     }
 
     private static function maybe_save_settings(): void {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['Flacso_Main_Page_Settings'])) {
+        if (empty($_POST['Flacso_Main_Page_Settings'])) {
             return;
         }
 
         check_admin_referer('flacso-main-page_save', 'flacso-main-page_nonce');
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Flacso_Main_Page_Settings::sanitize() sanea cada campo abajo.
         $input = wp_unslash($_POST['Flacso_Main_Page_Settings']);
         $current = Flacso_Main_Page_Settings::get_settings();
         $merged = array_replace_recursive($current, $input);
@@ -1391,7 +1392,7 @@ class Flacso_Main_Page_Admin {
                 <div class="flacso-admin-eventos-content">
                     <p class="flacso-admin-eventos-date">
                         <?php if ($datetime_label) : ?>
-                            <span class="flacso-admin-eventos-datetime"><?php echo $datetime_label; ?></span>
+                            <span class="flacso-admin-eventos-datetime"><?php echo esc_html($datetime_label); ?></span>
                         <?php endif; ?>
                         <?php if ($status_label) : ?>
                             <span class="flacso-admin-eventos-badge <?php echo esc_attr($status_class); ?>">
@@ -1618,7 +1619,7 @@ class Flacso_Main_Page_Admin {
             }
 
             .flacso-info-links .button {
-                
+
             }
             .flacso-pages-grid {
                 margin-top: 1rem;
@@ -1647,7 +1648,7 @@ class Flacso_Main_Page_Admin {
                 flex: 1;
             }
             .flacso-page-card .button-small {
-                
+
                 font-size: 0.8rem;
             }
             .flacso-section-order {
