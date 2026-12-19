@@ -15,7 +15,8 @@ class CPT_Eventos_Manager {
     public function __construct() {
         add_action('init', [$this, 'register_post_type']);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
-        add_action('save_post', [$this, 'save_meta']);
+        // save_post_evento corre antes que save_post: las fechas deben guardarse antes de derivar _charla_inicio y _charla_fin.
+        add_action('save_post_evento', [$this, 'save_meta']);
         add_action('admin_menu', [$this, 'add_visualizer_menu']);
     }
 

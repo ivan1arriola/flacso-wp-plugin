@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Eventos: la fecha que leen los buscadores, el calendario y la API se calcula con la fecha recién guardada, no con la del guardado anterior. Un evento sin fecha ya no informa la hora actual.
 - Retira el editor de formularios de preinscripción que ya no se mostraba, sus campos internos (`preinscripcion_formulario`, `_orientaciones`, `_documentos` y `_menciones`) y la variante «Preinscripción enviada» de `/gracias`. Las preinscripciones viven en la plataforma aparte; la API `/preinscripciones` no cambia y los metadatos guardados no se borran.
 - Edición de seminario: el año se calcula desde la fecha de inicio (ahora obligatoria), se retira el semestre y la modalidad usa el mismo selector que Cohorte. Un seminario puede tener dos ediciones en el mismo año, pero no con la misma fecha de inicio. El editor usa el diseño común de los editores académicos.
 - Retira los seminarios integrados (`componentes`, `ediciones_componentes` y sus valores derivados) y el texto libre `acreditacion` de Seminario. Los metadatos guardados no se borran solos.
