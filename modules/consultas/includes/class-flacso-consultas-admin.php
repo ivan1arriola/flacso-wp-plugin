@@ -169,8 +169,8 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 
 			$selected_items = array();
 			if ( isset( $_GET['items'] ) && is_array( $_GET['items'] ) ) {
-				foreach ( wp_unslash( $_GET['items'] ) as $item ) {
-					$clean = trim( sanitize_text_field( (string) $item ) );
+				foreach ( array_map( 'sanitize_text_field', wp_unslash( $_GET['items'] ) ) as $item ) {
+					$clean = trim( $item );
 					if ( '' !== $clean ) {
 						$selected_items[] = $clean;
 					}
@@ -1294,8 +1294,8 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 											?>
 										</td>
 										<td class="flacso-mautic-cell" data-id="<?php echo esc_attr( (string) $row['id'] ); ?>">
-											<?php echo self::render_campaign_badge( $row ); ?>
-											<span class="flacso-mautic-sync"><?php echo 'failed' === strtolower( (string) ( $row['mauticSyncStatus'] ?? '' ) ) ? self::render_mautic_badge( $row ) : ''; ?></span>
+											<?php echo self::render_campaign_badge( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado. ?>
+											<span class="flacso-mautic-sync"><?php echo 'failed' === strtolower( (string) ( $row['mauticSyncStatus'] ?? '' ) ) ? self::render_mautic_badge( $row ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado. ?></span>
 										</td>
 									<?php else : ?>
 										<td>
@@ -1307,13 +1307,10 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 										<?php echo esc_html( (string) ( $row['country'] ?: '—' ) ); ?>
 									</td>
 									<td class="flacso-status-cell flacso-cp-delivery" data-id="<?php echo esc_attr( (string) $row['id'] ); ?>">
-										<?php echo self::render_delivery_cell( $row, 'offer_inquiries' === $table, $live_statuses[ (string) ( $row['consultaId'] ?? '' ) ] ?? null ); ?>
+										<?php echo self::render_delivery_cell( $row, 'offer_inquiries' === $table, $live_statuses[ (string) ( $row['consultaId'] ?? '' ) ] ?? null ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado. ?>
 										<?php
 										if ( 'offer_inquiries' === $table ) {
-											$followup_badge = self::render_followup_status_badge( $row );
-											if ( '' !== $followup_badge ) {
-												echo ' ' . $followup_badge;
-											}
+											echo ' ' . self::render_followup_status_badge( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado.
 										}
 										?>
 									</td>
@@ -1818,9 +1815,9 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 				$pct = round( ( $diff / $prev ) * 100, 1 );
 				return array( 'tone' => $tone, 'icon' => $icon, 'label' => sprintf( '%s%d (%s%s%%)', $sign, $diff, $sign, $pct ) );
 			};
-			$render_delta = static function ( $curr, $prev ) use ( $delta_fn ): string {
+			$render_delta = static function ( $curr, $prev ) use ( $delta_fn ): void {
 				$delta = $delta_fn( $curr, $prev );
-				return sprintf(
+				printf(
 					'<span class="flacso-comparison-delta %1$s"><span aria-hidden="true">%2$s</span>%3$s</span>',
 					esc_attr( array( 'positive' => 'is-positive', 'negative' => 'is-negative', 'neutral' => 'is-neutral' )[ $delta['tone'] ] ),
 					esc_html( $delta['icon'] ),
@@ -1853,17 +1850,17 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 					<div class="flacso-cp-kpi flacso-cp-kpi--comparison">
 						<div class="kpi-label">Total</div>
 						<div class="kpi-val flacso-comparison-values"><span class="flacso-comparison-current"><?php echo (int) $r1['total']['totalConsultas']; ?></span><span class="flacso-comparison-base">vs <?php echo (int) $r2['total']['totalConsultas']; ?></span></div>
-						<?php echo $render_delta( $r1['total']['totalConsultas'], $r2['total']['totalConsultas'] ); ?>
+						<?php $render_delta( $r1['total']['totalConsultas'], $r2['total']['totalConsultas'] ); ?>
 					</div>
 					<div class="flacso-cp-kpi flacso-cp-kpi--comparison flacso-cp-kpi--uruguay">
 						<div class="kpi-label">Uruguay</div>
 						<div class="kpi-val flacso-comparison-values"><span class="flacso-comparison-current"><?php echo (int) $r1['uruguay']['totalConsultas']; ?></span><span class="flacso-comparison-base">vs <?php echo (int) $r2['uruguay']['totalConsultas']; ?></span></div>
-						<?php echo $render_delta( $r1['uruguay']['totalConsultas'], $r2['uruguay']['totalConsultas'] ); ?>
+						<?php $render_delta( $r1['uruguay']['totalConsultas'], $r2['uruguay']['totalConsultas'] ); ?>
 					</div>
 					<div class="flacso-cp-kpi flacso-cp-kpi--comparison flacso-cp-kpi--exterior">
 						<div class="kpi-label">Exterior</div>
 						<div class="kpi-val flacso-comparison-values"><span class="flacso-comparison-current"><?php echo (int) $r1['exterior']['totalConsultas']; ?></span><span class="flacso-comparison-base">vs <?php echo (int) $r2['exterior']['totalConsultas']; ?></span></div>
-						<?php echo $render_delta( $r1['exterior']['totalConsultas'], $r2['exterior']['totalConsultas'] ); ?>
+						<?php $render_delta( $r1['exterior']['totalConsultas'], $r2['exterior']['totalConsultas'] ); ?>
 					</div>
 				</div>
 
@@ -1897,7 +1894,7 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 								<td><strong><?php echo esc_html( $o1['oferta'] ); ?></strong></td>
 								<td class="num flacso-comparison-value--current"><?php echo (int) $o1['total']; ?></td>
 								<td class="num flacso-comparison-value--base"><?php echo (int) $o2['total']; ?></td>
-								<td class="num"><?php echo $render_delta( $o1['total'], $o2['total'] ); ?></td>
+								<td class="num"><?php $render_delta( $o1['total'], $o2['total'] ); ?></td>
 								<td class="num flacso-comparison-split"><?php echo (int) $o1['uy']; ?> / <?php echo (int) $o1['ext']; ?></td>
 								<td class="num flacso-comparison-split"><?php echo (int) $o2['uy']; ?> / <?php echo (int) $o2['ext']; ?></td>
 							</tr>
@@ -2188,7 +2185,7 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 				'seminar_inquiries' => __( 'Seminarios', 'flacso-uruguay' ),
 				'general_inquiries' => __( 'Solicitudes generales', 'flacso-uruguay' ),
 			);
-			$items = array();
+			echo '<ul class="subsubsub flacso-cp-bases">';
 			foreach ( $bases as $key => $label ) {
 				$url     = add_query_arg(
 					array(
@@ -2199,10 +2196,9 @@ if ( ! class_exists( 'FLACSO_Consultas_Admin' ) ) {
 					),
 					admin_url( 'admin.php' )
 				);
-				$current = $key === $table ? ' class="current" aria-current="page"' : '';
-				$items[] = '<li><a href="' . esc_url( $url ) . '"' . $current . '>' . esc_html( $label ) . '</a>';
+				echo '<li><a href="' . esc_url( $url ) . '"' . ( $key === $table ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>' . ( array_key_last( $bases ) === $key ? '' : ' |' ) . '</li>';
 			}
-			echo '<ul class="subsubsub flacso-cp-bases">' . implode( ' |</li>', $items ) . '</li></ul><div class="clear"></div>';
+			echo '</ul><div class="clear"></div>';
 		}
 
 		private static function render_date_range_form( string $tab, string $table, string $from, string $to ): void {

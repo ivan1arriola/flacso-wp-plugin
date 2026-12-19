@@ -33,7 +33,7 @@ function fc_render_form( $atts = [] ) {
 
     $error_code      = isset( $_GET['fc_error'] ) ? sanitize_key( wp_unslash( $_GET['fc_error'] ) ) : '';
     $error_reference = isset( $_GET['fc_reference'] ) ? sanitize_text_field( wp_unslash( $_GET['fc_reference'] ) ) : '';
-    $saved_token     = preg_replace( '/[^A-Za-z0-9]/', '', (string) wp_unslash( $_GET['fc_token'] ?? '' ) );
+    $saved_token     = preg_replace( '/[^A-Za-z0-9]/', '', sanitize_text_field( wp_unslash( $_GET['fc_token'] ?? '' ) ) );
     $saved           = '' !== $saved_token ? get_transient( fc_confirmation_key( $saved_token ) ) : false;
     $saved           = is_array( $saved ) ? $saved : array();
     $saved_ok        = ! empty( $saved['ok'] );

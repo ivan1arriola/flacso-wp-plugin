@@ -35,7 +35,7 @@ function fc_save_inquiry_draft( string $token, array $draft ): void {
  * Maneja el envío del formulario.
  */
 function fc_handle_form_submit() {
-    if ( ! isset( $_POST['fc_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['fc_nonce'] ), 'fc_form_submit' ) ) {
+    if ( ! isset( $_POST['fc_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['fc_nonce'] ) ), 'fc_form_submit' ) ) {
         wp_die( esc_html__( 'Solicitud no válida.', 'flacso-uruguay' ) );
     }
 
@@ -230,7 +230,7 @@ function fc_handle_form_submit() {
         exit;
     }
 
-    $request_ip       = sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) );
+    $request_ip       = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
     $rate_limit_key   = 'fc_form_rate_' . md5( $request_ip ?: $email );
     $rate_limit_count = (int) get_transient( $rate_limit_key );
     if ( $rate_limit_count >= 5 ) {
@@ -313,7 +313,7 @@ function fc_handle_form_submit() {
         'mensaje'     => wp_strip_all_tags( $mensaje ),
         'url_referer' => $url_referer,
         'ip'          => $request_ip,
-        'user_agent'  => $_SERVER['HTTP_USER_AGENT'] ?? '',
+        'user_agent'  => sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ?? '' ) ),
         'fecha_envio' => current_time( 'c' ),
         'origen'      => 'wordpress_formulario_consultas',
     ];

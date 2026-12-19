@@ -106,11 +106,7 @@ function fc_verify_recaptcha_detailed( $token ): array {
         return [ 'ok' => false, 'reason' => 'token_missing', 'score' => null, 'error_codes' => [] ];
     }
 
-    $remote_ip = '';
-    if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-        $raw_ip    = function_exists( 'wp_unslash' ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : $_SERVER['REMOTE_ADDR'];
-        $remote_ip = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( (string) $raw_ip ) : trim( (string) $raw_ip );
-    }
+    $remote_ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ?? '' ) );
 
     $response = wp_remote_post( 'https://www.google.com/recaptcha/api/siteverify', [
         'body' => [

@@ -228,7 +228,7 @@ class FLACSO_Seminar_Inquiry_Service {
                 ? (string)$data['ip_usuario']
                 : (isset($data['meta']['ip'])
                     ? (string)$data['meta']['ip']
-                    : (isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : null)));
+                    : (isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : null)));
 
         $user_agent = isset($data['userAgent'])
             ? (string)$data['userAgent']
@@ -236,7 +236,7 @@ class FLACSO_Seminar_Inquiry_Service {
                 ? (string)$data['user_agent']
                 : (isset($data['meta']['user_agent'])
                     ? (string)$data['meta']['user_agent']
-                    : (isset($_SERVER['HTTP_USER_AGENT']) ? (string)$_SERVER['HTTP_USER_AGENT'] : null)));
+                    : (isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : null)));
 
         $url_referer = isset($data['urlReferer'])
             ? (string)$data['urlReferer']

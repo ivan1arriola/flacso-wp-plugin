@@ -31,14 +31,14 @@ function fc_register_settings() {
 add_action( 'admin_init', 'fc_register_settings' );
 
 function fc_field_email_cb() {
-    $value = esc_attr( get_option( 'fc_destinatario_email', '' ) );
-    echo '<input type="email" class="regular-text" name="fc_destinatario_email" value="' . $value . '" placeholder="' . esc_attr( FC_DEFAULT_RECEPTION_EMAIL ) . '" />';
+    $value = get_option( 'fc_destinatario_email', '' );
+    echo '<input type="email" class="regular-text" name="fc_destinatario_email" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( FC_DEFAULT_RECEPTION_EMAIL ) . '" />';
     echo '<p class="description">' . esc_html__( 'A esta casilla llega cada solicitud de más información, con respuesta directa a la persona interesada. Vacío usa el valor por defecto que se muestra.', 'flacso-uruguay' ) . '</p>';
 }
 
 function fc_field_asunto_admin_cb() {
-    $value = esc_attr( get_option( 'fc_asunto_admin', '' ) );
-    echo '<input type="text" class="regular-text" name="fc_asunto_admin" value="' . $value . '" placeholder="' . esc_attr__( 'Consulta web FLACSO: {asunto}', 'flacso-uruguay' ) . '" />';
+    $value = get_option( 'fc_asunto_admin', '' );
+    echo '<input type="text" class="regular-text" name="fc_asunto_admin" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr__( 'Consulta web FLACSO: {asunto}', 'flacso-uruguay' ) . '" />';
     echo '<p class="description">' . esc_html__( 'Déjalo vacío para usar el asunto por defecto.', 'flacso-uruguay' ) . '</p>';
 }
 
@@ -48,24 +48,26 @@ function fc_field_acuse_cb() {
 }
 
 function fc_field_asunto_usuario_cb() {
-    $value = esc_attr( get_option( 'fc_asunto_usuario', '' ) );
-    echo '<input type="text" class="regular-text" name="fc_asunto_usuario" value="' . $value . '" placeholder="' . esc_attr( FC_DEFAULT_ACK_SUBJECT ) . '" />';
+    $value = get_option( 'fc_asunto_usuario', '' );
+    echo '<input type="text" class="regular-text" name="fc_asunto_usuario" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( FC_DEFAULT_ACK_SUBJECT ) . '" />';
 }
 
 function fc_field_texto_acuse_cb() {
-    $value = esc_textarea( get_option( 'fc_texto_acuse', '' ) );
-    echo '<textarea class="large-text" rows="7" name="fc_texto_acuse" placeholder="' . esc_attr( FC_DEFAULT_ACK_TEXT ) . '">' . $value . '</textarea>';
+    $value = get_option( 'fc_texto_acuse', '' );
+    echo '<textarea class="large-text" rows="7" name="fc_texto_acuse" placeholder="' . esc_attr( FC_DEFAULT_ACK_TEXT ) . '">' . esc_textarea( $value ) . '</textarea>';
     echo '<p class="description">' . esc_html__( 'Texto plano. Vacío usa el texto por defecto que se muestra.', 'flacso-uruguay' ) . '</p>';
 }
 
 function fc_field_telegram_cb() {
     echo '<label><input type="checkbox" name="fc_telegram_notify_consultas" value="1" ' . checked( '1', get_option( 'fc_telegram_notify_consultas', '1' ), false ) . ' /> ' . esc_html__( 'Avisar cada solicitud de más información por Telegram', 'flacso-uruguay' ) . '</label>';
     $ready = function_exists( 'fc_can_use_telegram' ) && fc_can_use_telegram();
-    $sistema = esc_url( admin_url( 'admin.php?page=flacso-sistema' ) );
-    echo '<p class="description">' . ( $ready
-        ? esc_html__( 'Telegram está configurado.', 'flacso-uruguay' )
-        : sprintf( wp_kses( __( 'Telegram no está configurado: cargá el bot y el chat en <a href="%s">FLACSO › Sistema</a>.', 'flacso-uruguay' ), [ 'a' => [ 'href' => [] ] ] ), $sistema ) )
-        . '</p>';
+    echo '<p class="description">';
+    if ( $ready ) {
+        esc_html_e( 'Telegram está configurado.', 'flacso-uruguay' );
+    } else {
+        printf( wp_kses( __( 'Telegram no está configurado: cargá el bot y el chat en <a href="%s">FLACSO › Sistema</a>.', 'flacso-uruguay' ), [ 'a' => [ 'href' => [] ] ] ), esc_url( admin_url( 'admin.php?page=flacso-sistema' ) ) );
+    }
+    echo '</p>';
 }
 
 function fc_field_bootstrap_cb() {
@@ -131,7 +133,7 @@ function fc_handle_send_test_email() {
     if ( ! current_user_can( 'manage_options' ) ) {
         wp_die( esc_html__( 'No tienes permisos suficientes.', 'flacso-uruguay' ) );
     }
-    if ( ! isset( $_POST['fc_test_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['fc_test_nonce'] ), 'fc_send_test_email' ) ) {
+    if ( ! isset( $_POST['fc_test_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['fc_test_nonce'] ) ), 'fc_send_test_email' ) ) {
         wp_die( esc_html__( 'Solicitud no válida.', 'flacso-uruguay' ) );
     }
     $user = wp_get_current_user();
