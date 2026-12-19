@@ -65,36 +65,112 @@ function fc_is_spam_content( $nombre, $apellido, $email, $asunto, $mensaje, &$re
 }
 
 /**
- * Verifica el token de reCAPTCHA v3 con Google
+ * Indica si reCAPTCHA está activado como obligatorio para el formulario general.
  */
-function fc_verify_recaptcha( $token ) {
-    $secret_key = get_option( 'fc_recaptcha_secret_key', '' );
-    if ( empty( $secret_key ) ) {
-        return false;
+function fc_is_recaptcha_required(): bool {
+    return function_exists( 'get_option' ) && get_option( 'fc_use_recaptcha', '0' ) === '1';
+}
+
+/**
+ * Indica si ambas claves de reCAPTCHA (pública y privada) están configuradas.
+ */
+function fc_is_recaptcha_configured(): bool {
+    if ( ! function_exists( 'get_option' ) ) {
+        return true;
+    }
+
+    return '' !== trim( (string) get_option( 'fc_recaptcha_site_key', '' ) )
+        && '' !== trim( (string) get_option( 'fc_recaptcha_secret_key', '' ) );
+}
+
+/**
+ * Indica si el formulario general está operativo (reCAPTCHA desactivado o ambas claves presentes).
+ */
+function fc_is_general_form_available(): bool {
+    return ! fc_is_recaptcha_required() || fc_is_recaptcha_configured();
+}
+
+/**
+ * Verifica el token de reCAPTCHA v3 con Google devolviendo el diagnóstico detallado.
+ *
+ * @return array{ok:bool,reason:string,score:?float,error_codes:array<int,string>}
+ */
+function fc_verify_recaptcha_detailed( $token ): array {
+    $secret_key = function_exists( 'get_option' ) ? trim( (string) get_option( 'fc_recaptcha_secret_key', '' ) ) : '';
+    if ( '' === $secret_key ) {
+        return [ 'ok' => false, 'reason' => 'missing_secret', 'score' => null, 'error_codes' => [] ];
+    }
+
+    $token = trim( (string) $token );
+    if ( '' === $token ) {
+        return [ 'ok' => false, 'reason' => 'token_missing', 'score' => null, 'error_codes' => [] ];
+    }
+
+    $remote_ip = '';
+    if ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
+        $raw_ip    = function_exists( 'wp_unslash' ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : $_SERVER['REMOTE_ADDR'];
+        $remote_ip = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( (string) $raw_ip ) : trim( (string) $raw_ip );
     }
 
     $response = wp_remote_post( 'https://www.google.com/recaptcha/api/siteverify', [
         'body' => [
             'secret'   => $secret_key,
             'response' => $token,
-            'remoteip' => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+            'remoteip' => $remote_ip,
         ],
         'timeout' => 10,
     ] );
 
     if ( is_wp_error( $response ) ) {
-        return false;
+        return [ 'ok' => false, 'reason' => 'google_unreachable', 'score' => null, 'error_codes' => [] ];
     }
 
-    $body = json_decode( wp_remote_retrieve_body( $response ), true );
+    $http_code = function_exists( 'wp_remote_retrieve_response_code' )
+        ? (int) wp_remote_retrieve_response_code( $response )
+        : (int) ( $response['response']['code'] ?? 200 );
+    if ( $http_code !== 200 ) {
+        return [ 'ok' => false, 'reason' => 'google_unreachable', 'score' => null, 'error_codes' => [] ];
+    }
 
-    // Verificar éxito y score (mínimo 0.5 para v3)
+    $raw_body = function_exists( 'wp_remote_retrieve_body' )
+        ? wp_remote_retrieve_body( $response )
+        : (string) ( $response['body'] ?? '' );
+    $body = json_decode( (string) $raw_body, true );
+    if ( ! is_array( $body ) ) {
+        return [ 'ok' => false, 'reason' => 'google_unreachable', 'score' => null, 'error_codes' => [] ];
+    }
+
+    $error_codes = isset( $body['error-codes'] ) && is_array( $body['error-codes'] )
+        ? array_values( array_map( 'strval', $body['error-codes'] ) )
+        : [];
+
+    if ( in_array( 'invalid-input-secret', $error_codes, true ) || in_array( 'missing-input-secret', $error_codes, true ) ) {
+        return [ 'ok' => false, 'reason' => 'invalid_secret', 'score' => null, 'error_codes' => $error_codes ];
+    }
+
+    if ( in_array( 'timeout-or-duplicate', $error_codes, true ) ) {
+        return [ 'ok' => false, 'reason' => 'token_expired', 'score' => null, 'error_codes' => $error_codes ];
+    }
+
+    // Verificar éxito, acción esperada y score (mínimo 0.5 para v3)
     if ( isset( $body['success'] ) && $body['success'] === true ) {
-        $score = isset( $body['score'] ) ? (float) $body['score'] : 0;
-        // Score 0.0 = muy sospechoso, 1.0 = muy confiable
-        // Umbral recomendado: 0.5
-        return $score >= 0.5;
+        if ( isset( $body['action'] ) && '' !== (string) $body['action'] && 'fc_submit' !== (string) $body['action'] ) {
+            return [ 'ok' => false, 'reason' => 'bad_action', 'score' => null, 'error_codes' => $error_codes ];
+        }
+        $score = isset( $body['score'] ) ? (float) $body['score'] : 0.0;
+        if ( $score >= 0.5 ) {
+            return [ 'ok' => true, 'reason' => 'ok', 'score' => $score, 'error_codes' => [] ];
+        }
+        return [ 'ok' => false, 'reason' => 'low_score', 'score' => $score, 'error_codes' => $error_codes ];
     }
 
-    return false;
+    return [ 'ok' => false, 'reason' => 'invalid_token', 'score' => null, 'error_codes' => $error_codes ];
+}
+
+/**
+ * Verifica el token de reCAPTCHA v3 con Google
+ */
+function fc_verify_recaptcha( $token ) {
+    $result = fc_verify_recaptcha_detailed( $token );
+    return ! empty( $result['ok'] );
 }

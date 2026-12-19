@@ -1101,6 +1101,7 @@ class FLACSO_Mautic_Client {
             return self::contact_operation_failure('No fue posible preparar el correo en Mautic.', (int) ($created['http_code'] ?? 0));
         }
         $sent = self::send_transactional_email_to_contact($email_id, $contact_id, []);
+        $sent['email_id'] = $email_id;
         if ((int) ($sent['http_code'] ?? 0) >= 500) {
             $sent['status'] = 'acceptance_unknown';
             $sent['acceptance_unknown'] = true;

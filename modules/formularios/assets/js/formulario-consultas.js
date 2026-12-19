@@ -2,6 +2,7 @@
   document.addEventListener('DOMContentLoaded', function(){
     var form = document.getElementById('fc-form');
     if(!form) return;
+    form.setAttribute('data-fc-js-v2', '1');
 
     var submitUI = function(isLoading){
       var btn = form.querySelector('button[type="submit"]');
@@ -55,7 +56,21 @@
       });
     });
 
+    var clientError = document.getElementById('fc-client-error');
+    var showClientError = function(message){
+      if(!clientError) return;
+      clientError.textContent = message || '';
+      clientError.classList.toggle('d-none', !message);
+    };
+
     form.addEventListener('submit', function(e){
+      showClientError('');
+      if (form.getAttribute('data-fc-available') === '0') {
+        e.preventDefault();
+        showClientError('El formulario de contacto no está disponible temporalmente.');
+        return false;
+      }
+
       var formValid = true;
       var firstInvalid = null;
 
@@ -92,6 +107,36 @@
       var telFull = document.getElementById('fc_telefono_full');
       if (telFull) {
         telFull.value = tel ? (tel.value || '').trim() : '';
+      }
+
+      if (form.getAttribute('data-fc-recaptcha') === '1') {
+        e.preventDefault();
+        submitUI(true);
+        if (typeof window.fcAcquireRecaptchaToken !== 'function') {
+          submitUI(false);
+          showClientError('No pudimos cargar la verificación de seguridad. Recargá la página e intentá nuevamente.');
+          return false;
+        }
+        window.fcAcquireRecaptchaToken().then(function(token){
+          if (!token) {
+            submitUI(false);
+            showClientError('No pudimos completar la verificación de seguridad. Intentá nuevamente.');
+            return;
+          }
+          var tokenInput = form.querySelector('input[name="fc_recaptcha_token"]');
+          if (!tokenInput) {
+            tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = 'fc_recaptcha_token';
+            form.appendChild(tokenInput);
+          }
+          tokenInput.value = token;
+          HTMLFormElement.prototype.submit.call(form);
+        }).catch(function(){
+          submitUI(false);
+          showClientError('No pudimos conectar con el servicio de verificación. Intentá nuevamente en unos instantes.');
+        });
+        return false;
       }
 
       submitUI(true);

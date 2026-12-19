@@ -64,12 +64,12 @@ final class FLACSO_System_Settings {
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_USE_RECAPTCHA, [
             'type' => 'string',
-            'sanitize_callback' => [self::class, 'sanitize_toggle'],
+            'sanitize_callback' => [self::class, 'sanitize_use_recaptcha'],
             'default' => '0',
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_RECAPTCHA_SITE_KEY, [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => [self::class, 'sanitize_recaptcha_site_key'],
             'default' => '',
         ]);
         register_setting(self::SETTINGS_GROUP, self::OPTION_RECAPTCHA_SECRET_KEY, [
@@ -81,6 +81,62 @@ final class FLACSO_System_Settings {
 
     public static function sanitize_toggle($value): string {
         return (string) $value === '1' ? '1' : '0';
+    }
+
+    public static function sanitize_recaptcha_site_key($value): string {
+        $cleaned = trim((string) sanitize_text_field((string) $value));
+        if ($cleaned !== '') {
+            return $cleaned;
+        }
+
+        $previous = trim((string) get_option(self::OPTION_RECAPTCHA_SITE_KEY, ''));
+        $use_recaptcha = isset($_POST[self::OPTION_USE_RECAPTCHA])
+            ? ((string) $_POST[self::OPTION_USE_RECAPTCHA] === '1')
+            : (get_option(self::OPTION_USE_RECAPTCHA, '0') === '1');
+
+        if ($use_recaptcha && $previous !== '') {
+            if (function_exists('add_settings_error')) {
+                add_settings_error(
+                    self::OPTION_RECAPTCHA_SITE_KEY,
+                    'flacso_recaptcha_site_key_preserved',
+                    __('Se conservó la Site Key de reCAPTCHA existente porque reCAPTCHA está activo.', 'flacso-uruguay'),
+                    'warning'
+                );
+            }
+            return $previous;
+        }
+
+        return '';
+    }
+
+    public static function sanitize_use_recaptcha($value): string {
+        $enabled = (string) $value === '1';
+        if (!$enabled) {
+            return '0';
+        }
+
+        $posted_site = isset($_POST[self::OPTION_RECAPTCHA_SITE_KEY])
+            ? trim((string) sanitize_text_field((string) $_POST[self::OPTION_RECAPTCHA_SITE_KEY]))
+            : '';
+        $posted_secret = isset($_POST[self::OPTION_RECAPTCHA_SECRET_KEY])
+            ? trim((string) sanitize_text_field((string) $_POST[self::OPTION_RECAPTCHA_SECRET_KEY]))
+            : '';
+        $effective_site = $posted_site !== '' ? $posted_site : trim((string) get_option(self::OPTION_RECAPTCHA_SITE_KEY, ''));
+        $effective_secret = $posted_secret !== '' ? $posted_secret : trim((string) get_option(self::OPTION_RECAPTCHA_SECRET_KEY, ''));
+
+        if ($effective_site === '' || $effective_secret === '') {
+            if (function_exists('add_settings_error')) {
+                add_settings_error(
+                    self::OPTION_USE_RECAPTCHA,
+                    'flacso_recaptcha_incomplete',
+                    __('No podés activar reCAPTCHA sin ambas claves (Site Key y Secret Key).', 'flacso-uruguay'),
+                    'error'
+                );
+            }
+            return get_option(self::OPTION_USE_RECAPTCHA, '0') === '1' ? '1' : '0';
+        }
+
+        return '1';
     }
 
     public static function get_page_url(array $args = []): string {
@@ -145,6 +201,18 @@ final class FLACSO_System_Settings {
                     <?php self::status_row(__('PostgreSQL configurado', 'flacso-uruguay'), $pg_ready, __('Se usan las constantes FLACSO_PG_* del servidor.', 'flacso-uruguay')); ?>
                     <?php self::status_row(__('Extensión pdo_pgsql', 'flacso-uruguay'), $pdo_ready); ?>
                     <?php self::status_row(__('Mautic transaccional', 'flacso-uruguay'), $mail_ready, __('La configuración se administra en FLACSO > Correos.', 'flacso-uruguay')); ?>
+                    <?php
+                    $rc_enabled = get_option(self::OPTION_USE_RECAPTCHA, '0') === '1';
+                    $rc_has_site = trim((string) get_option(self::OPTION_RECAPTCHA_SITE_KEY, '')) !== '';
+                    $rc_has_secret = trim((string) get_option(self::OPTION_RECAPTCHA_SECRET_KEY, '')) !== '';
+                    $rc_ready = $rc_enabled && $rc_has_site && $rc_has_secret;
+                    $rc_detail = $rc_ready
+                        ? __('reCAPTCHA v3 activo con ambas claves configuradas.', 'flacso-uruguay')
+                        : ($rc_enabled
+                            ? __('reCAPTCHA está activado pero faltan una o ambas claves; el formulario general permanece bloqueado.', 'flacso-uruguay')
+                            : __('reCAPTCHA v3 está desactivado.', 'flacso-uruguay'));
+                    self::status_row(__('reCAPTCHA formulario general', 'flacso-uruguay'), $rc_ready, $rc_detail);
+                    ?>
                 </tbody>
             </table>
 

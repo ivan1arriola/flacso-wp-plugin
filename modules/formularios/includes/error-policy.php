@@ -12,13 +12,27 @@ if ( ! defined( 'ABSPATH' ) ) {
  * tokens, respuestas HTML ni detalles de infraestructura.
  */
 function fc_form_public_error_message( $code, $reference = '' ) {
+    $reception_email = function_exists( 'fc_get_reception_email' ) ? fc_get_reception_email() : 'inscripciones@flacso.edu.uy';
     $messages = [
-        'validation'   => __( 'Revisá los campos marcados e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ),
-        'security'     => __( 'La sesión venció. Recargá la página e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ),
-        'rate_limit'   => __( 'Recibimos varios intentos seguidos. Esperá unos minutos antes de volver a enviar.', 'flacso-flacso-formulario-consultas' ),
-        'unavailable'  => __( 'No pudimos enviar el formulario en este momento. Tus datos no fueron confirmados; intentá nuevamente en unos minutos.', 'flacso-flacso-formulario-consultas' ),
-        'partial'      => __( 'Recibimos tus datos, pero una parte del proceso quedó pendiente. No vuelvas a enviar el formulario: nos pondremos en contacto contigo.', 'flacso-flacso-formulario-consultas' ),
-        'unconfirmed'  => __( 'No pudimos confirmar el envío de tu consulta. No vuelvas a enviarla por ahora; contactanos e indicá el código de seguimiento para que podamos verificarla.', 'flacso-flacso-formulario-consultas' ),
+        'validation'            => __( 'Revisá los campos marcados e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ),
+        'security'              => __( 'La sesión venció. Recargá la página e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ),
+        'config_unavailable'    => sprintf(
+            /* translators: %s: institutional contact email */
+            __( 'El formulario de contacto no está disponible temporalmente. Podés escribirnos directamente a %s.', 'flacso-flacso-formulario-consultas' ),
+            $reception_email
+        ),
+        'token_missing'         => __( 'No pudimos verificar la protección del formulario. Recargá la página e intentá nuevamente.', 'flacso-flacso-formulario-consultas' ),
+        'token_expired'         => __( 'La verificación de seguridad venció. Volvé a enviar el formulario para generar una validación nueva.', 'flacso-flacso-formulario-consultas' ),
+        'recaptcha_unreachable' => __( 'No pudimos conectar con el servicio de verificación de Google. Intentá nuevamente en unos instantes.', 'flacso-flacso-formulario-consultas' ),
+        'security_rejected'     => sprintf(
+            /* translators: %s: institutional contact email */
+            __( 'No pudimos validar automáticamente el envío. Intentá nuevamente o escribinos a %s.', 'flacso-flacso-formulario-consultas' ),
+            $reception_email
+        ),
+        'rate_limit'            => __( 'Recibimos varios intentos seguidos. Esperá unos minutos antes de volver a enviar.', 'flacso-flacso-formulario-consultas' ),
+        'unavailable'           => __( 'No pudimos enviar el formulario en este momento. Tus datos no fueron confirmados; intentá nuevamente en unos minutos.', 'flacso-flacso-formulario-consultas' ),
+        'partial'               => __( 'Recibimos tus datos, pero una parte del proceso quedó pendiente. No vuelvas a enviar el formulario: nos pondremos en contacto contigo.', 'flacso-flacso-formulario-consultas' ),
+        'unconfirmed'           => __( 'No pudimos confirmar el envío de tu consulta. No vuelvas a enviarla por ahora; contactanos e indicá el código de seguimiento para que podamos verificarla.', 'flacso-flacso-formulario-consultas' ),
     ];
 
     $message = $messages[ $code ] ?? $messages['unavailable'];

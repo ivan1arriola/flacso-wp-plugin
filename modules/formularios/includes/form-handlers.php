@@ -8,6 +8,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Registra un evento técnico sin PII si el registrador está disponible.
+ */
+function fc_record_inquiry_trace( array $entry ): void {
+    if ( ! class_exists( 'FLACSO_General_Inquiry_Trace' ) ) {
+        return;
+    }
+
+    try {
+        FLACSO_General_Inquiry_Trace::record( $entry );
+    } catch ( Throwable $e ) {
+        // El fallo de trazabilidad no debe interrumpir el envío.
+    }
+}
+
+/**
+ * Guarda un borrador temporal en el servidor ante errores recuperables (sin confirmación).
+ */
+function fc_save_inquiry_draft( string $token, array $draft ): void {
+    $ttl = defined( 'MINUTE_IN_SECONDS' ) ? 10 * MINUTE_IN_SECONDS : 600;
+    $draft['ok'] = false;
+    set_transient( fc_confirmation_key( $token ), $draft, $ttl );
+}
+
+/**
  * Maneja el envío del formulario.
  */
 function fc_handle_form_submit() {
@@ -15,19 +39,20 @@ function fc_handle_form_submit() {
         wp_die( esc_html__( 'Solicitud no válida.', 'flacso-flacso-formulario-consultas' ) );
     }
 
+    $event_id = wp_generate_uuid4();
+    $referer  = wp_get_referer() ?: home_url();
+
     // Honeypots
     if ( ! empty( $_POST['website'] ) || ! empty( $_POST['fc_company'] ) ) {
-        wp_safe_redirect( add_query_arg( 'fc_exito', 1, wp_get_referer() ?: home_url() ) );
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'honeypot',
+                'error_category'    => 'honeypot',
+            ]
+        );
+        wp_safe_redirect( add_query_arg( 'fc_error', 'validation', $referer ) );
         exit;
-    }
-
-    // Validación de reCAPTCHA v3
-    if ( get_option( 'fc_use_recaptcha', '0' ) === '1' ) {
-        $token = isset( $_POST['fc_recaptcha_token'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_recaptcha_token'] ) ) : '';
-        if ( empty( $token ) || ! fc_verify_recaptcha( $token ) ) {
-            wp_safe_redirect( add_query_arg( 'fc_exito', 1, wp_get_referer() ?: home_url() ) );
-            exit;
-        }
     }
 
     $nombre   = isset( $_POST['fc_nombre'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_nombre'] ) ) : '';
@@ -36,6 +61,110 @@ function fc_handle_form_submit() {
     $telefono = isset( $_POST['fc_telefono_full'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_telefono_full'] ) ) : ( isset( $_POST['fc_telefono'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_telefono'] ) ) : '' );
     $asunto   = isset( $_POST['fc_asunto'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_asunto'] ) ) : '';
     $mensaje  = isset( $_POST['fc_mensaje'] ) ? wp_kses_post( wp_unslash( $_POST['fc_mensaje'] ) ) : '';
+
+    $draft_token = wp_generate_password( 32, false, false );
+    $draft_data  = [
+        'nombre'   => $nombre,
+        'apellido' => $apellido,
+        'email'    => $email,
+        'telefono' => $telefono,
+        'asunto'   => $asunto,
+        'mensaje'  => wp_strip_all_tags( $mensaje ),
+        'ok'       => false,
+    ];
+
+    // Validación de reCAPTCHA v3
+    if ( get_option( 'fc_use_recaptcha', '0' ) === '1' ) {
+        if ( '' === trim( (string) get_option( 'fc_recaptcha_site_key', '' ) )
+            || '' === trim( (string) get_option( 'fc_recaptcha_secret_key', '' ) ) ) {
+            fc_record_inquiry_trace(
+                [
+                    'event_id'          => $event_id,
+                    'validation_result' => 'missing_keys',
+                    'error_category'    => 'recaptcha_unconfigured',
+                ]
+            );
+            fc_save_inquiry_draft( $draft_token, $draft_data );
+            wp_safe_redirect(
+                add_query_arg(
+                    [
+                        'fc_error' => 'config_unavailable',
+                        'fc_token' => $draft_token,
+                    ],
+                    $referer
+                )
+            );
+            exit;
+        }
+
+        $recaptcha_token = isset( $_POST['fc_recaptcha_token'] ) ? sanitize_text_field( wp_unslash( $_POST['fc_recaptcha_token'] ) ) : '';
+        if ( function_exists( 'fc_verify_recaptcha_detailed' ) ) {
+            $verification = fc_verify_recaptcha_detailed( $recaptcha_token );
+        } elseif ( '' === $recaptcha_token ) {
+            $verification = [ 'ok' => false, 'reason' => 'token_missing' ];
+        } elseif ( ! fc_verify_recaptcha( $recaptcha_token ) ) {
+            $verification = [ 'ok' => false, 'reason' => 'invalid_token' ];
+        } else {
+            $verification = [ 'ok' => true, 'reason' => 'ok' ];
+        }
+
+        if ( empty( $verification['ok'] ) ) {
+            $reason           = (string) ( $verification['reason'] ?? 'invalid_token' );
+            $trace_validation = 'recaptcha_rejected';
+            $trace_error      = $reason;
+            $fc_error         = 'security_rejected';
+
+            if ( 'token_missing' === $reason ) {
+                $trace_validation = 'token_missing';
+                $trace_error      = 'token_missing';
+                $fc_error         = 'token_missing';
+            } elseif ( 'token_expired' === $reason ) {
+                $trace_validation = 'token_expired';
+                $trace_error      = 'token_expired';
+                $fc_error         = 'token_expired';
+            } elseif ( 'google_unreachable' === $reason ) {
+                $trace_validation = 'google_unreachable';
+                $trace_error      = 'google_http';
+                $fc_error         = 'recaptcha_unreachable';
+            } elseif ( 'invalid_secret' === $reason || 'missing_secret' === $reason ) {
+                $trace_validation = 'missing_keys';
+                $trace_error      = $reason;
+                $fc_error         = 'config_unavailable';
+                if ( function_exists( 'fc_notify_form_admin_error' ) ) {
+                    fc_notify_form_admin_error(
+                        [
+                            'reference'     => fc_form_error_reference( 'recaptcha' ),
+                            'form'          => 'Consulta general',
+                            'stage'         => 'validación de reCAPTCHA',
+                            'detail'        => 'La clave privada de reCAPTCHA fue rechazada o falta en Google.',
+                            'url'           => $referer,
+                            'send_telegram' => false,
+                        ]
+                    );
+                }
+            }
+
+            fc_record_inquiry_trace(
+                [
+                    'event_id'          => $event_id,
+                    'validation_result' => $trace_validation,
+                    'error_category'    => $trace_error,
+                ]
+            );
+            fc_save_inquiry_draft( $draft_token, $draft_data );
+            wp_safe_redirect(
+                add_query_arg(
+                    [
+                        'fc_error' => $fc_error,
+                        'fc_token' => $draft_token,
+                    ],
+                    $referer
+                )
+            );
+            exit;
+        }
+    }
+
     $posted_attribution = [];
     if ( function_exists( 'fc_sanitize_campaign_attribution_payload' ) ) {
         $posted_attribution = fc_sanitize_campaign_attribution_payload(
@@ -62,6 +191,26 @@ function fc_handle_form_submit() {
         || ! $text_min_2( $mensaje )
         || ! $phone_ok( $telefono )
     ) {
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'invalid_fields',
+                'error_category'    => 'fields',
+            ]
+        );
+        if ( wp_get_referer() ) {
+            fc_save_inquiry_draft( $draft_token, $draft_data );
+            wp_safe_redirect(
+                add_query_arg(
+                    [
+                        'fc_error' => 'validation',
+                        'fc_token' => $draft_token,
+                    ],
+                    $referer
+                )
+            );
+            exit;
+        }
         wp_die( esc_html__( 'Datos incompletos o inválidos.', 'flacso-flacso-formulario-consultas' ) );
     }
 
@@ -70,7 +219,14 @@ function fc_handle_form_submit() {
     if ( fc_is_spam_content( $nombre, $apellido, $email, $asunto, $mensaje, $spam_reason ) ) {
         // Rastro sin datos personales: solo el motivo, para notar si el filtro descarta consultas buenas.
         error_log( '[flacso-formularios] consulta descartada por el filtro anti-spam: motivo=' . ( '' !== (string) $spam_reason ? $spam_reason : 'desconocido' ) );
-        wp_safe_redirect( add_query_arg( 'fc_exito', 1, wp_get_referer() ?: home_url() ) );
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'spam',
+                'error_category'    => 'spam_' . ( '' !== (string) $spam_reason ? $spam_reason : 'unknown' ),
+            ]
+        );
+        wp_safe_redirect( add_query_arg( 'fc_error', 'validation', $referer ) );
         exit;
     }
 
@@ -78,6 +234,26 @@ function fc_handle_form_submit() {
     $rate_limit_key   = 'fc_form_rate_' . md5( $request_ip ?: $email );
     $rate_limit_count = (int) get_transient( $rate_limit_key );
     if ( $rate_limit_count >= 5 ) {
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'rate_limited',
+                'error_category'    => 'rate_limit',
+            ]
+        );
+        if ( wp_get_referer() ) {
+            fc_save_inquiry_draft( $draft_token, $draft_data );
+            wp_safe_redirect(
+                add_query_arg(
+                    [
+                        'fc_error' => 'rate_limit',
+                        'fc_token' => $draft_token,
+                    ],
+                    $referer
+                )
+            );
+            exit;
+        }
         status_header( 429 );
         wp_die( esc_html__( 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.', 'flacso-flacso-formulario-consultas' ) );
     }
@@ -87,27 +263,59 @@ function fc_handle_form_submit() {
         'sha256',
         strtolower( $email ) . '|' . strtolower( trim( $asunto ) ) . '|' . strtolower( trim( wp_strip_all_tags( $mensaje ) ) )
     );
-    $duplicate_key = 'fc_form_duplicate_' . $submission_fingerprint;
+    $duplicate_key     = 'fc_form_duplicate_' . $submission_fingerprint;
+    $lock_meta_key     = 'fc_form_lock_meta_' . $submission_fingerprint;
     $previous_delivery = get_transient( $duplicate_key );
     if ( $previous_delivery ) {
-        wp_safe_redirect( add_query_arg( 'fc_exito', 1, fc_get_gracias_url_from_referer() ) );
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'duplicate',
+                'reception_status'  => 'skipped_duplicate',
+                'ack_status'        => 'skipped',
+                'telegram_status'   => 'skipped',
+            ]
+        );
+        set_transient(
+            fc_confirmation_key( $draft_token ),
+            [
+                'nombre'       => $nombre,
+                'apellido'     => $apellido,
+                'email'        => $email,
+                'asunto'       => $asunto,
+                'ok'           => true,
+                'duplicate'    => true,
+                'acuse'        => 'skipped',
+                'lead_tracked' => true,
+            ],
+            10 * MINUTE_IN_SECONDS
+        );
+        wp_safe_redirect(
+            add_query_arg(
+                [
+                    'fc_confirmacion_consulta' => 1,
+                    'fc_token'                 => $draft_token,
+                ],
+                fc_get_gracias_url_from_referer()
+            )
+        );
         exit;
     }
-    // Consulta general: no se almacena; se entrega por Mautic y se avisa por Telegram.
-    $event_id = wp_generate_uuid4();
+
+    // Consulta general: no se guarda su contenido; se entrega por Mautic y se avisa por Telegram.
     $webhook_payload = [
-            'event_id'    => $event_id,
-            'nombre'      => $nombre,
-            'apellido'    => $apellido,
-            'email'       => $email,
-            'telefono'    => $telefono,
-            'asunto'      => $asunto,
-            'mensaje'     => wp_strip_all_tags( $mensaje ),
-            'url_referer' => $url_referer,
-            'ip'          => $request_ip,
-            'user_agent'  => $_SERVER['HTTP_USER_AGENT'] ?? '',
-            'fecha_envio' => current_time( 'c' ),
-            'origen'      => 'wordpress_formulario_consultas',
+        'event_id'    => $event_id,
+        'nombre'      => $nombre,
+        'apellido'    => $apellido,
+        'email'       => $email,
+        'telefono'    => $telefono,
+        'asunto'      => $asunto,
+        'mensaje'     => wp_strip_all_tags( $mensaje ),
+        'url_referer' => $url_referer,
+        'ip'          => $request_ip,
+        'user_agent'  => $_SERVER['HTTP_USER_AGENT'] ?? '',
+        'fecha_envio' => current_time( 'c' ),
+        'origen'      => 'wordpress_formulario_consultas',
     ];
     $webhook_payload = array_merge( $webhook_payload, $posted_attribution );
     if ( ! empty( $posted_attribution['campaign_external_id'] ) ) {
@@ -116,28 +324,104 @@ function fc_handle_form_submit() {
 
     // Reserve before sending so concurrent submissions cannot send twice.
     $reference = fc_form_error_reference( 'consulta' );
-    if ( !add_option( $duplicate_key . '_lock', $reference, '', false ) ) {
-        wp_safe_redirect( add_query_arg([
-            'fc_error' => 'unconfirmed',
-            'fc_reference' => get_option( $duplicate_key . '_lock', $reference ),
-        ], wp_get_referer() ?: home_url()) );
+    $acquired  = add_option( $duplicate_key . '_lock', $reference, '', false );
+    if ( ! $acquired ) {
+        $lock_meta = get_transient( $lock_meta_key );
+        if ( is_array( $lock_meta ) && empty( $lock_meta['unknown'] ) && isset( $lock_meta['ts'] )
+            && ( time() - (int) $lock_meta['ts'] ) > 15 * MINUTE_IN_SECONDS ) {
+            delete_option( $duplicate_key . '_lock' );
+            delete_transient( $lock_meta_key );
+            $acquired = add_option( $duplicate_key . '_lock', $reference, '', false );
+        }
+    }
+    if ( ! $acquired ) {
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'concurrent_locked',
+                'error_category'    => 'concurrent_or_unconfirmed',
+            ]
+        );
+        wp_safe_redirect(
+            add_query_arg(
+                [
+                    'fc_error'     => 'unconfirmed',
+                    'fc_reference' => get_option( $duplicate_key . '_lock', $reference ),
+                ],
+                $referer
+            )
+        );
         exit;
     }
+
     // A request may have finished between our first read and lock acquisition.
     if ( get_transient( $duplicate_key ) ) {
         delete_option( $duplicate_key . '_lock' );
-        wp_safe_redirect( add_query_arg( 'fc_exito', 1, fc_get_gracias_url_from_referer() ) );
+        delete_transient( $lock_meta_key );
+        fc_record_inquiry_trace(
+            [
+                'event_id'          => $event_id,
+                'validation_result' => 'duplicate',
+                'reception_status'  => 'skipped_duplicate',
+                'ack_status'        => 'skipped',
+                'telegram_status'   => 'skipped',
+            ]
+        );
+        set_transient(
+            fc_confirmation_key( $draft_token ),
+            [
+                'nombre'       => $nombre,
+                'apellido'     => $apellido,
+                'email'        => $email,
+                'asunto'       => $asunto,
+                'ok'           => true,
+                'duplicate'    => true,
+                'acuse'        => 'skipped',
+                'lead_tracked' => true,
+            ],
+            10 * MINUTE_IN_SECONDS
+        );
+        wp_safe_redirect(
+            add_query_arg(
+                [
+                    'fc_confirmacion_consulta' => 1,
+                    'fc_token'                 => $draft_token,
+                ],
+                fc_get_gracias_url_from_referer()
+            )
+        );
         exit;
     }
+
+    $lock_ttl = defined( 'DAY_IN_SECONDS' ) ? DAY_IN_SECONDS : 86400;
+    set_transient( $lock_meta_key, [ 'ref' => $reference, 'ts' => time(), 'unknown' => false ], $lock_ttl );
+
     $webhook_payload['reference'] = $reference;
     // Token no adivinable (CSPRNG): la referencia es enumerable y no debe dar acceso a datos personales.
-    $token = wp_generate_password( 32, false, false );
+    $token          = $draft_token;
     $webhook_result = fc_send_general_inquiry( $webhook_payload );
     if ( empty( $webhook_result['ok'] ) ) {
-        $unknown = !empty( $webhook_result['acceptance_unknown'] );
-        if ( !$unknown ) {
+        $unknown = ! empty( $webhook_result['acceptance_unknown'] );
+        if ( $unknown ) {
+            set_transient( $lock_meta_key, [ 'ref' => $reference, 'ts' => time(), 'unknown' => true ], $lock_ttl );
+        } else {
             delete_option( $duplicate_key . '_lock' );
+            delete_transient( $lock_meta_key );
         }
+
+        fc_record_inquiry_trace(
+            [
+                'event_id'           => $event_id,
+                'validation_result'  => 'ok',
+                'reception_status'   => $unknown ? 'acceptance_unknown' : 'failed',
+                'ack_status'         => 'skipped',
+                'telegram_status'    => (string) ( $webhook_result['telegram'] ?? 'not_sent' ),
+                'reception_email_id' => (int) ( $webhook_result['reception_email_id'] ?? 0 ),
+                'ack_email_id'       => 0,
+                'error_category'     => $unknown ? 'mautic_reception_unknown' : 'mautic_reception_failed',
+            ]
+        );
+
         fc_notify_form_admin_error(
             [
                 'reference'  => $reference,
@@ -148,14 +432,14 @@ function fc_handle_form_submit() {
                 'user_email' => $email,
             ]
         );
-        set_transient( fc_confirmation_key( $token ), array( 'nombre' => $nombre, 'apellido' => $apellido, 'email' => $email, 'asunto' => $asunto, 'ok' => false ), 10 * MINUTE_IN_SECONDS );
+        fc_save_inquiry_draft( $token, $draft_data );
         $error_redirect = add_query_arg(
             [
-                'fc_error'      => $unknown ? 'unconfirmed' : 'unavailable',
-                'fc_reference'  => rawurlencode( $reference ),
-                'fc_token'      => $token,
+                'fc_error'     => $unknown ? 'unconfirmed' : 'unavailable',
+                'fc_reference' => rawurlencode( $reference ),
+                'fc_token'     => $token,
             ],
-            wp_get_referer() ?: home_url()
+            $referer
         );
         wp_safe_redirect( $error_redirect );
         exit;
@@ -163,8 +447,31 @@ function fc_handle_form_submit() {
 
     set_transient( $duplicate_key, 1, 10 * MINUTE_IN_SECONDS );
     delete_option( $duplicate_key . '_lock' );
+    delete_transient( $lock_meta_key );
 
-    if ( 'failed' === ( $webhook_result['acuse'] ?? '' ) ) {
+    $ack_status      = (string) ( $webhook_result['acuse'] ?? 'skipped' );
+    $telegram_status = (string) ( $webhook_result['telegram'] ?? 'skipped' );
+    $error_category  = '';
+    if ( 'failed' === $ack_status ) {
+        $error_category = 'mautic_ack_failed';
+    } elseif ( 'failed' === $telegram_status ) {
+        $error_category = 'telegram_failed';
+    }
+
+    fc_record_inquiry_trace(
+        [
+            'event_id'           => $event_id,
+            'validation_result'  => 'ok',
+            'reception_status'   => 'sent',
+            'ack_status'         => $ack_status,
+            'telegram_status'    => $telegram_status,
+            'reception_email_id' => (int) ( $webhook_result['reception_email_id'] ?? 0 ),
+            'ack_email_id'       => (int) ( $webhook_result['acuse_email_id'] ?? 0 ),
+            'error_category'     => $error_category,
+        ]
+    );
+
+    if ( 'failed' === $ack_status ) {
         // La consulta ya llegó a recepción; sólo el acuse al consultante falló.
         fc_notify_form_admin_error(
             [
@@ -180,11 +487,22 @@ function fc_handle_form_submit() {
 
     $redirect_base = fc_get_gracias_url_from_referer();
     // Los datos viajan en un transient, no en la URL (evita PII en GA4/Meta).
-    set_transient( fc_confirmation_key( $token ), array( 'nombre' => $nombre, 'apellido' => $apellido, 'email' => $email, 'asunto' => $asunto, 'ok' => true ), 10 * MINUTE_IN_SECONDS );
+    set_transient(
+        fc_confirmation_key( $token ),
+        [
+            'nombre'   => $nombre,
+            'apellido' => $apellido,
+            'email'    => $email,
+            'asunto'   => $asunto,
+            'ok'       => true,
+            'acuse'    => $ack_status,
+        ],
+        10 * MINUTE_IN_SECONDS
+    );
     $redirect = add_query_arg(
         [
             'fc_confirmacion_consulta' => 1,
-            'fc_token' => $token,
+            'fc_token'                 => $token,
         ],
         $redirect_base
     );

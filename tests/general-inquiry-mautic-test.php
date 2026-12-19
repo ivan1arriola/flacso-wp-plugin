@@ -79,6 +79,7 @@ FLACSO_Mautic_Client::set_http_transport(function ($url, $args) use (&$calls) {
 $GLOBALS['telegram_ready'] = true;
 $result = fc_send_general_inquiry($inquiry);
 check($result['ok'] === true && $result['acuse'] === 'sent' && $result['telegram'] === 'sent', 'Recepción, acuse y Telegram se completan');
+check($result['reception_email_id'] === 93 && $result['acuse_email_id'] === 97, 'Se conservan ambos IDs de correo de Mautic');
 $emails = array_values(array_filter($calls, fn($c) => strpos($c['url'], '/api/emails/new') !== false));
 check(count($emails) === 2, 'Cada consulta crea exactamente dos correos');
 $reception = json_decode($emails[0]['args']['body'], true);
@@ -88,6 +89,25 @@ check($ack['replyToAddress'] === 'consultas@flacso.edu.uy', 'El acuse responde a
 check(strpos($ack['plainText'], 'Ana') !== false && strpos($ack['plainText'], 'Horarios') !== false, 'El acuse usa nombre y asunto');
 check(!isset($GLOBALS['stored']), 'La consulta no se guarda en WordPress');
 check(strpos($GLOBALS['telegram_messages'][0], 'Horarios') !== false && strpos($GLOBALS['telegram_messages'][0], '&lt;script&gt;') !== false, 'Telegram resume la consulta y escapa HTML');
+
+// Recepción OK y acuse con timeout: acuse queda failed/acceptance_unknown, sin anular recepción.
+$GLOBALS['options']['fc_enviar_acuse'] = '1'; $calls = [];
+FLACSO_Mautic_Client::set_http_transport(function ($url, $args) use (&$calls) {
+    $calls[] = $url;
+    if (strpos($url, '/api/contacts?') !== false) {
+        $isVisitor = strpos($url, 'ana%40example.org') !== false;
+        $contact = $isVisitor
+            ? ['42' => ['id' => 42, 'email' => 'ana@example.org']]
+            : ['41' => ['id' => 41, 'email' => 'consultas@flacso.edu.uy']];
+        return ['response' => ['code' => 200], 'body' => json_encode(['contacts' => $contact])];
+    }
+    if (strpos($url, '/api/emails/new') !== false) return ['response' => ['code' => 200], 'body' => json_encode(['email' => ['id' => 110 + count($calls)]])];
+    if (strpos($url, '/emails/113/contact/41/send') !== false) return ['response' => ['code' => 200], 'body' => json_encode(['success' => true])];
+    if (strpos($url, '/emails/117/contact/42/send') !== false) return ['response' => ['code' => 504], 'body' => 'Gateway timeout'];
+    return ['response' => ['code' => 200], 'body' => json_encode(['success' => true])];
+});
+$partial = fc_send_general_inquiry($inquiry);
+check($partial['ok'] === true && $partial['reception_email_id'] === 113 && $partial['acuse'] === 'failed' && $partial['acuse_acceptance_unknown'] === true && $partial['acuse_email_id'] === 117, 'Fallo ambiguo del acuse es independiente de recepción y preserva su ID');
 
 // Sin acuse si recepción no confirmó; Telegram avisa igual.
 $GLOBALS['options']['fc_enviar_acuse'] = '1'; $calls = []; $GLOBALS['telegram_messages'] = [];
