@@ -57,10 +57,12 @@
     });
 
     var clientError = document.getElementById('fc-client-error');
+    var clientContact = document.getElementById('fc-client-contact');
     var showClientError = function(message){
       if(!clientError) return;
       clientError.textContent = message || '';
       clientError.classList.toggle('d-none', !message);
+      if(clientContact) clientContact.classList.toggle('d-none', !message);
     };
 
     form.addEventListener('submit', function(e){
