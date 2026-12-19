@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Retira el editor de formularios de preinscripción que ya no se mostraba, sus campos internos (`preinscripcion_formulario`, `_orientaciones`, `_documentos` y `_menciones`) y la variante «Preinscripción enviada» de `/gracias`. Las preinscripciones viven en la plataforma aparte; la API `/preinscripciones` no cambia y los metadatos guardados no se borran.
 - Edición de seminario: el año se calcula desde la fecha de inicio (ahora obligatoria), se retira el semestre y la modalidad usa el mismo selector que Cohorte. Un seminario puede tener dos ediciones en el mismo año, pero no con la misma fecha de inicio. El editor usa el diseño común de los editores académicos.
 - Retira los seminarios integrados (`componentes`, `ediciones_componentes` y sus valores derivados) y el texto libre `acreditacion` de Seminario. Los metadatos guardados no se borran solos.
 - Medición GA4: nuevos eventos `info_request_start` (primer cambio en el formulario de consulta) y `offer_scroll` (50 % y 90 % en páginas de oferta y seminario, parámetro `percent_scrolled`). Sin Meta.

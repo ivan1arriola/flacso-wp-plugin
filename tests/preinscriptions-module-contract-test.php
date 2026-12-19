@@ -35,16 +35,13 @@ flacso_module_assert(
     "preinscripciones module must be loaded after seminarios and oferta-academica"
 );
 
-// 3. Verify init.php exists and references all 5 module classes
+// 3. Verify init.php exists and references the module classes
 $init_file = $root . '/modules/preinscripciones/init.php';
 flacso_module_assert(file_exists($init_file), 'modules/preinscripciones/init.php must exist');
 $init_content = file_get_contents($init_file);
 
 $expected_classes = [
-    'class-preinscriptions-field-catalog.php',
     'class-preinscriptions-config.php',
-    'class-preinscriptions-meta.php',
-    'class-preinscriptions-admin.php',
     'class-preinscriptions-serializer.php',
     'class-preinscriptions-rest.php',
 ];
