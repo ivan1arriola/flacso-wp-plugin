@@ -424,7 +424,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
 
             <div class="fdc-header">
                 <div class="fdc-avatar-wrap">
-                    <?php echo $build_avatar($id, $display_name, $inic); ?>
+                    <?php echo $build_avatar($id, $display_name, $inic); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                 </div>
                 <div class="fdc-info">
                     <h3 class="fdc-name" id="<?php echo esc_attr($label_id); ?>">
@@ -438,7 +438,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
 
             <?php if ($cv_html !== '') : ?>
                 <div class="fdc-cv-preview">
-                    <?php echo $cv_html; ?>
+                    <?php echo $cv_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                 </div>
             <?php endif; ?>
         </article>
@@ -474,7 +474,7 @@ function dp_docentes_grupo_block_render($attributes = []) {
                 <?php else : ?>
                     <div class="fdc-grid">
                         <?php while ($q->have_posts()) : $q->the_post(); ?>
-                            <?php echo $build_card(get_the_ID()); ?>
+                            <?php echo $build_card(get_the_ID()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                         <?php endwhile; wp_reset_postdata(); ?>
                     </div>
                 <?php endif; ?>

@@ -249,7 +249,7 @@ class CPT_Oferta_Academica {
             if ($open && $url !== '') {
                 echo '<a href="' . esc_url($url) . '" target="_blank" rel="noopener noreferrer">' . esc_html__('Ver portal ↗', 'flacso-uruguay') . '</a>';
             }
-            echo self::preinscription_action_button($cohorte->ID, $nonce, $open ? 'flacso_cerrar_preinscripcion_cohorte' : 'flacso_abrir_preinscripcion_cohorte', $open ? __('Cerrar', 'flacso-uruguay') : __('Abrir preinscripción', 'flacso-uruguay'), $open ? 'flacso-button-danger' : 'button-primary');
+            echo self::preinscription_action_button($cohorte->ID, $nonce, $open ? 'flacso_cerrar_preinscripcion_cohorte' : 'flacso_abrir_preinscripcion_cohorte', $open ? __('Cerrar', 'flacso-uruguay') : __('Abrir preinscripción', 'flacso-uruguay'), $open ? 'flacso-button-danger' : 'button-primary'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado.
             echo '</div>';
         }
         echo '<div class="flacso-current-instance__notice" role="status" aria-live="polite"></div></div>';

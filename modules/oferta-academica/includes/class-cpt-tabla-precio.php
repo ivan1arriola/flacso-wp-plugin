@@ -467,7 +467,7 @@ class CPT_Tabla_Precio {
         $type = isset($_POST['flacso_price_type'])
             ? sanitize_text_field(wp_unslash($_POST['flacso_price_type']))
             : '';
-        $scope = Tabla_Precio_Schema::sanitize_ambito(wp_unslash($_POST['flacso_price_ambito'] ?? ''));
+        $scope = Tabla_Precio_Schema::sanitize_ambito(sanitize_key(wp_unslash($_POST['flacso_price_ambito'] ?? '')));
         $note_text = isset($_POST['flacso_price_note_text'])
             ? sanitize_textarea_field(wp_unslash($_POST['flacso_price_note_text']))
             : '';
@@ -479,10 +479,12 @@ class CPT_Tabla_Precio {
             ? sanitize_text_field(wp_unslash($_POST['flacso_price_featured']))
             : '';
         $columns = Tabla_Precio_Schema::sanitize_columns(
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Tabla_Precio_Schema::sanitize_columns() sanea cada columna.
             isset($_POST['flacso_price_columns']) && is_array($_POST['flacso_price_columns']) ? wp_unslash($_POST['flacso_price_columns']) : []
         );
         $column_ids = array_flip(array_column($columns, 'id'));
         $raw_rows = isset($_POST['flacso_price_rows']) && is_array($_POST['flacso_price_rows'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Tabla_Precio_Schema::normalize_row() sanea cada fila.
             ? wp_unslash($_POST['flacso_price_rows'])
             : [];
 

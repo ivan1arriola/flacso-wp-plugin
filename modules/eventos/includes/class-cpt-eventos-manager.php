@@ -97,7 +97,7 @@ class CPT_Eventos_Manager {
             return;
         }
 
-        if (!isset($_POST['cpt_evento_nonce']) || !wp_verify_nonce($_POST['cpt_evento_nonce'], 'cpt_evento_save')) {
+        if (!isset($_POST['cpt_evento_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['cpt_evento_nonce'])), 'cpt_evento_save')) {
             return;
         }
 
@@ -105,11 +105,11 @@ class CPT_Eventos_Manager {
             return;
         }
 
-        update_post_meta($post_id, 'evento_inicio_fecha', sanitize_text_field($_POST['evento_inicio_fecha'] ?? ''));
-        update_post_meta($post_id, 'evento_inicio_hora', sanitize_text_field($_POST['evento_inicio_hora'] ?? ''));
-        update_post_meta($post_id, 'evento_fin_fecha', sanitize_text_field($_POST['evento_fin_fecha'] ?? ''));
-        update_post_meta($post_id, 'evento_fin_hora', sanitize_text_field($_POST['evento_fin_hora'] ?? ''));
-        update_post_meta($post_id, 'evento_display_title', sanitize_text_field($_POST['evento_display_title'] ?? ''));
+        update_post_meta($post_id, 'evento_inicio_fecha', sanitize_text_field(wp_unslash($_POST['evento_inicio_fecha'] ?? '')));
+        update_post_meta($post_id, 'evento_inicio_hora', sanitize_text_field(wp_unslash($_POST['evento_inicio_hora'] ?? '')));
+        update_post_meta($post_id, 'evento_fin_fecha', sanitize_text_field(wp_unslash($_POST['evento_fin_fecha'] ?? '')));
+        update_post_meta($post_id, 'evento_fin_hora', sanitize_text_field(wp_unslash($_POST['evento_fin_hora'] ?? '')));
+        update_post_meta($post_id, 'evento_display_title', sanitize_text_field(wp_unslash($_POST['evento_display_title'] ?? '')));
     }
 
     /**
@@ -117,7 +117,7 @@ class CPT_Eventos_Manager {
      */
     public function search_posts_ajax(): void {
         check_ajax_referer('flacso_buscar_posts_evento', 'nonce');
-        $q = isset($_POST['q']) ? sanitize_text_field($_POST['q']) : '';
+        $q = isset($_POST['q']) ? sanitize_text_field(wp_unslash($_POST['q'])) : '';
         if ($q === '') {
             wp_send_json_success([]);
         }
@@ -279,7 +279,7 @@ class CPT_Eventos_Manager {
 
             if ($faltan_dias !== null) {
                 if ($faltan_dias > 1) {
-                    echo '<p class="evento-tiempo">' . sprintf(esc_html__('Faltan %s días', 'flacso-uruguay'), $faltan_dias) . '</p>';
+                    echo '<p class="evento-tiempo">' . sprintf(esc_html__('Faltan %s días', 'flacso-uruguay'), (int) $faltan_dias) . '</p>';
                 } elseif ($faltan_dias === 1) {
                     echo '<p class="evento-tiempo">' . esc_html__('Mañana', 'flacso-uruguay') . '</p>';
                 } elseif ($faltan_dias === 0) {
@@ -536,12 +536,12 @@ class CPT_Eventos_Manager {
 
         echo '<div class="evento-visualizer-v2">';
         echo '<div class="evento-toolbar">';
-        echo '<span class="evento-chip is-primary">' . sprintf(esc_html__('En foco (en curso + 30 dias): %s', 'flacso-uruguay'), number_format_i18n(count($proximos_destacados))) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En curso: %s', 'flacso-uruguay'), number_format_i18n($count_en_curso)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En 7 dias: %s', 'flacso-uruguay'), number_format_i18n($count_7_dias)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('En 30 dias: %s', 'flacso-uruguay'), number_format_i18n($count_30_dias)) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('Mas adelante: %s', 'flacso-uruguay'), number_format_i18n(count($proximos_mas_adelante))) . '</span>';
-        echo '<span class="evento-chip">' . sprintf(esc_html__('Historico: %s', 'flacso-uruguay'), number_format_i18n(count($historicos))) . '</span>';
+        echo '<span class="evento-chip is-primary">' . sprintf(esc_html__('En foco (en curso + 30 dias): %s', 'flacso-uruguay'), esc_html(number_format_i18n(count($proximos_destacados)))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En curso: %s', 'flacso-uruguay'), esc_html(number_format_i18n($count_en_curso))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En 7 dias: %s', 'flacso-uruguay'), esc_html(number_format_i18n($count_7_dias))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('En 30 dias: %s', 'flacso-uruguay'), esc_html(number_format_i18n($count_30_dias))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('Mas adelante: %s', 'flacso-uruguay'), esc_html(number_format_i18n(count($proximos_mas_adelante)))) . '</span>';
+        echo '<span class="evento-chip">' . sprintf(esc_html__('Historico: %s', 'flacso-uruguay'), esc_html(number_format_i18n(count($historicos)))) . '</span>';
         echo '</div>';
 
         echo '<section class="evento-section">';
@@ -558,7 +558,7 @@ class CPT_Eventos_Manager {
         echo '</section>';
 
         echo '<details class="evento-historico">';
-        echo '<summary>' . sprintf(esc_html__('Ver mas adelante (%s)', 'flacso-uruguay'), number_format_i18n(count($proximos_mas_adelante))) . '</summary>';
+        echo '<summary>' . sprintf(esc_html__('Ver mas adelante (%s)', 'flacso-uruguay'), esc_html(number_format_i18n(count($proximos_mas_adelante)))) . '</summary>';
         if (empty($proximos_mas_adelante)) {
             echo '<p class="evento-empty">' . esc_html__('No hay eventos fuera de la ventana de 30 dias.', 'flacso-uruguay') . '</p>';
         } else {
@@ -571,7 +571,7 @@ class CPT_Eventos_Manager {
         echo '</details>';
 
         echo '<details class="evento-historico">';
-        echo '<summary>' . sprintf(esc_html__('Ver historico (%s)', 'flacso-uruguay'), number_format_i18n(count($historicos))) . '</summary>';
+        echo '<summary>' . sprintf(esc_html__('Ver historico (%s)', 'flacso-uruguay'), esc_html(number_format_i18n(count($historicos)))) . '</summary>';
         if (empty($historicos)) {
             echo '<p class="evento-empty">' . esc_html__('No hay eventos historicos para mostrar.', 'flacso-uruguay') . '</p>';
         } else {

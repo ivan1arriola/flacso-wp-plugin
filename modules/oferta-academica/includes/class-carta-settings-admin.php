@@ -42,7 +42,9 @@ final class FLACSO_Carta_Settings_Admin {
         }
         check_admin_referer(self::ACTION, self::NONCE);
 
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Carta_Settings::sanitize() limpia cada texto según su tipo.
         $values = isset($_POST['carta_textos']) && is_array($_POST['carta_textos']) ? wp_unslash($_POST['carta_textos']) : [];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Solo se comprueba si la clave está marcada.
         $resets = isset($_POST['carta_textos_reset']) && is_array($_POST['carta_textos_reset']) ? wp_unslash($_POST['carta_textos_reset']) : [];
 
         foreach (FLACSO_Carta_Settings::editable_keys() as $key) {

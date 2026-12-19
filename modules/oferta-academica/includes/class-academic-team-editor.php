@@ -306,8 +306,7 @@ final class FLACSO_Academic_Team_Editor {
             return;
         }
 
-        $raw_term = $_GET['term'] ?? '';
-        $term = is_string($raw_term) ? trim(sanitize_text_field(wp_unslash($raw_term))) : '';
+        $term = sanitize_text_field(wp_unslash($_GET['term'] ?? ''));
         if (strlen($term) < 2) {
             wp_send_json_success(['results' => [], 'more' => false]);
             return;
@@ -334,6 +333,7 @@ final class FLACSO_Academic_Team_Editor {
              LIMIT %d OFFSET %d",
             'docente', $like, $like, $per_page + 1, ($page - 1) * $per_page
         );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query ya pasó por $wpdb->prepare().
         $rows = $wpdb->get_results($query);
         if (!is_array($rows)) {
             wp_send_json_error(['message' => __('Error al buscar docentes.', 'flacso-uruguay')], 500);
@@ -791,10 +791,12 @@ final class FLACSO_Academic_Team_Editor {
     }
 
     public static function save_offer(int $post_id, WP_Post $post): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- can_save() verifica el nonce y el permiso.
         if (!self::can_save($post_id) || !isset($_POST['flacso_oferta_equipos']) || !is_array($_POST['flacso_oferta_equipos'])) {
             return;
         }
 
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_academic_team() sanea cada campo.
         $raw = wp_unslash($_POST['flacso_oferta_equipos']);
         $teams = self::sanitize_academic_team($raw);
 
@@ -806,15 +808,19 @@ final class FLACSO_Academic_Team_Editor {
 
         $clear_contact = isset($_POST['flacso_oferta_carta_clear'])
             && sanitize_text_field(wp_unslash($_POST['flacso_oferta_carta_clear'])) === '1';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
         FLACSO_Offer_Carta_Contact_Admin::sync_from_groups($post_id, $teams, $clear_contact);
     }
 
     public static function save_cohort(int $post_id, WP_Post $post): void {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- can_save() verifica el nonce y el permiso.
         if (!self::can_save($post_id) || !isset($_POST['flacso_cohorte_equipos']) || !is_array($_POST['flacso_cohorte_equipos'])) {
             return;
         }
 
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_teams() sanea cada campo.
         $raw = wp_unslash($_POST['flacso_cohorte_equipos']);
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
         $teams = FLACSO_Oferta_Academica::sanitize_teams($raw);
 
         if (!$teams) {

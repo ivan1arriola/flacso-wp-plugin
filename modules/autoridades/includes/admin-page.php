@@ -23,6 +23,15 @@ add_action('admin_menu', function () {
     );
 });
 
+// Select2 para buscar docentes en los selectores de la página.
+add_action('admin_enqueue_scripts', function ($hook) {
+    if (!str_ends_with((string) $hook, '_page_flacso-autoridades')) {
+        return;
+    }
+    wp_enqueue_style('flacso-select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css', [], '4.1.0-rc.0');
+    wp_enqueue_script('flacso-select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js', ['jquery'], '4.1.0-rc.0', false);
+});
+
 function flacso_autoridades_default_data() {
     return [
         'imagen_fondo' => 'https://flacso.edu.uy/wp-content/uploads/2024/12/IMG_20220914_151738883-scaled-e1733249869591.jpg',
@@ -168,8 +177,9 @@ function flacso_autoridades_admin_page() {
 
     if (
         isset($_POST['flacso_autoridades_nonce']) &&
-        wp_verify_nonce($_POST['flacso_autoridades_nonce'], 'guardar_flacso_autoridades')
+        wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['flacso_autoridades_nonce'])), 'guardar_flacso_autoridades')
     ) {
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo se sanea abajo.
         $direccion_post = wp_unslash($_POST['direccion'] ?? []);
         $data = [
             'imagen_fondo' => esc_url_raw(wp_unslash($_POST['imagen_fondo'] ?? '')),
@@ -186,6 +196,7 @@ function flacso_autoridades_admin_page() {
         ];
 
         if (!empty($_POST['secciones']) && is_array($_POST['secciones'])) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo se sanea en el bucle.
             foreach (wp_unslash($_POST['secciones']) as $seccion) {
                 $nueva_seccion = [
                     'titulo'            => sanitize_text_field($seccion['titulo'] ?? ''),
@@ -248,10 +259,6 @@ function flacso_autoridades_admin_page() {
         $opciones_docentes[$doc->ID] = $nombre;
     }
     ?>
-
-    <!-- Cargar Select2 desde CDN para una experiencia de búsqueda instantánea -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <div class="wrap flacso-admin-wrap">
         <div class="flacso-admin-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid #ccd0d4;">
@@ -469,7 +476,7 @@ function flacso_autoridades_admin_page() {
                             <?php foreach ($seccion['personas'] as $j => $persona): ?>
                                 <div class="persona-item <?php echo ($persona['docente_id'] > 0) ? 'has-docente' : ''; ?>" data-person-index="<?php echo esc_attr($j); ?>" style="border: 1px solid #ccd0d4; border-radius: 6px; padding: 20px; margin-bottom: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative;">
                                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
-                                        
+
                                         <!-- Selector Docente con Select2 -->
                                         <div>
                                             <label><strong><?php esc_html_e('Buscar y Vincular a Perfil', 'flacso-uruguay'); ?></strong></label><br>
@@ -851,12 +858,12 @@ function flacso_autoridades_admin_page() {
         from { opacity: 0; transform: translateY(4px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    
+
     /* UX Premium: Ocultar los campos manuales cuando se seleccionó un perfil de docente */
     .persona-item.has-docente .manual-field {
         display: none !important;
     }
-    
+
     .select2-container--default .select2-selection--single {
         height: 36px !important;
         border: 1px solid #ccd0d4 !important;
@@ -894,7 +901,7 @@ function flacso_autoridades_admin_page() {
         color: #fed222 !important;
         font-weight: bold !important;
     }
-    
+
     .flacso-admin-wrap input:focus,
     .flacso-admin-wrap textarea:focus {
         border-color: #1d3a72 !important;

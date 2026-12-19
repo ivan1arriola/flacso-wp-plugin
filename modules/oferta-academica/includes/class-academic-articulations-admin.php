@@ -229,6 +229,7 @@ final class FLACSO_Academic_Articulations_Admin {
             return;
         }
         $raw = isset($_POST['flacso_articulacion']) && is_array($_POST['flacso_articulacion'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Academic_Articulations::validate() sanea cada campo.
             ? wp_unslash($_POST['flacso_articulacion'])
             : [];
         $validated = FLACSO_Academic_Articulations::validate($raw);

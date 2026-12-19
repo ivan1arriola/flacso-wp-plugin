@@ -732,7 +732,7 @@ final class FLACSO_Cohorte {
     }
 
     public static function save_post_data(int $post_id, $post): void {
-        if (!isset($_POST['cohorte_nonce']) || !wp_verify_nonce($_POST['cohorte_nonce'], 'save_cohorte_meta')) {
+        if (!isset($_POST['cohorte_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['cohorte_nonce'])), 'save_cohorte_meta')) {
             return;
         }
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -751,14 +751,14 @@ final class FLACSO_Cohorte {
             update_post_meta($post_id, 'numero', absint($_POST['numero']));
         }
         if (isset($_POST['estado'])) {
-            update_post_meta($post_id, 'estado', self::sanitize_state($_POST['estado']));
+            update_post_meta($post_id, 'estado', self::sanitize_state(sanitize_text_field(wp_unslash($_POST['estado']))));
         }
         if (isset($_POST['precision_fecha_inicio'])) {
-            update_post_meta($post_id, 'precision_fecha_inicio', self::sanitize_precision($_POST['precision_fecha_inicio']));
+            update_post_meta($post_id, 'precision_fecha_inicio', self::sanitize_precision(sanitize_text_field(wp_unslash($_POST['precision_fecha_inicio']))));
         }
 
-        $anio_inicio = isset($_POST['anio_inicio']) ? self::sanitize_year($_POST['anio_inicio']) : 0;
-        $fecha_inicio = isset($_POST['fecha_inicio']) ? self::sanitize_date($_POST['fecha_inicio']) : '';
+        $anio_inicio = isset($_POST['anio_inicio']) ? self::sanitize_year(absint($_POST['anio_inicio'])) : 0;
+        $fecha_inicio = isset($_POST['fecha_inicio']) ? self::sanitize_date(sanitize_text_field(wp_unslash($_POST['fecha_inicio']))) : '';
 
         if ($anio_inicio === 0 && $fecha_inicio !== '') {
             $anio_inicio = (int) substr($fecha_inicio, 0, 4);
@@ -780,6 +780,7 @@ final class FLACSO_Cohorte {
         ];
         foreach ($typed_fields as $key => $sanitizer) {
             if (isset($_POST[$key])) {
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo usa la función declarada en $typed_fields.
                 self::update_or_delete_meta($post_id, $key, call_user_func($sanitizer, wp_unslash($_POST[$key])));
             }
         }

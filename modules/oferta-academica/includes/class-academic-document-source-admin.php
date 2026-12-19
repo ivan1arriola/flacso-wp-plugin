@@ -341,6 +341,7 @@ final class FLACSO_Academic_Document_Source_Admin {
         }
 
         $payload = isset($_POST['flacso_document_source']) && is_array($_POST['flacso_document_source'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Abajo solo se usan mode y attachment_id, saneados uno por uno.
             ? wp_unslash($_POST['flacso_document_source'])
             : [];
         $source = isset($payload[$payload_key]) && is_array($payload[$payload_key]) ? $payload[$payload_key] : [];

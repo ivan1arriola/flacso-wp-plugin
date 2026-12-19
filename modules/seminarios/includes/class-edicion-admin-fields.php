@@ -237,7 +237,7 @@ final class FLACSO_Edicion_Admin_Fields {
     }
 
     public static function save(int $post_id, $post): void {
-        if (!isset($_POST['edicion_admin_fields_nonce']) || !wp_verify_nonce($_POST['edicion_admin_fields_nonce'], 'save_edicion_admin_fields')) {
+        if (!isset($_POST['edicion_admin_fields_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['edicion_admin_fields_nonce'])), 'save_edicion_admin_fields')) {
             return;
         }
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -248,22 +248,23 @@ final class FLACSO_Edicion_Admin_Fields {
         }
 
         $docentes = isset($_POST['flacso_docentes']) && is_array($_POST['flacso_docentes'])
-            ? FLACSO_Seminario::sanitize_ids(wp_unslash($_POST['flacso_docentes']))
+            ? FLACSO_Seminario::sanitize_ids(array_map('absint', wp_unslash($_POST['flacso_docentes'])))
             : [];
         update_post_meta($post_id, 'docentes', $docentes);
 
         $coordinacion = isset($_POST['flacso_coordinacion']) && is_array($_POST['flacso_coordinacion'])
-            ? FLACSO_Seminario::sanitize_ids(wp_unslash($_POST['flacso_coordinacion']))
+            ? FLACSO_Seminario::sanitize_ids(array_map('absint', wp_unslash($_POST['flacso_coordinacion'])))
             : [];
         // Solo coordina quien integra el equipo de la edición.
         self::save_optional($post_id, 'coordinacion_academica', array_values(array_intersect($coordinacion, $docentes)));
 
         foreach (['fecha_cierre_inscripcion', 'fecha_descuento_anticipado'] as $field) {
-            self::save_optional($post_id, $field, FLACSO_Edicion::sanitize_date(wp_unslash($_POST[$field] ?? '')));
+            self::save_optional($post_id, $field, FLACSO_Edicion::sanitize_date(sanitize_text_field(wp_unslash($_POST[$field] ?? ''))));
         }
         self::save_optional($post_id, 'requisitos_ingreso', trim(wp_kses_post(wp_unslash((string) ($_POST['requisitos_ingreso'] ?? '')))));
 
         $encuentros = isset($_POST['encuentros_sincronicos']) && is_array($_POST['encuentros_sincronicos'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_meetings() sanea cada encuentro.
             ? FLACSO_Edicion::sanitize_meetings(wp_unslash($_POST['encuentros_sincronicos']))
             : [];
         update_post_meta($post_id, 'encuentros_sincronicos', $encuentros);

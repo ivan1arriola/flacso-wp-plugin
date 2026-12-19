@@ -247,6 +247,7 @@ final class FLACSO_Seminario_Admin_Fields {
         }
 
         $raw = isset($_POST['flacso_seminario']) && is_array($_POST['flacso_seminario'])
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo se sanea al guardarlo.
             ? wp_unslash($_POST['flacso_seminario'])
             : [];
 

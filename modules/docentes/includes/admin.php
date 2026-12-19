@@ -39,12 +39,12 @@ class Docente_List_Table extends WP_List_Table {
             case 'thumbnail':
                 $thumbnail = get_the_post_thumbnail($item->ID, [60, 60]);
                 return $thumbnail ?: '<div style="width:60px;height:60px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;border-radius:4px;">&#128100;</div>';
-            
-            case 'prefijo_abrev': 
+
+            case 'prefijo_abrev':
                 $prefijo = get_post_meta($item->ID, 'prefijo_abrev', true);
                 return $prefijo ? esc_html($prefijo) : '<span style="color:#ccc;">&mdash;</span>';
-            
-            case 'nombre_completo': 
+
+            case 'nombre_completo':
                 $nombre_completo = dp_nombre_completo($item->ID);
                 $actions = [
                     'edit' => sprintf('<a href="%s">%s</a>', get_edit_post_link($item->ID), 'Editar'),
@@ -53,13 +53,13 @@ class Docente_List_Table extends WP_List_Table {
                     'view' => sprintf('<a href="%s">%s</a>', get_permalink($item->ID), 'Ver')
                 ];
                 return '<strong>' . esc_html($nombre_completo) . '</strong>' . $this->row_actions($actions);
-            
+
             case 'actions':
                 return sprintf(
                     '<button type="button" class="button button-small quick-edit-docente" data-id="%d">Edición Rápida</button>',
                     $item->ID
                 );
-            
+
             default: return '';
         }
     }
@@ -74,8 +74,8 @@ class Docente_List_Table extends WP_List_Table {
     function prepare_items(){
         $per_page = 20;
         $current_page = $this->get_pagenum();
-        $orderby = isset($_REQUEST['orderby']) ? $_REQUEST['orderby'] : 'title';
-        $order = isset($_REQUEST['order']) ? $_REQUEST['order'] : 'ASC';
+        $orderby = sanitize_key(wp_unslash($_REQUEST['orderby'] ?? 'title'));
+        $order = sanitize_key(wp_unslash($_REQUEST['order'] ?? 'ASC'));
 
         $args = [
             'post_type' => 'docente',
@@ -85,7 +85,7 @@ class Docente_List_Table extends WP_List_Table {
         ];
 
         if (!empty($_GET['s'])) {
-            $args['s'] = $_GET['s'];
+            $args['s'] = sanitize_text_field(wp_unslash($_GET['s']));
         }
 
         switch($orderby){
@@ -151,7 +151,7 @@ add_action('admin_menu', function(){
 }, 9);
 
 function docentes_dashboard_page(){
-    if (!current_user_can('edit_posts')) wp_die(__('No tienes permisos suficientes.', 'flacso-uruguay'));
+    if (!current_user_can('edit_posts')) wp_die(esc_html__('No tienes permisos suficientes.', 'flacso-uruguay'));
     dp_docentes_admin_shared_styles();
     $notice_slug = 'dp_docentes_dashboard';
 
@@ -160,7 +160,7 @@ function docentes_dashboard_page(){
         $prefijo = sanitize_text_field(wp_unslash($_POST['dp_docente_prefijo'] ?? ''));
         $nombre = sanitize_text_field(wp_unslash($_POST['dp_docente_nombre'] ?? ''));
         $apellido = sanitize_text_field(wp_unslash($_POST['dp_docente_apellido'] ?? ''));
-        
+
         if (!$nombre || !$apellido) {
             add_settings_error($notice_slug, 'missing', 'Nombre y apellido requeridos.', 'error');
         } else {

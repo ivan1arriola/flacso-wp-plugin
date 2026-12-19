@@ -174,7 +174,7 @@ add_shortcode('flacso_autoridades', function () {
         <div class="flacso-autoridades-panels">
             <div id="flacso-tabpanel-direccion" class="flacso-tab-panel active" role="tabpanel" aria-labelledby="flacso-tab-direccion">
                 <div class="flacso-direccion-hero-grid">
-                    <?php echo $render_autoridad_card($data['direccion']); ?>
+                    <?php echo $render_autoridad_card($data['direccion']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo. ?>
                 </div>
             </div>
 
@@ -188,11 +188,11 @@ add_shortcode('flacso_autoridades', function () {
                     <div class="flacso-autoridades-grid">
                         <?php 
                         if (!empty($seccion['incluir_direccion'])) {
-                            echo $render_autoridad_card($data['direccion']);
+                            echo $render_autoridad_card($data['direccion']); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo.
                         }
 
                         foreach ($seccion['personas'] as $persona) {
-                            echo $render_autoridad_card($persona);
+                            echo $render_autoridad_card($persona); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML ya escapado al armarlo.
                         }
                         ?>
                     </div>

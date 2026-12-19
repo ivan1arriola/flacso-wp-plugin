@@ -81,7 +81,7 @@ class CPT_Docente {
 
     public static function fix_equipo_request(array $query_vars): array {
         if (isset($_SERVER['REQUEST_URI'])) {
-            $path = trim((string) wp_parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $path = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH), '/');
             if ($path === 'equipo/docentes' || $path === 'docentes') {
                 unset($query_vars['docente'], $query_vars['name']);
                 $query_vars['post_type'] = self::POST_TYPE;
@@ -118,7 +118,7 @@ class CPT_Docente {
     public static function handle_template_redirect(): void {
         $view = get_query_var('flacso_equipo_view');
         if (!$view && isset($_SERVER['REQUEST_URI'])) {
-            $path = trim((string) wp_parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $path = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH), '/');
             if ($path === 'equipo/docentes' || $path === 'docentes') {
                 $view = 'docentes';
                 set_query_var('flacso_equipo_view', 'docentes');
@@ -146,7 +146,7 @@ class CPT_Docente {
     public static function handle_template_routing($template) {
         $view = get_query_var('flacso_equipo_view');
         if (!$view && isset($_SERVER['REQUEST_URI'])) {
-            $path = trim((string) wp_parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $path = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH), '/');
             if ($path === 'equipo/docentes' || $path === 'docentes') {
                 $view = 'docentes';
             } elseif ($path === 'equipo/administrativo') {
@@ -176,7 +176,7 @@ class CPT_Docente {
     public static function filter_document_title(string $title): string {
         $view = get_query_var('flacso_equipo_view');
         if (!$view && isset($_SERVER['REQUEST_URI'])) {
-            $path = trim((string) wp_parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
+            $path = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH), '/');
             if ($path === 'equipo/docentes' || $path === 'docentes') {
                 $view = 'docentes';
             } elseif ($path === 'equipo/administrativo') {

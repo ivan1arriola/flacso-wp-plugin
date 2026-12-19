@@ -10,8 +10,11 @@ if (!function_exists('flacso_view_pdf')) {
             ob_end_clean();
         }
 
-        $src_b64 = isset($_GET['src']) ? (string) $_GET['src'] : '';
-        $fn_b64  = isset($_GET['fn']) ? (string) $_GET['fn'] : '';
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Base64: sanitize_text_field juntaría los espacios que vienen de los «+». Se valida al decodificar.
+        $src_b64 = (string) wp_unslash($_GET['src'] ?? '');
+        $fn_b64  = (string) wp_unslash($_GET['fn'] ?? '');
+
+        // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
         // Asegurarse de que los espacios convertidos por + en query strings vuelvan a ser +.
         $src_b64 = str_replace(' ', '+', $src_b64);
@@ -390,7 +393,7 @@ if (!function_exists('flacso_serve_pdf_file')) {
         }
 
         if (isset($_SERVER['HTTP_RANGE'])) {
-            $range_header = (string) $_SERVER['HTTP_RANGE'];
+            $range_header = sanitize_text_field(wp_unslash($_SERVER['HTTP_RANGE']));
             $range        = strpos($range_header, '=') !== false ? explode('=', $range_header, 2)[1] : '';
 
             if (strpos($range, ',') !== false) {
@@ -423,6 +426,7 @@ if (!function_exists('flacso_serve_pdf_file')) {
                 if (ftell($fp) + $buf > $end) {
                     $buf = $end - ftell($fp) + 1;
                 }
+                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido binario del PDF.
                 echo fread($fp, $buf);
                 if (ob_get_level() > 0) {
                     ob_flush();
@@ -435,6 +439,7 @@ if (!function_exists('flacso_serve_pdf_file')) {
 
         header("Content-Length: $size");
         while (!feof($fp)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Contenido binario del PDF.
             echo fread($fp, 8192);
             if (ob_get_level() > 0) {
                 ob_flush();

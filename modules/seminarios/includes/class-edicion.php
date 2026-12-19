@@ -488,7 +488,7 @@ final class FLACSO_Edicion {
     }
 
     public static function save_post_data(int $post_id, $post): void {
-        if (!isset($_POST['edicion_nonce']) || !wp_verify_nonce($_POST['edicion_nonce'], 'save_edicion_meta')) {
+        if (!isset($_POST['edicion_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['edicion_nonce'])), 'save_edicion_meta')) {
             return;
         }
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -502,23 +502,23 @@ final class FLACSO_Edicion {
             }
         }
         if (isset($_POST['estado'])) {
-            update_post_meta($post_id, 'estado', self::sanitize_state($_POST['estado']));
+            update_post_meta($post_id, 'estado', self::sanitize_state(sanitize_text_field(wp_unslash($_POST['estado']))));
         }
         if (isset($_POST['modalidad'])) {
-            update_post_meta($post_id, 'modalidad', FLACSO_Cohorte::sanitize_modality(wp_unslash($_POST['modalidad'])));
+            update_post_meta($post_id, 'modalidad', FLACSO_Cohorte::sanitize_modality(sanitize_text_field(wp_unslash($_POST['modalidad']))));
         }
         if (isset($_POST['tabla_precio_id'])) {
             update_post_meta($post_id, 'tabla_precio_id', absint($_POST['tabla_precio_id']));
         }
         update_post_meta($post_id, 'es_gratuito', isset($_POST['es_gratuito']) ? 1 : 0);
         if (isset($_POST['fecha_inicio'])) {
-            update_post_meta($post_id, 'fecha_inicio', self::sanitize_date($_POST['fecha_inicio']));
+            update_post_meta($post_id, 'fecha_inicio', self::sanitize_date(sanitize_text_field(wp_unslash($_POST['fecha_inicio']))));
         }
         if (isset($_POST['fecha_fin'])) {
-            update_post_meta($post_id, 'fecha_fin', self::sanitize_date($_POST['fecha_fin']));
+            update_post_meta($post_id, 'fecha_fin', self::sanitize_date(sanitize_text_field(wp_unslash($_POST['fecha_fin']))));
         }
         if (isset($_POST['link_preinscripcion'])) {
-            update_post_meta($post_id, 'link_preinscripcion', self::sanitize_registration_url($_POST['link_preinscripcion']));
+            update_post_meta($post_id, 'link_preinscripcion', self::sanitize_registration_url(esc_url_raw(wp_unslash($_POST['link_preinscripcion']))));
         }
 
         self::sync_title($post_id);

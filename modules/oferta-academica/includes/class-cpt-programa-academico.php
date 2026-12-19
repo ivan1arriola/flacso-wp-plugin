@@ -345,7 +345,7 @@ final class FLACSO_Programa_Academico {
     }
 
     public static function save_post_data(int $post_id, $post): void {
-        if (!isset($_POST['programa_nonce']) || !wp_verify_nonce($_POST['programa_nonce'], 'save_programa_meta')) {
+        if (!isset($_POST['programa_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['programa_nonce'])), 'save_programa_meta')) {
             return;
         }
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
@@ -353,16 +353,17 @@ final class FLACSO_Programa_Academico {
         }
 
         if (isset($_POST['correo'])) {
-            update_post_meta($post_id, 'correo', sanitize_email($_POST['correo']));
+            update_post_meta($post_id, 'correo', sanitize_email(wp_unslash($_POST['correo'])));
         }
         if (isset($_POST['orden'])) {
             update_post_meta($post_id, 'orden', absint($_POST['orden']));
         }
         if (isset($_POST['presentacion'])) {
-            update_post_meta($post_id, 'presentacion', wp_kses_post($_POST['presentacion']));
+            update_post_meta($post_id, 'presentacion', wp_kses_post(wp_unslash($_POST['presentacion'])));
         }
         if (isset($_POST['coordinacion'])) {
-            update_post_meta($post_id, 'coordinacion', self::sanitize_coordination($_POST['coordinacion']));
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_coordination() sanea cada campo.
+            update_post_meta($post_id, 'coordinacion', self::sanitize_coordination(wp_unslash($_POST['coordinacion'])));
         }
     }
 
@@ -386,20 +387,20 @@ final class FLACSO_Programa_Academico {
                     $names = [];
                     foreach ($coordinacion as $c) {
                         $name = !empty($c['nombre']) ? $c['nombre'] : ($c['docente_id'] ? get_the_title($c['docente_id']) : '');
-                        if ($name) $names[] = esc_html($name);
+                        if ($name) $names[] = $name;
                     }
-                    echo !empty($names) ? implode(', ', $names) : '—';
+                    echo esc_html(!empty($names) ? implode(', ', $names) : '—');
                 } else {
                     echo '<span style="color:#94a3b8;">—</span>';
                 }
                 break;
             case 'ofertas':
                 $count = count(get_posts(['post_type' => 'oferta-academica', 'meta_key' => 'programa_academico_id', 'meta_value' => $post_id, 'posts_per_page' => -1, 'fields' => 'ids']));
-                echo sprintf('<strong>%d</strong> ofertas', $count);
+                printf('<strong>%d</strong> ofertas', (int) $count);
                 break;
             case 'seminarios':
                 $count = count(get_posts(['post_type' => 'seminario', 'meta_key' => 'programa_academico_id', 'meta_value' => $post_id, 'posts_per_page' => -1, 'fields' => 'ids']));
-                echo sprintf('<strong>%d</strong> seminarios', $count);
+                printf('<strong>%d</strong> seminarios', (int) $count);
                 break;
             case 'correo':
                 $correo = (string) get_post_meta($post_id, 'correo', true);

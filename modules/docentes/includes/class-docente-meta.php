@@ -267,10 +267,9 @@ class Docente_Meta {
         }
 
         // Roles asignables
-        $raw_roles = isset($_POST['roles']) && is_array($_POST['roles']) ? wp_unslash($_POST['roles']) : [];
+        $raw_roles = isset($_POST['roles']) && is_array($_POST['roles']) ? array_map('sanitize_key', wp_unslash($_POST['roles'])) : [];
         $clean_roles = [];
-        foreach ($raw_roles as $r) {
-            $r_key = sanitize_key((string) $r);
+        foreach ($raw_roles as $r_key) {
             if (in_array($r_key, [self::ROLE_DOCENTE, self::ROLE_ADMINISTRATIVO], true)) {
                 $clean_roles[] = $r_key;
             }
@@ -282,6 +281,7 @@ class Docente_Meta {
 
         // Redes sociales
         if (array_key_exists('docente_redes', $_POST)) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- La etiqueta y la URL se sanean en el bucle.
             $redes_raw = (array) wp_unslash($_POST['docente_redes']);
             $redes_clean = [];
             foreach ($redes_raw as $red) {
@@ -308,7 +308,7 @@ class Docente_Meta {
         foreach ($campos as $campo) {
             if (isset($_GET['missing_'.$campo])) {
                 echo '<div class="notice notice-error is-dismissible">
-                        <p>❌ El campo <strong>'.$campo.'</strong> es obligatorio.</p>
+                        <p>❌ El campo <strong>'.esc_html($campo).'</strong> es obligatorio.</p>
                       </div>';
             }
         }

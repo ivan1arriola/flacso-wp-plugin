@@ -209,7 +209,7 @@ final class FLACSO_Oferta_Admin_Fields {
             </div>
             <div class="flacso-oferta-titulacion-preview">
                 <strong><?php esc_html_e('Así se va a ver en la página', 'flacso-uruguay'); ?></strong>
-                <?php echo FLACSO_Oferta_Academica::titulacion_html($post->ID); // Ya escapado. ?>
+                <?php echo FLACSO_Oferta_Academica::titulacion_html($post->ID); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- La función devuelve HTML ya escapado. ?>
                 <p class="description"><?php esc_html_e('La vista previa se actualiza al guardar.', 'flacso-uruguay'); ?></p>
             </div>
             <input type="checkbox" id="flacso_oferta_titulacion_manual" name="flacso_oferta[titulacion_manual]" value="1" <?php checked(rest_sanitize_boolean(self::meta($post->ID, 'titulacion_manual', false))); ?>>
@@ -480,7 +480,9 @@ final class FLACSO_Oferta_Admin_Fields {
             return;
         }
 
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada campo usa la función declarada en $sanitizers.
         $data = isset($_POST['flacso_oferta']) && is_array($_POST['flacso_oferta']) ? wp_unslash($_POST['flacso_oferta']) : [];
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Cada elemento pasa por sanitize_text_field más abajo.
         $lists = isset($_POST['flacso_oferta_lists']) && is_array($_POST['flacso_oferta_lists']) ? wp_unslash($_POST['flacso_oferta_lists']) : [];
 
         $sanitizers = [
@@ -568,6 +570,7 @@ final class FLACSO_Oferta_Admin_Fields {
         // Sin campo enviado (p. ej. integraciones previas), no borrar la relación.
         if (isset($_POST['flacso_oferta_titulos_intermedios']) || isset($_POST['flacso_oferta_titulos_intermedios_present'])) {
             $raw_titles = isset($_POST['flacso_oferta_titulos_intermedios']) && is_array($_POST['flacso_oferta_titulos_intermedios'])
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_intermediate_titles() sanea cada título.
                 ? wp_unslash($_POST['flacso_oferta_titulos_intermedios'])
                 : [];
             $intermediate = FLACSO_Oferta_Academica::sanitize_intermediate_titles($raw_titles, $post_id);
