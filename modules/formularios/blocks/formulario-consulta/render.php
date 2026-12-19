@@ -7,5 +7,3 @@ if ( function_exists( 'fc_render_form' ) ) {
 } else {
     echo '<div class="notice notice-error">' . esc_html__( 'El formulario no está disponible.', 'flacso-flacso-formulario-consultas' ) . '</div>';
 }
-
-

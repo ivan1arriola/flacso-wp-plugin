@@ -424,7 +424,7 @@ if (!function_exists('flacso_section_eventos_render')) {
                     $range .= ' a ' . $hora_legible;
                 }
 
-                
+
                 $duration_label = '';
                 if ($fin_dt_filter) {
                     $diff_secs = max(0, $fin_dt_filter->getTimestamp() - $inicio_dt->getTimestamp());
