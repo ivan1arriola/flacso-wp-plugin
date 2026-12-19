@@ -294,7 +294,7 @@ class FLACSO_Mautic_Client {
     /**
      * Obtiene las etiquetas actualmente asociadas a un contacto.
      *
-     * @return array{ok: bool, status: string, http_code: int, error: ?string, tags: array}
+     * @return array{ok: bool, status: string, http_code: int, error: ?string, tags?: array, data?: array}
      */
     public static function get_contact_tags(int $contact_id): array {
         if ($contact_id <= 0) {
@@ -1014,11 +1014,11 @@ class FLACSO_Mautic_Client {
     }
 
     /**
-     * Ejecuta una operación de contacto/campaña y normaliza su resultado.
+     * Envía por Mautic el aviso interno de una consulta general.
      *
-     * @param string $endpoint Ruta relativa de la API Mautic.
-     * @param string $method Método HTTP.
-     * @param array|null $payload Cuerpo JSON, o null si la operación no lo requiere.
+     * @param array $inquiry Datos de la consulta.
+     * @param string $recipient_email Casilla institucional que recibe el aviso.
+     * @param string $subject Asunto; vacío usa el predeterminado.
      * @return array{ok: bool, status: string, http_code: int, error: ?string, data: array}
      */
     public static function send_general_inquiry_notification(array $inquiry, string $recipient_email = 'inscripciones@flacso.edu.uy', string $subject = ''): array {

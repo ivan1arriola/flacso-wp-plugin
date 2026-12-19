@@ -68,7 +68,9 @@ class FLACSO_Telegram_Manager {
         add_filter('flacso_telegram_send_message', [$this, 'send_message'], 10, 3);
         
         // Hook para enviar mensaje de prueba
-        add_action('flacso_telegram_send_test', [$this, 'send_test_message'], 10, 1);
+        add_action('flacso_telegram_send_test', function ($chat_id = null): void {
+            $this->send_test_message($chat_id);
+        }, 10, 1);
         
         // Hook para obtener configuración
         add_filter('flacso_telegram_get_settings', [$this, 'get_settings']);

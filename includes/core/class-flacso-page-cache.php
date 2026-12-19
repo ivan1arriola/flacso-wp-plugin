@@ -73,7 +73,11 @@ final class FLACSO_Page_Cache {
         }
         // Una sola purga por request, al final: guardar la carta actualiza decenas de opciones.
         self::$pending = true;
-        add_action('shutdown', [self::class, 'purge']);
+        add_action('shutdown', [self::class, 'purge_on_shutdown']);
+    }
+
+    public static function purge_on_shutdown(): void {
+        self::purge();
     }
 
     public static function purge(): bool {

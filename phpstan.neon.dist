@@ -1,16 +1,17 @@
 parameters:
   level: 3
+  phpVersion: 80300
+  bootstrapFiles:
+    - dev/phpstan-bootstrap.php
   paths:
     - flacso-uruguay.php
     - includes
     - modules
   excludePaths:
-    - vendor
+    - vendor (?)
     - tests
     - build
   scanDirectories:
     - includes
     - modules
   treatPhpDocTypesAsCertain: false
-includes:
-  - phpstan-baseline.neon

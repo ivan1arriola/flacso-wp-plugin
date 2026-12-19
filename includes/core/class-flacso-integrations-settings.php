@@ -247,10 +247,6 @@ class FLACSO_Integrations_Settings {
     }
 
     public static function is_mailjet_configured(): bool {
-        if (class_exists('FLACSO_Mail_Settings') && method_exists('FLACSO_Mail_Settings', 'is_mailing_ready')) {
-            return FLACSO_Mail_Settings::is_mailing_ready();
-        }
-
         $settings = self::get_mailjet_settings();
         return $settings['api_key'] !== ''
             && $settings['secret_key'] !== ''
@@ -258,10 +254,6 @@ class FLACSO_Integrations_Settings {
     }
 
     public static function get_mailjet_contact_lists(bool $force_refresh = false): array {
-        if (class_exists('FLACSO_Mail_Settings') && method_exists('FLACSO_Mail_Settings', 'get_contact_lists')) {
-            return FLACSO_Mail_Settings::get_contact_lists($force_refresh);
-        }
-
         $settings = self::get_mailjet_settings();
         if ($settings['api_key'] === '' || $settings['secret_key'] === '') {
             return [];
@@ -1278,32 +1270,6 @@ class FLACSO_Integrations_Settings {
         <?php
     }
 
-    private static function render_ofertas_card(): void {
-        ?>
-        <section class="flacso-integrations-card card-ofertas">
-            <div class="flacso-card-header">
-                <div class="flacso-card-icon-title">
-                    <span class="flacso-card-icon">🎓</span>
-                    <h2><?php esc_html_e('Ofertas académicas', 'flacso-uruguay'); ?></h2>
-                </div>
-                <p class="flacso-integrations-lead"><?php esc_html_e('Ajustes globales compartidos por todas las cartas y páginas de oferta académica.', 'flacso-uruguay'); ?></p>
-            </div>
-
-            <div class="flacso-card-body">
-                <?php
-                self::render_input_field(
-                    self::OPTION_CARTA_CTA_TITULO_DEFAULT,
-                    __('Título CTA final de la carta', 'flacso-uruguay'),
-                    'text',
-                    'Comenzá el año cursando un posgrado en FLACSO Uruguay',
-                    __('Se usa en el bloque final de la carta/preinscripción para todas las ofertas académicas.', 'flacso-uruguay')
-                );
-                ?>
-            </div>
-        </section>
-        <?php
-    }
-
     private static function render_meta_card(bool $include_test_box = true, string $redirect_url = ''): void {
         $meta = self::get_meta_settings();
         $redirect_url = $redirect_url !== '' ? $redirect_url : self::get_meta_page_url();
@@ -1602,32 +1568,6 @@ class FLACSO_Integrations_Settings {
             </div>
 
             <span class="flacso-integrations-note"><?php esc_html_e('Flujo distinto al bloque “Solicitud de Información”', 'flacso-uruguay'); ?></span>
-        </section>
-        <?php
-    }
-
-    private static function render_preinscripciones_card(): void {
-        ?>
-        <section class="flacso-integrations-card card-preinscripciones">
-            <div class="flacso-card-header">
-                <div class="flacso-card-icon-title">
-                    <span class="flacso-card-icon">📝</span>
-                    <h2><?php esc_html_e('Preinscripciones', 'flacso-uruguay'); ?></h2>
-                </div>
-                <p class="flacso-integrations-lead"><?php esc_html_e('Ajustes de las preinscripciones académicas.', 'flacso-uruguay'); ?></p>
-            </div>
-
-            <div class="flacso-card-body">
-                <?php
-                self::render_input_field(
-                    self::OPTION_SEMINARIOS_DIAS_CIERRE_POST_INICIO,
-                    __('Días para cierre de inscripción tras inicio de seminario', 'flacso-uruguay'),
-                    'number',
-                    '10',
-                    __('Las inscripciones a seminarios permanecen abiertas hasta N días posteriores a la fecha de inicio (por defecto 10 días).', 'flacso-uruguay')
-                );
-                ?>
-            </div>
         </section>
         <?php
     }

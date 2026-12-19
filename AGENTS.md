@@ -257,6 +257,6 @@ Ejecuta la suite completa:
 ## Herramientas de calidad (PHP)
 
 - Instalar: `composer install` (solo desarrollo; `vendor/` no se versiona).
-- `composer phpstan`: análisis estático nivel 3. El código viejo está congelado en `phpstan-baseline.neon`; no agregar errores nuevos. En Windows, si la ruta tiene tildes (p. ej. `Iván`), PHPStan falla en sus procesos paralelos: correrlo desde la ruta corta (`cmd /c "cd /d <ruta 8.3> && php vendorin\phpstan analyse"`).
+- `composer phpstan`: análisis estático nivel 3. No hay lista de excepciones: todo error se corrige. Las constantes y clases externas que la herramienta no ve se declaran en `dev/phpstan-bootstrap.php`. En Windows, si la ruta tiene tildes (p. ej. `Iván`), PHPStan falla en sus procesos paralelos: correrlo desde la ruta corta (`cmd /c "cd /d <ruta 8.3> && php vendorin\phpstan analyse"`).
 - `composer phpcs`: seguridad (escapado, nonces, SQL) y compatibilidad PHP 8.3+. En CI bloquea en archivos PHP nuevos e informa en los modificados.
 - Activar el hook local: `git config core.hooksPath .githooks`.

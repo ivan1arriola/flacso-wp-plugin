@@ -44,7 +44,9 @@ class FLACSO_Inquiry_Followup_Service {
      */
     public static function init(): void {
         if (function_exists('add_action')) {
-            add_action(self::CRON_HOOK, [self::class, 'run_followup_cycle']);
+            add_action(self::CRON_HOOK, static function (): void {
+                self::run_followup_cycle();
+            });
         }
 
         if (function_exists('wp_next_scheduled') && !wp_next_scheduled(self::CRON_HOOK)) {
