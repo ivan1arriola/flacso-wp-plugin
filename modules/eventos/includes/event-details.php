@@ -156,10 +156,14 @@ add_action('admin_notices', static function (): void {
     }
 });
 
-/** Datos de inicio/fin como DateTimeImmutable (fin = inicio si falta). */
+/** Datos de inicio/fin como DateTimeImmutable (fin = inicio si falta); null sin inicio. */
 function flacso_eventos_get_range(int $event_id): ?array {
+    $start_raw = (string) get_post_meta($event_id, '_charla_inicio', true);
+    if ($start_raw === '') {
+        return null; // DateTimeImmutable('') sería la hora actual.
+    }
     try {
-        $start = new DateTimeImmutable((string) get_post_meta($event_id, '_charla_inicio', true));
+        $start = new DateTimeImmutable($start_raw);
         $end_raw = (string) get_post_meta($event_id, '_charla_fin', true);
         return [$start, $end_raw !== '' ? new DateTimeImmutable($end_raw) : $start];
     } catch (Exception $e) {
