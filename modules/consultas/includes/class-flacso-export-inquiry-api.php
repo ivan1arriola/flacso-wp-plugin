@@ -4,6 +4,10 @@
  *
  * Requiere en wp-config.php las constantes FLACSO_EXPORT_API_TOKEN y
  * FLACSO_EXPORT_HASH_KEY (32 caracteres o más cada una).
+ *
+ * Correos internos (del equipo): cada consulta lleva «internal» y con excludeInternal=1 no se cuentan.
+ * Opcionales, listas separadas por comas: FLACSO_EXPORT_INTERNAL_DOMAINS (dominios exactos, por defecto
+ * flacso.edu.uy) y FLACSO_EXPORT_INTERNAL_EMAILS (direcciones sueltas).
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -36,7 +40,8 @@ final class FLACSO_Export_Inquiry_API {
     }
 
     public static function register_routes(): void {
-        foreach (['/export/consultas' => 'index', '/export/consultas/resumen' => 'summary'] as $route => $callback) {
+        $routes = ['/export/consultas' => 'index', '/export/consultas/resumen' => 'summary', '/export/cambios-medicion' => 'changes'];
+        foreach ($routes as $route => $callback) {
             register_rest_route(self::NAMESPACE, $route, [
                 'methods' => WP_REST_Server::READABLE,
                 'callback' => [self::class, $callback],
@@ -58,6 +63,15 @@ final class FLACSO_Export_Inquiry_API {
             return new WP_Error('export_unauthorized', 'Credenciales inválidas.', ['status' => 401]);
         }
         return true;
+    }
+
+    /** Historial de cambios de medición (data/cambios-medicion.json), para leer los informes en contexto. */
+    public static function changes(WP_REST_Request $request): WP_REST_Response {
+        $items = json_decode((string) @file_get_contents(dirname(__DIR__) . '/data/cambios-medicion.json'), true);
+
+        return is_array($items)
+            ? self::respond(['ok' => true, 'items' => $items], 200)
+            : self::respond(['ok' => false, 'code' => 'changes_unavailable', 'message' => 'Historial no disponible.'], 503);
     }
 
     public static function index(WP_REST_Request $request): WP_REST_Response {
@@ -130,12 +144,14 @@ final class FLACSO_Export_Inquiry_API {
         $to = trim((string) $request->get_param('to'));
         $offer = trim((string) $request->get_param('offer'));
         $country = strtoupper(trim((string) $request->get_param('country')));
+        $exclude = (string) ($request->get_param('excludeInternal') ?? '0');
         $from_day = self::day($from);
         $to_day = self::day($to);
 
         if (($from !== '' && !$from_day) || ($to !== '' && !$to_day) || ($from_day && $to_day && $from_day > $to_day)
             || ($offer !== '' && !preg_match('/^[1-9]\d{0,8}$/', $offer))
-            || ($country !== '' && !preg_match('/^[A-Z]{2}$/', $country))) {
+            || ($country !== '' && !preg_match('/^[A-Z]{2}$/', $country))
+            || !in_array($exclude, ['', '0', '1'], true)) {
             return self::respond(['ok' => false, 'code' => 'invalid_params', 'message' => 'Parámetros inválidos.'], 400);
         }
 
@@ -183,6 +199,19 @@ final class FLACSO_Export_Inquiry_API {
                 $where[] = $placeholders ? '"country" IN (' . implode(', ', $placeholders) . ')' : '1 = 0';
             }
 
+            if ($exclude === '1') {
+                [$domains, $emails] = self::internal_rules();
+                $value = 'LOWER(TRIM(COALESCE("email", \'\')))';
+                foreach ($domains as $i => $domain) {
+                    $where[] = "{$value} NOT LIKE :domain{$i}";
+                    $params[":domain{$i}"] = '%@' . $domain;
+                }
+                foreach ($emails as $i => $email) {
+                    $where[] = "{$value} <> :internal{$i}";
+                    $params[":internal{$i}"] = $email;
+                }
+            }
+
             $select = implode(', ', array_map(static function (string $column) use ($columns): string {
                 return in_array($column, $columns, true) ? "\"{$column}\"" : "NULL AS \"{$column}\"";
             }, $wanted));
@@ -224,6 +253,30 @@ final class FLACSO_Export_Inquiry_API {
         return $states;
     }
 
+    /** @return array{0: list<string>, 1: list<string>} dominios y direcciones internas, en minúsculas. */
+    private static function internal_rules(): array {
+        $list = static function (string $constant, string $default): array {
+            $value = defined($constant) ? (string) constant($constant) : $default;
+
+            return array_values(array_filter(array_map(static function (string $item): string {
+                return ltrim(strtolower(trim($item)), '@');
+            }, explode(',', $value))));
+        };
+        // Un dominio con comodines de LIKE excluiría de más: se ignora.
+        $domains = array_values(array_filter($list('FLACSO_EXPORT_INTERNAL_DOMAINS', 'flacso.edu.uy'), static function (string $domain): bool {
+            return (bool) preg_match('/^[a-z0-9.-]+$/', $domain);
+        }));
+
+        return [$domains, $list('FLACSO_EXPORT_INTERNAL_EMAILS', '')];
+    }
+
+    private static function is_internal(string $email): bool {
+        [$domains, $emails] = self::internal_rules();
+        $at = strrpos($email, '@');
+
+        return $at !== false && (in_array(substr($email, $at + 1), $domains, true) || in_array($email, $emails, true));
+    }
+
     private static function item(array $row, ?string $delivery_status): array {
         $payload = json_decode((string) $row['payload'], true);
         $payload = is_array($payload) ? $payload : [];
@@ -249,6 +302,7 @@ final class FLACSO_Export_Inquiry_API {
             'countryIso' => self::country_iso($country),
             'countryName' => self::safe_text($country),
             'emailHash' => $email !== '' ? hash_hmac('sha256', $email, self::hash_key()) : null,
+            'internal' => self::is_internal($email),
             'source' => self::safe_text($row['source']),
             'utm' => [
                 'source' => self::safe_text($row['campaignSource']),

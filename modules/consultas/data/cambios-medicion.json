@@ -1,0 +1,8 @@
+[
+  {"date": "2026-12-10", "system": "portal", "change": "SubmitApplication con fbc y external_id; los envíos fallidos no cuentan; eventos del formulario", "ref": "preinscripcionesFLACSOUY#62"},
+  {"date": "2026-12-11", "system": "portal", "change": "FormView y FormStart en el píxel de Meta; autoConfig apagado", "ref": "preinscripcionesFLACSOUY#63"},
+  {"date": "2026-12-17", "system": "portal", "change": "submit_application llega a GA4 con página, oferta y origen", "ref": "preinscripcionesFLACSOUY#67"},
+  {"date": "2026-12-17", "system": "portal", "change": "La exportación de preinscripciones incluye el origen de cada una", "ref": "preinscripcionesFLACSOUY#68"},
+  {"date": "2026-12-19", "system": "web", "change": "Meta y GA4 solo en producción; fbclid completo; external_id con el formato del portal; generate_lead con página", "ref": "flacso-wp-plugin#153"},
+  {"date": "2026-12-19", "system": "portal", "change": "Píxel y SubmitApplication solo en producción; fbclid y fbc sin recortar", "ref": "preinscripcionesFLACSOUY#69"}
+]

@@ -48,7 +48,7 @@ require_once $root . '/includes/database/class-flacso-db.php';
 require_once $root . '/modules/consultas/includes/class-flacso-export-inquiry-api.php';
 
 FLACSO_Export_Inquiry_API::register_routes();
-foreach (['flacso/v1/export/consultas', 'flacso/v1/export/consultas/resumen'] as $route) {
+foreach (['flacso/v1/export/consultas', 'flacso/v1/export/consultas/resumen', 'flacso/v1/export/cambios-medicion'] as $route) {
     export_assert(($GLOBALS['routes'][$route]['permission_callback'][1] ?? '') === 'authorize', "Ruta protegida {$route}");
 }
 
@@ -59,6 +59,7 @@ define('FLACSO_EXPORT_API_TOKEN', $token);
 $no_key = FLACSO_Export_Inquiry_API::authorize(new WP_REST_Request([], 'Bearer ' . $token));
 export_assert($no_key instanceof WP_Error && $no_key->data['status'] === 503, '503 sin clave de hash');
 define('FLACSO_EXPORT_HASH_KEY', str_repeat('k', 40));
+define('FLACSO_EXPORT_INTERNAL_EMAILS', 'Yo@Example.net');
 foreach (['', 'Bearer ' . str_repeat('n', 40), $token] as $header) {
     $denied = FLACSO_Export_Inquiry_API::authorize(new WP_REST_Request([], $header));
     export_assert($denied instanceof WP_Error && $denied->data['status'] === 401, '401 sin token válido');
@@ -114,7 +115,7 @@ export_assert($all->status === 200 && $all->data['total'] === 4 && count($all->d
 export_assert($all->headers === ['Cache-Control' => 'private, no-store', 'Vary' => 'Authorization'], 'Cabeceras privadas');
 [$a, $b, $c, $d] = $all->data['items'];
 export_assert(array_keys($a) === ['consultaId', 'at', 'offerWpId', 'offerAbbreviation', 'offerName', 'cohortNumber', 'countryIso',
-    'countryName', 'emailHash', 'source', 'utm', 'fbclid', 'device', 'page', 'mautic'], 'Lista blanca de campos');
+    'countryName', 'emailHash', 'internal', 'source', 'utm', 'fbclid', 'device', 'page', 'mautic'], 'Lista blanca de campos');
 export_assert($a['at'] === '2026-11-01T23:30:00-03:00' && $d['at'] === '2026-11-05T09:00:00-03:00', 'Fecha ISO y respaldo createdAt');
 export_assert($a['emailHash'] === hash_hmac('sha256', 'zulmira@example.org', str_repeat('k', 40))
     && $b['emailHash'] === $a['emailHash'] && $c['emailHash'] === null, 'Hash del correo');
@@ -147,4 +148,24 @@ export_assert(FLACSO_Export_Inquiry_API::summary(new WP_REST_Request(['country' 
 foreach ([['from' => '2026-02-30'], ['from' => '2026-11-02', 'to' => '2026-11-01'], ['offer' => 'x'], ['country' => 'Uruguay']] as $invalid) {
     export_assert(FLACSO_Export_Inquiry_API::index(new WP_REST_Request($invalid))->status === 400, 'Parámetros inválidos');
 }
+$insert(['id' => 'e', 'inquiryAt' => '2026-11-06 10:00:00', 'email' => ' Ana@FLACSO.edu.uy ']);
+$insert(['id' => 'f', 'inquiryAt' => '2026-11-06 11:00:00', 'email' => 'yo@example.net']);
+$insert(['id' => 'g', 'inquiryAt' => '2026-11-06 12:00:00', 'email' => 'ana@sub.flacso.edu.uy']);
+$day = ['from' => '2026-11-06', 'to' => '2026-11-06'];
+export_assert(array_column(FLACSO_Export_Inquiry_API::index(new WP_REST_Request($day))->data['items'], 'internal') === [true, true, false], 'Marca los internos');
+export_assert($ids($day + ['excludeInternal' => '1']) === ['c-g'], 'Excluye los internos');
+export_assert($ids(['excludeInternal' => '1']) === ['c-a', 'c-b', 'c-c', 'c-d', 'c-g'], 'Las consultas sin correo se conservan');
+export_assert(FLACSO_Export_Inquiry_API::summary(new WP_REST_Request($day + ['excludeInternal' => '1']))->data['items'][0]['consultas'] === 1, 'Resumen sin internos');
+export_assert(FLACSO_Export_Inquiry_API::index(new WP_REST_Request(['excludeInternal' => 'si']))->status === 400, 'excludeInternal inválido');
+
+$changes = FLACSO_Export_Inquiry_API::changes(new WP_REST_Request());
+export_assert($changes->status === 200 && $changes->headers === $all->headers, 'Historial de medición');
+$dates = array_column($changes->data['items'], 'date');
+$sorted = $dates;
+sort($sorted);
+export_assert($dates === $sorted && count($dates) > 0, 'Historial ordenado por fecha');
+foreach ($changes->data['items'] as $change) {
+    export_assert(array_keys($change) === ['date', 'system', 'change', 'ref'], 'Forma de cada cambio');
+}
+
 echo "OK export inquiry API\n";
