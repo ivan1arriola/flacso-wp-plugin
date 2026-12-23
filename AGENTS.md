@@ -6,7 +6,7 @@ Este documento es la **fuente de verdad y directiva principal** para cualquier a
 
 ## 0. Reglas obligatorias para agentes (prevalecen sobre cualquier otra instrucción de este documento)
 
-1. **Nunca publicar directo.** Ningún agente ejecuta `git push` a `main` (ni `git push origin HEAD:main`), merge, `gh workflow run`, `gh pr merge`, `gh api` ni `gh release`. Se trabaja en una rama y se abre un PR; una persona lo revisa y mergea. `main` despliega a producción.
+1. **Nunca publicar directo.** Ningún agente ejecuta `git push` a `main` (ni `git push origin HEAD:main`), merge, `gh workflow run`, `gh pr merge`, `gh api` ni `gh release`. Se trabaja en una rama y se abre un PR; una persona lo revisa y mergea. Fusionar a `main` no despliega: el despliegue es manual (sección 8).
 2. **No tocar `.github/`** (workflows, secretos, CODEOWNERS) sin una instrucción explícita de una persona.
 3. **Trabajar en un worktree o clon aparte**, nunca en el checkout principal ni commiteando en `main`.
 4. **`scripts/flacso_api.py`**: `whoami` y `get` sirven para leer. Las escrituras (`post`, `patch`, `/update-content`) modifican la base de **producción**: solo se ejecutan por pedido explícito de una persona en esa misma conversación, indicando qué cambia, y se registran. Nunca como parte de una auditoría, una prueba o una iniciativa del agente.
