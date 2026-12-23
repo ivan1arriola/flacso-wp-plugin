@@ -524,6 +524,24 @@
         seminario_price_view: "precios"
     };
 
+    // Alias de continuidad: hasta el 9/12/2026 el clic en preinscripción era `preinscripcion_click`; desde el 10/12
+    // es `begin_checkout` con cta_placement. Mientras `legacyClickAlias` esté activo se emite también el nombre viejo
+    // (solo a GA4, nunca a Meta) para no cortar la serie. No es un evento nuevo: ver docs/integraciones/mapa-de-eventos-medicion.md.
+    function sendLegacyClickAlias(payload) {
+        var aliasPayload = Object.assign({}, payload, { alias_of: "begin_checkout" });
+        if (typeof window.flacsoTrackGA4 === "function") {
+            try {
+                window.flacsoTrackGA4("preinscripcion_click", aliasPayload);
+                return;
+            } catch (error) {}
+        }
+        if (typeof window.gtag === "function") {
+            try {
+                window.gtag("event", "preinscripcion_click", aliasPayload);
+            } catch (error) {}
+        }
+    }
+
     function trackGA4Equivalent(eventType, eventName, params) {
         var normalizedName = String(eventName || "");
         // El page_view de GA4 sale de la etiqueta base (Rank Math).
@@ -570,6 +588,10 @@
                 window.__flacsoOfferCtx = { offer_code: payload.offer_code, offer_type: payload.offer_type };
                 document.dispatchEvent(new CustomEvent("flacso:offer-view"));
             } catch (error) {}
+        }
+
+        if (ga4Name === "begin_checkout" && config.legacyClickAlias) {
+            sendLegacyClickAlias(payload);
         }
 
         payload.meta_event_name = normalizedName;

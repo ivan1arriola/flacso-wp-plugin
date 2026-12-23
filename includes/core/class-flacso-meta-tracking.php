@@ -41,11 +41,16 @@ class FLACSO_Meta_Tracking {
             true
         );
 
+        // Emite además `preinscripcion_click` (alias de begin_checkout) para no cortar la serie de GA4 anterior al
+        // 10/12/2026. Se apaga con add_filter('flacso_ga4_preinscripcion_click_alias', '__return_false').
+        $legacy_click_alias = (bool) apply_filters('flacso_ga4_preinscripcion_click_alias', true);
+
         wp_enqueue_script('flacso-ga4-events');
         wp_add_inline_script(
             'flacso-ga4-events',
             'window.flacsoGA4Config = ' . wp_json_encode([
                 'siteArea' => 'flacso_plugin',
+                'legacyClickAlias' => $legacy_click_alias,
             ]) . ';',
             'before'
         );
@@ -78,6 +83,7 @@ class FLACSO_Meta_Tracking {
             // Con GA4 por servidor, el navegador no repite generate_lead/submit_application.
             'ga4ServerEvents' => $settings['enabled'] && $settings['capi_enabled'] && class_exists('FLACSO_GA4_Measurement_Protocol') && FLACSO_GA4_Measurement_Protocol::is_enabled(),
             'trackPageView' => $settings['enabled'] && $settings['track_pageview'],
+            'legacyClickAlias' => $legacy_click_alias,
             'debug' => defined('WP_DEBUG') && WP_DEBUG,
         ];
 
