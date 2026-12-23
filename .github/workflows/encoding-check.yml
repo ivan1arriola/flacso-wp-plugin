@@ -54,3 +54,8 @@ jobs:
             echo "No contract tests found." >&2
             exit 1
           fi
+
+      - name: Run client tests
+        run: |
+          node tests/inquiry-confirmation-client-test.js
+          node tests/meta-tracking-client-test.js
