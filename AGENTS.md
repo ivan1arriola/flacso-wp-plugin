@@ -49,7 +49,7 @@ Aplica cuando el usuario pide: cambiar estilos, modificar cómo se muestra un co
    git push origin <rama-de-trabajo>   # nunca HEAD:main
    ```
    Luego abrir un PR hacia `main`. El trabajo se ordena según el plan vigente, `docs/plan/plan-maestro-v9-2026-11-23.md`; `docs/auditoria-ui-ux/TAREAS-CI.md` queda como referencia histórica.
-4. **Despliegue (lo dispara una persona al mergear el PR)**: El push a `main` activa `.github/workflows/deploy-plugin.yml`, que compila, verifica e instala automáticamente el plugin en el servidor de producción (`/var/www/clients/client2/web5/web/wp-content/plugins/flacso-uruguay-plugin`) vía SSH. En ~60 segundos el cambio está **EN VIVO** en `https://flacso.edu.uy`.
+4. **Despliegue (manual)**: Fusionar o hacer push a `main` no despliega. Una persona ejecuta a mano `.github/workflows/deploy-plugin.yml`, que compila, verifica e instala el plugin en el servidor de producción (`/var/www/clients/client2/web5/web/wp-content/plugins/flacso-uruguay-plugin`) vía SSH. En ~60 segundos el cambio está **EN VIVO** en `https://flacso.edu.uy`.
 
 ---
 
@@ -243,7 +243,7 @@ Ejecuta la suite completa:
 ## 8. Protocolo de Git y Despliegue a Producción
 
 - **Rama principal**: `main` es la rama de producción.
-- **Despliegue automatizado**: Cada push a `main` activa el workflow `.github/workflows/deploy-plugin.yml`, que calcula la versión, valida sintaxis y empaqueta y despliega el plugin por SSH/rsync en el servidor de producción (`/var/www/clients/client2/web5/web/wp-content/plugins/flacso-uruguay-plugin`).
+- **Despliegue manual**: El workflow `.github/workflows/deploy-plugin.yml` solo corre cuando una persona lo ejecuta (`workflow_dispatch`); calcula la versión, valida sintaxis y empaqueta y despliega el plugin por SSH/rsync en el servidor de producción (`/var/www/clients/client2/web5/web/wp-content/plugins/flacso-uruguay-plugin`).
 - **Antes de publicar**:
   1. Ejecutar `git status` y `git diff` para revisar cambios no deseados.
   2. Ejecutar `python scripts/agent_check.py` y verificar que pase al 100%.

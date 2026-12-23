@@ -1,9 +1,7 @@
 name: Deploy WordPress Plugin
 
+# Solo a mano: fusionar o hacer push a main no despliega.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:

@@ -1,5 +1,5 @@
 ## How to make changes to the live website when requested:
-- **Code, Design, Template or Block changes**: Edit files in `modules/<domain>/` -> Validate with `python scripts/agent_check.py --diff` -> Commit and push to `origin main`. GitHub Actions will automatically deploy to production via SSH in ~60s.
+- **Code, Design, Template or Block changes**: Edit files in `modules/<domain>/` -> Validate with `python scripts/agent_check.py --diff` -> Commit and push to `origin main`. Pushing does NOT deploy: a person runs the "Deploy WordPress Plugin" workflow manually.
 - **Content, Post, Page or Setting changes**: Use `python scripts/flacso_api.py` with WP REST API. For example:
   - `python scripts/flacso_api.py get /ofertas`
   - `python scripts/flacso_api.py patch /cohortes/123 --json '{"fecha_inicio":"2027-03-15"}'`

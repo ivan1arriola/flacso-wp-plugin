@@ -97,7 +97,7 @@ La versión desplegada se deriva del commit de `main` con el formato `<versión 
 
 ## Despliegue
 
-Cada push a `main` activa `.github/workflows/deploy-plugin.yml`:
+El despliegue es manual: fusionar o hacer push a `main` no despliega. Una persona ejecuta `.github/workflows/deploy-plugin.yml` (Actions → Deploy WordPress Plugin → Run workflow, sobre `main`):
 
 1. checkout del SHA;
 2. cálculo de versión;
@@ -133,7 +133,7 @@ El workflow requiere:
 
 ## Workflows
 
-- `deploy-plugin.yml`: mecanismo oficial de despliegue a producción.
+- `deploy-plugin.yml`: mecanismo oficial de despliegue a producción; solo se ejecuta a mano.
 - `encoding-check.yml`: valida UTF-8, BOM y patrones de mojibake.
 - `release-auto-update.yml`: publica un release y su ZIP con la misma versión derivada del commit; no despliega archivos en WordPress.
 
