@@ -90,6 +90,9 @@ final class FLACSO_Academic_Repository {
             'no_found_rows' => !empty($filters['no_found_rows']),
             'orderby' => ['date' => 'DESC', 'ID' => 'DESC'], // ID desempata: sin él las páginas pueden repetir ítems
         ];
+        if (!empty($filters['search'])) {
+            $args['s'] = $filters['search'];
+        }
         if (!empty($filters['parent_id'])) {
             $parent_key = self::parent_key($entity);
             if ($parent_key) {
@@ -126,6 +129,8 @@ final class FLACSO_Academic_Repository {
             'estado_publicacion' => (string) $post->post_status,
             'resumen' => (string) (get_post_meta($post->ID, 'resumen', true) ?: $post->post_excerpt),
             'imagen' => get_the_post_thumbnail_url($post, 'full') ?: null,
+            'imagen_id' => (int) get_post_thumbnail_id($post),
+            'modificado' => mysql_to_rfc3339($post->post_modified_gmt),
         ];
         foreach ($definition['fields'] as $field) {
             $data[$field] = get_post_meta($post->ID, $field, true);
@@ -186,6 +191,9 @@ final class FLACSO_Academic_Repository {
         } elseif (array_key_exists('nombre', $payload)) {
             $post_data['post_title'] = sanitize_text_field((string) $payload['nombre']);
         }
+        if (array_key_exists('slug', $payload)) {
+            $post_data['post_name'] = sanitize_title((string) $payload['slug']);
+        }
         if (array_key_exists('contenido', $payload)) {
             $post_data['post_content'] = wp_kses_post((string) $payload['contenido']);
         }
@@ -205,6 +213,13 @@ final class FLACSO_Academic_Repository {
         $post_id = $id ? wp_update_post(wp_slash($post_data), true) : wp_insert_post(wp_slash($post_data), true);
         if (is_wp_error($post_id)) {
             return $post_id;
+        }
+        if (array_key_exists('imagen_id', $payload)) {
+            if (absint($payload['imagen_id'])) {
+                set_post_thumbnail($post_id, absint($payload['imagen_id']));
+            } else {
+                delete_post_thumbnail($post_id);
+            }
         }
         if ($entity === 'ofertas' && array_key_exists('correo_oferta', $payload)) {
             $payload['correo_oferta'] = FLACSO_Oferta_Academica::sanitize_offer_emails($payload['correo_oferta']);
@@ -235,6 +250,16 @@ final class FLACSO_Academic_Repository {
         return self::to_array($entity, $post_id);
     }
 
+    /** @return string[] Claves enviadas que save() no guarda: desconocidas, de solo lectura o calculadas. */
+    public static function ignored_fields(string $entity, array $payload): array {
+        $accepted = array_merge(self::definition($entity)['fields'] ?? [], ['nombre', 'slug', 'contenido', 'resumen', 'estado_publicacion', 'imagen_id']);
+        if ($entity === 'ofertas') {
+            $accepted[] = 'tipo';
+        }
+        $calculated = ['cohortes' => ['nombre'], 'ediciones' => ['nombre', 'anio']][$entity] ?? [];
+        return array_values(array_diff(array_map('strval', array_keys($payload)), array_diff($accepted, $calculated)));
+    }
+
     public static function parent_key(string $entity): string {
         return [
             'ofertas' => 'programa_academico_id',
@@ -259,6 +284,13 @@ final class FLACSO_Academic_Repository {
     private static function validate_values(string $entity, array $definition, array $payload) {
         if (array_key_exists('estado_publicacion', $payload) && !in_array($payload['estado_publicacion'], self::POST_STATUSES, true)) {
             return self::invalid_field('estado_publicacion', self::POST_STATUSES);
+        }
+        if (array_key_exists('slug', $payload) && (!is_string($payload['slug']) || sanitize_title($payload['slug']) === '')) {
+            return self::invalid_field('slug');
+        }
+        // 0, null o '' quitan la imagen.
+        if (!empty($payload['imagen_id']) && (!is_numeric($payload['imagen_id']) || !wp_attachment_is_image((int) $payload['imagen_id']))) {
+            return self::invalid_field('imagen_id');
         }
         if ($entity === 'ofertas' && array_key_exists('tipo', $payload) && !isset(FLACSO_Oferta_Academica::tipos()[(string) $payload['tipo']])) {
             return self::invalid_field('tipo', array_keys(FLACSO_Oferta_Academica::tipos()));

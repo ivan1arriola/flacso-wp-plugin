@@ -19,12 +19,25 @@ final class FLACSO_Academic_API {
             register_rest_route('flacso/v1', '/' . $entity, [
                 [
                     'methods' => WP_REST_Server::READABLE,
+                    'args' => [
+                        'per_page' => ['type' => 'integer', 'minimum' => 1, 'default' => 100, 'description' => 'Máximo efectivo: 200.'],
+                        'page' => ['type' => 'integer', 'minimum' => 1, 'default' => 1],
+                        'parent_id' => ['type' => 'integer', 'minimum' => 0],
+                        'search' => ['type' => 'string'],
+                        'estado_publicacion' => ['type' => 'string', 'enum' => FLACSO_Academic_Repository::POST_STATUSES],
+                    ],
                     'callback' => static function (WP_REST_Request $request) use ($entity) {
+                        $status = $request->get_param('estado_publicacion');
+                        $can_edit = self::can($entity, 'edit_posts');
+                        if ($status && $status !== 'publish' && !$can_edit) {
+                            return new WP_Error('rest_forbidden', __('No tienes permisos para ver fichas sin publicar.', 'flacso-uruguay'), ['status' => rest_authorization_required_code()]);
+                        }
                         $result = FLACSO_Academic_Repository::list_paged($entity, [
                             'per_page' => $request->get_param('per_page'),
                             'page' => $request->get_param('page'),
                             'parent_id' => $request->get_param('parent_id'),
-                            'post_status' => self::can($entity, 'edit_posts') ? FLACSO_Academic_Repository::POST_STATUSES : 'publish',
+                            'search' => $request->get_param('search'),
+                            'post_status' => $status ?: ($can_edit ? FLACSO_Academic_Repository::POST_STATUSES : 'publish'),
                         ]);
                         // Quien edita solo algunas fichas no recibe los borradores de las demás.
                         $items = array_values(array_filter($result['items'], static function (array $item): bool {
@@ -123,6 +136,7 @@ final class FLACSO_Academic_API {
             $result['preinscripcion'] = FLACSO_Preinscripcion::for_edition($post_id);
         }
 
+        $result['campos_ignorados'] = FLACSO_Academic_Repository::ignored_fields($entity, $payload);
         return $result;
     }
 

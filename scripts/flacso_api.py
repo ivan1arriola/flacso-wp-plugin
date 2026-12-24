@@ -5,8 +5,8 @@ realicen consultas y cambios de contenido en vivo en WordPress (https://flacso.e
 
 Uso:
   python scripts/flacso_api.py whoami
-  python scripts/flacso_api.py get /main-page/config
-  python scripts/flacso_api.py post /main-page/config --json '{"hero":{"title":"..."}}'
+  python scripts/flacso_api.py get /main-page
+  python scripts/flacso_api.py post /main-page --json '{"hero":{"title":"..."}}'
   python scripts/flacso_api.py get /ofertas
   python scripts/flacso_api.py get /cohortes?parent_id=123
   python scripts/flacso_api.py patch /cohortes/456 --json '{"fecha_inicio":"2027-03-15"}'
@@ -164,11 +164,11 @@ def main() -> int:
 
     # get
     get_p = subparsers.add_parser("get", help="Ejecutar GET sobre un endpoint")
-    get_p.add_argument("endpoint", help="Ej: /ofertas, /main-page/config, /cohortes")
+    get_p.add_argument("endpoint", help="Ej: /ofertas, /main-page, /cohortes")
 
     # post
     post_p = subparsers.add_parser("post", help="Ejecutar POST sobre un endpoint")
-    post_p.add_argument("endpoint", help="Ej: /main-page/config, /cohortes")
+    post_p.add_argument("endpoint", help="Ej: /main-page, /cohortes")
     post_p.add_argument("--json", dest="json_data", help="Payload en JSON string")
 
     # patch / put

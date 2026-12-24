@@ -23,6 +23,12 @@ function get_option($key, $default = false) { return $default; }
 function rest_sanitize_boolean($value) { return filter_var($value, FILTER_VALIDATE_BOOLEAN); }
 function metadata_exists($type, $id, $key) { return isset($GLOBALS['meta'][$id][$key]); }
 function get_the_post_thumbnail_url($post, $size = '') { return false; }
+function mysql_to_rfc3339($date) { return str_replace(' ', 'T', $date); }
+function sanitize_title($value) { return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $value)), '-'); }
+function wp_attachment_is_image($id) { return $id === 900; }
+function get_post_thumbnail_id($post) { return $GLOBALS['thumbs'][$post->ID] ?? 0; }
+function set_post_thumbnail($id, $image) { $GLOBALS['thumbs'][$id] = $image; }
+function delete_post_thumbnail($id) { unset($GLOBALS['thumbs'][$id]); }
 function get_post($id) { return $GLOBALS['posts'][$id] ?? null; }
 function get_post_type($id) { return $GLOBALS['posts'][$id]->post_type ?? false; }
 function get_post_meta($id, $key, $single = true) { return $GLOBALS['meta'][$id][$key] ?? ''; }
@@ -47,7 +53,7 @@ function current_user_can() { return true; }
 function wp_insert_post($data, $wp_error = false) {
     $id = $data['ID'] ?? count($GLOBALS['posts']) + 100;
     $GLOBALS['posts'][$id] = (object) array_merge(
-        ['ID' => $id, 'post_title' => '', 'post_name' => '', 'post_status' => 'draft', 'post_excerpt' => ''],
+        ['ID' => $id, 'post_title' => '', 'post_name' => '', 'post_status' => 'draft', 'post_excerpt' => '', 'post_modified_gmt' => '2026-12-24 10:00:00'],
         $data
     );
     return $id;
@@ -81,7 +87,7 @@ function edicion_assert($condition, string $message): void {
     }
 }
 
-$GLOBALS['posts'][1] = (object) ['ID' => 1, 'post_type' => 'seminario', 'post_title' => 'Género y trabajo', 'post_name' => 'g', 'post_status' => 'publish', 'post_excerpt' => ''];
+$GLOBALS['posts'][1] = (object) ['ID' => 1, 'post_type' => 'seminario', 'post_title' => 'Género y trabajo', 'post_name' => 'g', 'post_status' => 'publish', 'post_excerpt' => '', 'post_modified_gmt' => '2026-12-24 10:00:00'];
 $base = ['nombre' => 'x', 'seminario_id' => 1];
 
 // Año calculado: se ignora el que llegue por la API.
@@ -102,10 +108,21 @@ edicion_assert(!is_wp_error(FLACSO_Academic_Repository::save('ediciones', ['esta
 $GLOBALS['posts'][$b['id']]->post_status = 'publish';
 FLACSO_Academic_Repository::save('ediciones', ['estado' => 'planificada'], $b['id']);
 edicion_assert(get_post($b['id'])->post_status === 'publish', 'un cambio parcial no despublica');
-$GLOBALS['posts'][2] = (object) ['ID' => 2, 'post_type' => 'programa-academico', 'post_title' => 'Género', 'post_name' => 'genero', 'post_status' => 'publish', 'post_excerpt' => ''];
+$GLOBALS['posts'][2] = (object) ['ID' => 2, 'post_type' => 'programa-academico', 'post_title' => 'Género', 'post_name' => 'genero', 'post_status' => 'publish', 'post_excerpt' => '', 'post_modified_gmt' => '2026-12-24 10:00:00'];
 FLACSO_Academic_Repository::save('programas-academicos', ['orden' => 3], 2);
 edicion_assert(get_post(2)->post_title === 'Género' && get_post(2)->post_status === 'publish', 'un cambio parcial conserva título y estado');
 edicion_assert(is_wp_error(FLACSO_Academic_Repository::save('programas-academicos', ['nombre' => ''], 2)), 'no se puede vaciar el nombre');
+
+// URL, imagen y fecha de modificación.
+$with_image = FLACSO_Academic_Repository::save('programas-academicos', ['slug' => 'Nueva URL', 'imagen_id' => 900], 2);
+edicion_assert($with_image['slug'] === 'nueva-url' && $with_image['imagen_id'] === 900 && $with_image['modificado'] === '2026-12-24T10:00:00', 'guarda URL e imagen y devuelve la modificación');
+edicion_assert(FLACSO_Academic_Repository::save('programas-academicos', ['orden' => 1], 2)['imagen_id'] === 900, 'un cambio parcial conserva la imagen');
+foreach ([['slug' => ''], ['slug' => '¿?'], ['imagen_id' => 901], ['imagen_id' => 'foto.jpg']] as $invalid) {
+    $result = FLACSO_Academic_Repository::save('programas-academicos', $invalid, 2);
+    edicion_assert(is_wp_error($result) && $result->code === 'invalid_field', 'se rechaza ' . json_encode($invalid));
+}
+edicion_assert(FLACSO_Academic_Repository::save('programas-academicos', ['imagen_id' => 0], 2)['imagen_id'] === 0, 'imagen_id 0 quita la imagen');
+edicion_assert(FLACSO_Academic_Repository::ignored_fields('ediciones', ['fecha_inicio' => 'x', 'fecha_incio' => 'x', 'anio' => 1, 'id' => 1, 'slug' => 'x']) === ['fecha_incio', 'anio', 'id'], 'informa las claves que no se guardan');
 
 // Un valor inválido se rechaza sin tocar lo guardado; vaciar a propósito se permite.
 register_post_meta('edicion', 'fecha_fin', ['type' => 'string', 'sanitize_callback' => [FLACSO_Edicion::class, 'sanitize_date']]);

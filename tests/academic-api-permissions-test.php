@@ -34,10 +34,13 @@ class FLACSO_Academic_Repository {
 class FLACSO_Academic_Assistant {
     public static function can_manage_academic_post(int $id): bool { return $id === 100; }
 }
+class WP_Error { public function __construct(public $code = '', $message = '', public $data = []) {} }
 class Fake_Response {
     public function __construct(public $data) {}
     public function header(...$args): void {}
 }
+function __($text, $domain = '') { return $text; }
+function rest_authorization_required_code(): int { return 401; }
 function rest_ensure_response($data) { return new Fake_Response($data); }
 function get_post_status(int $id): string { return $id === 9 ? 'publish' : 'draft'; }
 function get_post_type_object(string $type) {
@@ -128,6 +131,13 @@ permissions_assert($GLOBALS['filters']['post_status'] === 'publish', 'edit_posts
 $GLOBALS['caps'] = ['edit_oferta-academica' => true, 'edit_post:5' => true];
 $ids = array_column($list(new WP_REST_Request([]))->data, 'id');
 permissions_assert($GLOBALS['filters']['post_status'] === FLACSO_Academic_Repository::POST_STATUSES && $ids === [5, 7], 'lista los borradores propios y lo publicado');
+
+// Filtro por estado: pedir borradores sin permiso se rechaza, no se responde con publicados.
+$list(new WP_REST_Request(['estado_publicacion' => 'draft', 'search' => 'género']));
+permissions_assert($GLOBALS['filters']['post_status'] === 'draft' && $GLOBALS['filters']['search'] === 'género', 'filtra por estado y texto');
+$GLOBALS['caps'] = [];
+permissions_assert($list(new WP_REST_Request(['estado_publicacion' => 'draft'])) instanceof WP_Error, 'sin permiso no se piden borradores');
+permissions_assert($list(new WP_REST_Request(['estado_publicacion' => 'publish'])) instanceof Fake_Response, 'pedir publicados es público');
 
 // Privacidad: precios solo para quien los edita; el correo interno, solo para quien edita la oferta.
 $item_route = '/(?P<id>\d+)';
