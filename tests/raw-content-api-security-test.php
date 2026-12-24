@@ -31,6 +31,7 @@ function register_rest_field(...$args): void {}
 function __($text, $domain = ''): string { return $text; }
 function sanitize_key($key): string { return strtolower(preg_replace('/[^a-z0-9_\-]/i', '', (string) $key)); }
 function wp_unslash($value) { return is_string($value) ? stripslashes($value) : $value; }
+function wp_slash($value) { return is_string($value) ? addslashes($value) : $value; }
 function post_type_exists($type): bool { return in_array($type, ['post', 'page'], true); }
 function post_password_required($post): bool { return !empty($post->post_password); }
 function get_permalink($post): string { return 'https://flacso.edu.uy/?p=' . $post->ID; }
@@ -78,6 +79,11 @@ raw_content_assert($GLOBALS['updated'] === [], 'No actualiza el post ajeno');
 $update_own = flacso_update_raw_content(new WP_REST_Request(['id' => 7, 'type' => 'post', 'content' => '<p>nuevo</p>']));
 raw_content_assert(is_array($update_own) && $update_own['success'] === true, 'Actualiza el post propio');
 raw_content_assert($GLOBALS['removed_filters'] === [], 'No desactiva los filtros KSES de WordPress');
+
+// wp_update_post() quita un nivel de barras: lo que queda debe ser idéntico a lo enviado.
+$block = '<!-- wp:kadence/advancedheading {"text":"\\u0022hola\\u0022 \\u003cb\\u003e","color":"var(\\u002d\\u002dglobal-palette1)"} --><h2>C:\\ruta</h2><!-- /wp:kadence/advancedheading -->';
+flacso_update_raw_content(new WP_REST_Request(['id' => 7, 'type' => 'post', 'content' => $block]));
+raw_content_assert(stripslashes(end($GLOBALS['updated'])['post_content']) === $block, 'Conserva intactos los atributos JSON de los bloques');
 
 $not_string = flacso_update_raw_content(new WP_REST_Request(['id' => 7, 'type' => 'post', 'content' => ['x']]));
 raw_content_assert($not_string instanceof WP_Error && $not_string->data['status'] === 400, 'Rechaza contenido que no es texto');

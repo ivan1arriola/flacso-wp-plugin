@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
 
 /** Persistencia y DTOs del modelo academico final. */
 final class FLACSO_Academic_Repository {
+    private const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
+
     /** @return array<string,array<string,mixed>> */
     public static function definitions(): array {
         return [
@@ -171,6 +173,10 @@ final class FLACSO_Academic_Repository {
         if ($entity === 'ediciones') {
             unset($payload['anio']); // Se calcula desde fecha_inicio.
         }
+        $invalid = self::validate_values($entity, $definition, $payload);
+        if (is_wp_error($invalid)) {
+            return $invalid;
+        }
         $post_data = ['post_type' => $definition['post_type']];
         if ($entity === 'cohortes') {
             $number = array_key_exists('numero', $payload)
@@ -192,10 +198,11 @@ final class FLACSO_Academic_Repository {
         if ($id) {
             $post_data['ID'] = $id;
         }
-        if (!$id && empty($post_data['post_title'])) {
+        if ((!$id || array_key_exists('post_title', $post_data)) && empty($post_data['post_title'])) {
             return new WP_Error('required_name', __('El nombre es obligatorio.', 'flacso-uruguay'), ['status' => 400]);
         }
-        $post_id = wp_insert_post($post_data, true);
+        // wp_insert_post() con ID repone título vacío y estado borrador en lo que no se envía.
+        $post_id = $id ? wp_update_post(wp_slash($post_data), true) : wp_insert_post(wp_slash($post_data), true);
         if (is_wp_error($post_id)) {
             return $post_id;
         }
@@ -211,7 +218,7 @@ final class FLACSO_Academic_Repository {
                 if ($value === '' || $value === null || $value === []) {
                     delete_post_meta($post_id, $field);
                 } else {
-                    update_post_meta($post_id, $field, $value);
+                    update_post_meta($post_id, $field, wp_slash($value));
                 }
             }
         }
@@ -240,7 +247,79 @@ final class FLACSO_Academic_Repository {
 
     private static function sanitize_post_status($value): string {
         $status = sanitize_key((string) $value);
-        return in_array($status, ['publish', 'draft', 'pending', 'private'], true) ? $status : 'draft';
+        return in_array($status, self::POST_STATUSES, true) ? $status : 'draft';
+    }
+
+    /**
+     * Rechaza los valores que el saneamiento de cada meta convertiría en otro o en vacío:
+     * guardarlos borraría el dato anterior sin avisar. Enviar '', null o [] sigue vaciando el campo.
+     *
+     * @return true|WP_Error
+     */
+    private static function validate_values(string $entity, array $definition, array $payload) {
+        if (array_key_exists('estado_publicacion', $payload) && !in_array($payload['estado_publicacion'], self::POST_STATUSES, true)) {
+            return self::invalid_field('estado_publicacion', self::POST_STATUSES);
+        }
+        if ($entity === 'ofertas' && array_key_exists('tipo', $payload) && !isset(FLACSO_Oferta_Academica::tipos()[(string) $payload['tipo']])) {
+            return self::invalid_field('tipo', array_keys(FLACSO_Oferta_Academica::tipos()));
+        }
+
+        $enums = [
+            'estado' => FLACSO_Cohorte::ESTADOS,
+            'modalidad' => array_keys(FLACSO_Cohorte::modality_options()),
+            'precision_fecha_inicio' => ['dia', 'mes', 'anio'],
+        ];
+        $registered = get_registered_meta_keys('post', $definition['post_type']);
+        foreach ($definition['fields'] as $field) {
+            $value = $payload[$field] ?? null;
+            if ($value === null || $value === '' || $value === []) {
+                continue;
+            }
+            if (isset($enums[$field])) {
+                if (!in_array($value, $enums[$field], true)) {
+                    return self::invalid_field($field, $enums[$field]);
+                }
+                continue;
+            }
+            $type = $registered[$field]['type'] ?? '';
+            if ($type === '') {
+                continue;
+            }
+            if ($type === 'boolean') {
+                if (!rest_is_boolean($value)) {
+                    return self::invalid_field($field, ['true', 'false']);
+                }
+                continue;
+            }
+            if ($type === 'integer' || $type === 'number') {
+                $number = is_scalar($value) ? str_replace(',', '.', (string) $value) : '';
+                if (!is_numeric($number) || (float) $number < 0) {
+                    return self::invalid_field($field);
+                }
+                if ((float) $number === 0.0) {
+                    continue;
+                }
+            }
+            if ($type === 'string' && !is_scalar($value)) {
+                return self::invalid_field($field);
+            }
+            $clean = sanitize_meta($field, $value, 'post', $definition['post_type']);
+            $dropped = is_array($value) && array_is_list($value) && is_array($clean)
+                && count($clean) < count(array_unique(array_filter($value), SORT_REGULAR));
+            if (empty($clean) || $dropped) {
+                return self::invalid_field($field);
+            }
+        }
+        return true;
+    }
+
+    /** @param string[] $allowed */
+    private static function invalid_field(string $field, array $allowed = []): WP_Error {
+        $message = sprintf(__('Valor inválido en %s; no se guardó ningún cambio.', 'flacso-uruguay'), $field);
+        if ($allowed) {
+            $message .= ' ' . sprintf(__('Valores admitidos: %s.', 'flacso-uruguay'), implode(', ', $allowed));
+        }
+        return new WP_Error('invalid_field', $message, ['status' => 400, 'field' => $field, 'allowed' => $allowed]);
     }
 
     private static function validate_payload(string $entity, array $payload, int $id) {

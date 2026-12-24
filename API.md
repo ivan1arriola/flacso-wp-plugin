@@ -18,6 +18,11 @@ Todas las colecciones aceptan `GET` y `POST`. Los recursos aceptan `GET`,
 `edit_posts`. `DELETE` envía a papelera y sólo borra definitivamente con
 `?force=true`.
 
+Los campos que no se envían en `PUT|PATCH` se conservan. Enviar `""`, `null` o `[]`
+vacía el campo. Un valor inválido (fecha inexistente, estado o modalidad fuera de la
+lista, número negativo) responde 400 `invalid_field` con `data.field` y, si la lista es
+cerrada, `data.allowed`; en ese caso no se guarda ningún cambio.
+
 Las colecciones temporales aceptan `parent_id`:
 
 - `/cohortes?parent_id={oferta_id}`

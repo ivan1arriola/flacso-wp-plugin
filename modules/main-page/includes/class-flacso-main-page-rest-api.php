@@ -112,7 +112,14 @@ final class Flacso_Main_Page_REST_API {
             return new WP_Error('flacso_main_page_invalid_settings', __('La clave "settings" debe contener un objeto.', 'flacso-uruguay'), ['status' => 400]);
         }
 
-        $sanitized = Flacso_Main_Page_Settings::sanitize($settings_input);
+        // sanitize() completa lo que falta con los valores de fábrica: se parte de lo ya guardado.
+        $settings = Flacso_Main_Page_Settings::get_settings();
+        foreach ($settings_input as $key => $value) {
+            $is_section = is_array($value) && is_array($settings[$key] ?? null) && !array_is_list($value);
+            $settings[$key] = $is_section ? array_replace($settings[$key], $value) : $value;
+        }
+
+        $sanitized = Flacso_Main_Page_Settings::sanitize($settings);
         $saved = update_option(Flacso_Main_Page_Settings::OPTION_KEY, $sanitized, false);
         if ($saved || $sanitized === get_option(Flacso_Main_Page_Settings::OPTION_KEY)) {
             wp_cache_delete(Flacso_Main_Page_Settings::OPTION_KEY, 'options');

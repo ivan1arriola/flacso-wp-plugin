@@ -1,6 +1,10 @@
 ## Unreleased
 
 ### Cambios
+- API: un cambio parcial ya no pierde datos. Las fichas académicas conservan título y estado de publicación; la portada conserva lo que no se envía; `/update-content` conserva los atributos de los bloques.
+- API académica: un valor inválido responde 400 `invalid_field` y no guarda nada. Antes se guardaba vacío o con otro valor.
+- API de docentes: `DELETE` envía a la papelera (salvo `force`) y solo acepta docentes. Cambiar el nombre ya no cambia la URL; para eso se envía `slug`.
+- Eventos: cambiar la fecha por `wp/v2/evento` actualiza inicio, fin y duración publicados. Una fecha mal escrita o un fin anterior al inicio responde 400.
 - Eventos: la fecha que leen los buscadores, el calendario y la API se calcula con la fecha recién guardada, no con la del guardado anterior. Un evento sin fecha ya no informa la hora actual.
 - Retira el editor de formularios de preinscripción que ya no se mostraba, sus campos internos (`preinscripcion_formulario`, `_orientaciones`, `_documentos` y `_menciones`) y la variante «Preinscripción enviada» de `/gracias`. Las preinscripciones viven en la plataforma aparte; la API `/preinscripciones` no cambia y los metadatos guardados no se borran.
 - Edición de seminario: el año se calcula desde la fecha de inicio (ahora obligatoria), se retira el semestre y la modalidad usa el mismo selector que Cohorte. Un seminario puede tener dos ediciones en el mismo año, pero no con la misma fecha de inicio. El editor usa el diseño común de los editores académicos.

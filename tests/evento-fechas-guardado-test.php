@@ -3,6 +3,9 @@
 define('ABSPATH', __DIR__ . '/');
 $hooks = [];
 $meta = [];
+function add_filter(...$args) { add_action(...$args); }
+function is_wp_error($value) { return $value instanceof WP_Error; }
+class WP_Error { public function __construct(public $code = '', $message = '', $data = []) {} }
 function add_action($hook, $callback, $priority = 10, $args = 1) { $GLOBALS['hooks'][$hook][$priority][] = $callback; }
 function get_post_meta($id, $key, $single = false) { return $GLOBALS['meta'][$key] ?? ''; }
 function update_post_meta($id, $key, $value) { $GLOBALS['meta'][$key] = $value; }
@@ -44,4 +47,21 @@ guardar(['evento_inicio_fecha' => '2026-12-13', 'evento_inicio_hora' => '10:00',
 check('2026-12-13T10:00:00-03:00', get_post_meta(7, '_charla_inicio', true), 'inicio al cambiar la fecha');
 check('2026-12-13T11:30:00-03:00', get_post_meta(7, '_charla_fin', true), 'fin al cambiar la fecha');
 check(90, get_post_meta(7, '_charla_duracion_minutos', true), 'duración al cambiar la fecha');
+// La misma edición por wp/v2/evento.
+function rest(array $meta) {
+    $request = ['meta' => $meta];
+    $prepared = $GLOBALS['hooks']['rest_pre_insert_evento'][10][0]((object) ['ID' => 7], $request);
+    if (is_wp_error($prepared)) { return $prepared->code; }
+    foreach ($meta as $key => $value) { update_post_meta(7, $key, $value); }
+    $GLOBALS['hooks']['rest_after_insert_evento'][10][0]((object) ['ID' => 7], $request);
+    return 'ok';
+}
+$_POST = [];
+check('ok', rest(['evento_inicio_fecha' => '2026-12-20', 'evento_fin_fecha' => '2026-12-20']), 'cambio de fecha por REST');
+check('2026-12-20T10:00:00-03:00', get_post_meta(7, '_charla_inicio', true), 'inicio al cambiar por REST');
+check('2026-12-20T11:30:00-03:00', get_post_meta(7, '_charla_fin', true), 'fin al cambiar por REST');
+check('invalid_field', rest(['evento_inicio_fecha' => '20/12/2026']), 'fecha mal escrita');
+check('invalid_date_range', rest(['evento_inicio_fecha' => '2026-12-25']), 'inicio posterior al fin guardado');
+check('2026-12-20T11:30:00-03:00', get_post_meta(7, '_charla_fin', true), 'un rechazo no borra el fin');
+check('ok', rest(['evento_display_title' => 'x']), 'otro meta no toca las fechas');
 echo "OK fechas del evento al guardar\n";

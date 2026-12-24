@@ -35,12 +35,19 @@ function update_post_meta($id, $key, $value) {
     $GLOBALS['meta'][$id][$key] = $value;
     FLACSO_Edicion::on_meta_change(0, $id, $key, $value);
 }
-function wp_update_post($data) { $GLOBALS['posts'][$data['ID']]->post_title = $data['post_title']; }
+// Como WordPress: actualizar conserva lo no enviado; insertar con ID lo repone vacío y en borrador.
+function wp_update_post($data, $wp_error = false) {
+    return wp_insert_post(array_merge((array) $GLOBALS['posts'][$data['ID']], $data));
+}
+function register_post_meta($type, $key, $args) { $GLOBALS['registered'][$type][$key] = $args; }
+function get_registered_meta_keys($object, $type) { return $GLOBALS['registered'][$type] ?? []; }
+function sanitize_meta($key, $value, $object, $type) { return $GLOBALS['registered'][$type][$key]['sanitize_callback']($value); }
+function rest_is_boolean($value) { return is_bool($value) || in_array(is_string($value) ? strtolower($value) : $value, ['0', '1', 'true', 'false', 0, 1], true); }
+function current_user_can() { return true; }
 function wp_insert_post($data, $wp_error = false) {
     $id = $data['ID'] ?? count($GLOBALS['posts']) + 100;
     $GLOBALS['posts'][$id] = (object) array_merge(
         ['ID' => $id, 'post_title' => '', 'post_name' => '', 'post_status' => 'draft', 'post_excerpt' => ''],
-        (array) ($GLOBALS['posts'][$id] ?? []),
         $data
     );
     return $id;
@@ -90,6 +97,34 @@ edicion_assert(!is_wp_error($b), 'se permiten dos ediciones en el mismo año');
 $dup = FLACSO_Academic_Repository::save('ediciones', $base + ['fecha_inicio' => '2026-08-05']);
 edicion_assert(is_wp_error($dup) && $dup->code === 'duplicate_edition', 'se rechaza la misma fecha de inicio');
 edicion_assert(!is_wp_error(FLACSO_Academic_Repository::save('ediciones', ['estado' => 'en_curso'], $b['id'])), 'actualizar una edición no choca consigo misma');
+
+// Un cambio parcial conserva estado de publicación y título.
+$GLOBALS['posts'][$b['id']]->post_status = 'publish';
+FLACSO_Academic_Repository::save('ediciones', ['estado' => 'planificada'], $b['id']);
+edicion_assert(get_post($b['id'])->post_status === 'publish', 'un cambio parcial no despublica');
+$GLOBALS['posts'][2] = (object) ['ID' => 2, 'post_type' => 'programa-academico', 'post_title' => 'Género', 'post_name' => 'genero', 'post_status' => 'publish', 'post_excerpt' => ''];
+FLACSO_Academic_Repository::save('programas-academicos', ['orden' => 3], 2);
+edicion_assert(get_post(2)->post_title === 'Género' && get_post(2)->post_status === 'publish', 'un cambio parcial conserva título y estado');
+edicion_assert(is_wp_error(FLACSO_Academic_Repository::save('programas-academicos', ['nombre' => ''], 2)), 'no se puede vaciar el nombre');
+
+// Un valor inválido se rechaza sin tocar lo guardado; vaciar a propósito se permite.
+register_post_meta('edicion', 'fecha_fin', ['type' => 'string', 'sanitize_callback' => [FLACSO_Edicion::class, 'sanitize_date']]);
+register_post_meta('edicion', 'encuentros_sincronicos', ['type' => 'array', 'sanitize_callback' => [FLACSO_Edicion::class, 'sanitize_meetings']]);
+register_post_meta('edicion', 'es_gratuito', ['type' => 'boolean', 'sanitize_callback' => 'rest_sanitize_boolean']);
+register_post_meta('edicion', 'tabla_precio_id', ['type' => 'integer', 'sanitize_callback' => 'absint']);
+FLACSO_Academic_Repository::save('ediciones', ['fecha_fin' => '2026-09-05'], $b['id']);
+$invalid_values = [
+    ['fecha_fin' => '2026-09-31'], ['estado' => 'abierta'], ['modalidad' => 'online'], ['estado_publicacion' => 'publicado'],
+    ['es_gratuito' => 'sí'], ['es_gratuito' => ['x']],
+    ['encuentros_sincronicos' => [['fecha' => '2026-08-06'], ['fecha' => '6/8/2026']]],
+];
+foreach ($invalid_values as $invalid) {
+    $result = FLACSO_Academic_Repository::save('ediciones', $invalid, $b['id']);
+    edicion_assert(is_wp_error($result) && $result->code === 'invalid_field', 'se rechaza ' . json_encode($invalid));
+}
+edicion_assert(get_post_meta($b['id'], 'fecha_fin') === '2026-09-05' && get_post($b['id'])->post_status === 'publish', 'el rechazo no modifica la edición');
+edicion_assert(!is_wp_error(FLACSO_Academic_Repository::save('ediciones', ['fecha_fin' => '', 'es_gratuito' => '0', 'tabla_precio_id' => 0], $b['id'])), 'vaciar un campo es válido');
+edicion_assert(get_post_meta($b['id'], 'fecha_fin') === '', 'el campo queda vacío');
 
 // Cambiar la fecha cambia año y título; sin fecha no se guarda.
 $moved = FLACSO_Academic_Repository::save('ediciones', ['fecha_inicio' => '2027-03-01'], $b['id']);
