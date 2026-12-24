@@ -38,26 +38,19 @@ final class FLACSO_Academic_Settings_API {
         return current_user_can("manage_options");
     }
 
+    /** Las claves se devuelven siempre enmascaradas; se pueden reemplazar, pero no leer. */
     public static function get_settings(?WP_REST_Request $request = null) {
-        $include_secrets = false;
-        if ($request instanceof WP_REST_Request) {
-            $include_secrets = rest_sanitize_boolean($request->get_param("include_secrets"));
-            if ($include_secrets && !self::can_manage_settings()) {
-                $include_secrets = false;
-            }
-        }
-
         $fc_telegram_bot_token = get_option("fc_telegram_bot_token", "");
         $fc_recaptcha_secret_key = get_option("fc_recaptcha_secret_key", "");
         $flacso_mailjet_api_key = get_option("flacso_mailjet_api_key", "");
         $flacso_mailjet_secret_key = get_option("flacso_mailjet_secret_key", "");
         $flacso_meta_access_token = get_option("flacso_meta_access_token", "");
 
-        $masked_fc_telegram_bot_token = !empty($fc_telegram_bot_token) && !$include_secrets ? "********" : $fc_telegram_bot_token;
-        $masked_fc_recaptcha_secret_key = !empty($fc_recaptcha_secret_key) && !$include_secrets ? "********" : $fc_recaptcha_secret_key;
-        $masked_flacso_mailjet_api_key = !empty($flacso_mailjet_api_key) && !$include_secrets ? "********" : $flacso_mailjet_api_key;
-        $masked_flacso_mailjet_secret_key = !empty($flacso_mailjet_secret_key) && !$include_secrets ? "********" : $flacso_mailjet_secret_key;
-        $masked_flacso_meta_access_token = !empty($flacso_meta_access_token) && !$include_secrets ? "********" : $flacso_meta_access_token;
+        $masked_fc_telegram_bot_token = empty($fc_telegram_bot_token) ? "" : "********";
+        $masked_fc_recaptcha_secret_key = empty($fc_recaptcha_secret_key) ? "" : "********";
+        $masked_flacso_mailjet_api_key = empty($flacso_mailjet_api_key) ? "" : "********";
+        $masked_flacso_mailjet_secret_key = empty($flacso_mailjet_secret_key) ? "" : "********";
+        $masked_flacso_meta_access_token = empty($flacso_meta_access_token) ? "" : "********";
 
         return rest_ensure_response([
             "ok" => true,

@@ -22,11 +22,12 @@ class WP_REST_Request implements ArrayAccess {
 }
 class FLACSO_Academic_Repository {
     public const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
-    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica'], 'cohortes' => ['post_type' => 'cohorte']]; }
+    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica'], 'cohortes' => ['post_type' => 'cohorte'], 'tablas-precio' => ['post_type' => 'tabla-precio']]; }
+    public static function to_array(string $entity, int $id): array { return ['id' => $id, 'estado_publicacion' => 'publish', 'correo' => 'publico@x', 'correo_oferta' => ['interno@x']]; }
     public static function definition(string $entity): array { return self::definitions()[$entity] ?? []; }
     public static function list_paged(string $entity, array $filters): array {
         $GLOBALS['filters'] = $filters;
-        return ['items' => [['id' => 5, 'estado_publicacion' => 'draft'], ['id' => 6, 'estado_publicacion' => 'draft'], ['id' => 7, 'estado_publicacion' => 'publish']], 'total' => 3, 'pages' => 1];
+        return ['items' => [['id' => 5, 'estado_publicacion' => 'draft'], ['id' => 6, 'estado_publicacion' => 'draft'], ['id' => 7, 'estado_publicacion' => 'publish', 'correo_oferta' => ['interno@x']]], 'total' => 3, 'pages' => 1];
     }
 }
 
@@ -127,5 +128,23 @@ permissions_assert($GLOBALS['filters']['post_status'] === 'publish', 'edit_posts
 $GLOBALS['caps'] = ['edit_oferta-academica' => true, 'edit_post:5' => true];
 $ids = array_column($list(new WP_REST_Request([]))->data, 'id');
 permissions_assert($GLOBALS['filters']['post_status'] === FLACSO_Academic_Repository::POST_STATUSES && $ids === [5, 7], 'lista los borradores propios y lo publicado');
+
+// Privacidad: precios solo para quien los edita; el correo interno, solo para quien edita la oferta.
+$item_route = '/(?P<id>\d+)';
+foreach (['/tablas-precio', '/tablas-precio' . $item_route] as $route) {
+    $read = $handler($route, WP_REST_Server::READABLE)['permission_callback'];
+    $GLOBALS['caps'] = [];
+    permissions_assert(!$read(), "{$route} no se lee sin sesión");
+    $GLOBALS['caps'] = ['edit_tabla-precio' => true];
+    permissions_assert($read(), "{$route} se lee con permiso de edición");
+}
+permissions_assert($handler('/ofertas', WP_REST_Server::READABLE)['permission_callback'] === '__return_true', 'las ofertas siguen siendo públicas');
+$get = $handler('/ofertas' . $item_route, WP_REST_Server::READABLE)['callback'];
+$GLOBALS['caps'] = [];
+$public = $get(new WP_REST_Request(['id' => 9]));
+permissions_assert(!isset($public['correo_oferta']) && $public['correo'] === 'publico@x', 'la ficha pública conserva solo el correo público');
+permissions_assert(!array_filter($list(new WP_REST_Request([]))->data, static fn($item) => isset($item['correo_oferta'])), 'el listado público no trae correo_oferta');
+$GLOBALS['caps'] = ['edit_post:9' => true];
+permissions_assert($get(new WP_REST_Request(['id' => 9]))['correo_oferta'] === ['interno@x'], 'quien edita la oferta ve el correo interno');
 
 echo "OK academic API permissions: editar y borrar por registro\n";
