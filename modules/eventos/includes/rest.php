@@ -135,6 +135,10 @@ function flacso_eventos_build_event_data($post) {
     if ('' === $reunion_join_url && '' !== $zoom_join_url) {
         $reunion_join_url = $zoom_join_url;
     }
+    // Con el enlace cualquiera entra a la reunión: solo lo recibe quien edita el evento.
+    if (!current_user_can('edit_post', $post->ID)) {
+        $reunion_join_url = $zoom_join_url = '';
+    }
     $youtube_transmision_url = (string) get_post_meta($post->ID, '_charla_youtube_transmision_url', true);
     $duracion_minutos_raw = get_post_meta($post->ID, '_charla_duracion_minutos', true);
     $duracion_minutos = null;

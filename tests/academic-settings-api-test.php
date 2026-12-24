@@ -156,13 +156,9 @@ settings_assert(!array_key_exists("financiacion_html", $data_public), "No se exp
 settings_assert(!array_key_exists("carta_mas_info_financiacion_html", $data_public), "No se expone tarjeta financiera retirada");
 settings_assert(!array_key_exists("carta_mas_info_financiacion_title", $data_public), "No se expone título retirado");
 
-// 3. Lectura con secretos (include_secrets = true)
-$req_secrets = new WP_REST_Request("GET", ["include_secrets" => 1]);
-$res_secrets = FLACSO_Academic_Settings_API::get_settings($req_secrets);
-$data_secrets = $res_secrets->data["data"];
-
-settings_assert($data_secrets["fc_telegram_bot_token"] === "secret-token-12345", "Token real con include_secrets=1");
-settings_assert($data_secrets["flacso_mailjet_api_key"] === "mailjet-key-abcde", "Mailjet key real con include_secrets=1");
+// 3. Las claves nunca se devuelven, ni pidiéndolas
+$data_secrets = FLACSO_Academic_Settings_API::get_settings(new WP_REST_Request("GET", ["include_secrets" => 1]))->data["data"];
+settings_assert($data_secrets === $data_public, "include_secrets=1 no revela claves");
 
 // 4. Actualización de ajustes (update_settings)
 $update_payload = [
@@ -218,22 +214,8 @@ $roles = [
 foreach ($roles as $role => $caps) {
     $GLOBALS["wp_current_caps"] = $caps;
     $is_admin = !empty($caps["manage_options"]);
-    foreach ([0, 1] as $include_secrets) {
-        $request = new WP_REST_Request("GET", ["include_secrets" => $include_secrets]);
-        settings_assert(call_user_func($read_cb, $request) === $is_admin, "Lectura (include_secrets={$include_secrets}) solo para administrador; rol: {$role}");
-    }
+    settings_assert(call_user_func($read_cb, new WP_REST_Request("GET")) === $is_admin, "Lectura solo para administrador; rol: {$role}");
     settings_assert(call_user_func($write_cb, new WP_REST_Request("POST")) === $is_admin, "Escritura solo para administrador; rol: {$role}");
 }
-
-// Defensa en profundidad: aunque el permiso se relaje, get_settings no revela secretos a no administradores.
-update_option("fc_telegram_bot_token", "token-real-777");
-foreach (["anonimo", "colaborador", "editor"] as $role) {
-    $GLOBALS["wp_current_caps"] = $roles[$role];
-    $masked = FLACSO_Academic_Settings_API::get_settings(new WP_REST_Request("GET", ["include_secrets" => 1]))->data["data"];
-    settings_assert($masked["fc_telegram_bot_token"] === "********", "include_secrets=1 no revela secretos al rol {$role}");
-}
-$GLOBALS["wp_current_caps"] = $roles["administrador"];
-$full = FLACSO_Academic_Settings_API::get_settings(new WP_REST_Request("GET", ["include_secrets" => 1]))->data["data"];
-settings_assert($full["fc_telegram_bot_token"] === "token-real-777", "El administrador sí lee el secreto con include_secrets=1");
 
 echo "OK FLACSO_Academic_Settings_API contract & functional test\n";

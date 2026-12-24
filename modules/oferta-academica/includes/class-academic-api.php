@@ -12,6 +12,10 @@ final class FLACSO_Academic_API {
 
     public static function register_routes(): void {
         foreach (array_keys(FLACSO_Academic_Repository::definitions()) as $entity) {
+            // Los precios se publican solo en la carta y las páginas, que los leen sin pasar por REST.
+            $can_read = $entity === 'tablas-precio'
+                ? static function () use ($entity): bool { return self::can($entity, 'edit_posts'); }
+                : '__return_true';
             register_rest_route('flacso/v1', '/' . $entity, [
                 [
                     'methods' => WP_REST_Server::READABLE,
@@ -26,12 +30,12 @@ final class FLACSO_Academic_API {
                         $items = array_values(array_filter($result['items'], static function (array $item): bool {
                             return $item['estado_publicacion'] === 'publish' || current_user_can('edit_post', $item['id']);
                         }));
-                        $response = rest_ensure_response($items);
+                        $response = rest_ensure_response(array_map([self::class, 'without_private_fields'], $items));
                         $response->header('X-WP-Total', (string) $result['total']);
                         $response->header('X-WP-TotalPages', (string) $result['pages']);
                         return $response;
                     },
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => $can_read,
                 ],
                 [
                     'methods' => WP_REST_Server::CREATABLE,
@@ -54,9 +58,9 @@ final class FLACSO_Academic_API {
                             return new WP_Error('not_found', __('Registro no encontrado.', 'flacso-uruguay'), ['status' => 404]);
                         }
                         $data = FLACSO_Academic_Repository::to_array($entity, $id);
-                        return $data ?: new WP_Error('not_found', __('Registro no encontrado.', 'flacso-uruguay'), ['status' => 404]);
+                        return $data ? self::without_private_fields($data) : new WP_Error('not_found', __('Registro no encontrado.', 'flacso-uruguay'), ['status' => 404]);
                     },
-                    'permission_callback' => '__return_true',
+                    'permission_callback' => $can_read,
                 ],
                 [
                     'methods' => WP_REST_Server::EDITABLE,
@@ -120,6 +124,15 @@ final class FLACSO_Academic_API {
         }
 
         return $result;
+    }
+
+    /** `correo_oferta` recibe avisos internos; el contacto público es `correo`. */
+    private static function without_private_fields(array $item): array {
+        // shortcut: falta `correo_seminario`; 22 seminarios no tienen otro correo, ocultarlo cuando se carguen.
+        if (isset($item['correo_oferta']) && !current_user_can('edit_post', $item['id'])) {
+            unset($item['correo_oferta']);
+        }
+        return $item;
     }
 
     /** Permiso propio del tipo de contenido, el mismo que usa wp-admin. */

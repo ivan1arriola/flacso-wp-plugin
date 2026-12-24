@@ -19,7 +19,8 @@ los mismos permisos que wp-admin para cada tipo: crear, editar esa ficha, public
 (también al pasar un borrador a `publish` o `private`) o borrar. Gestión web solo
 modifica las ofertas y los seminarios que tiene asignados, con sus cohortes y ediciones.
 Los borradores aparecen solo para quien puede editarlos; `X-WP-Total` puede contar
-borradores que no se devuelven. `DELETE` envía a papelera y sólo borra definitivamente con
+borradores que no se devuelven. `/tablas-precio` y `correo_oferta` solo se entregan a quien
+puede editarlos; el contacto público es `correo`. `DELETE` envía a papelera y sólo borra definitivamente con
 `?force=true`.
 
 Los campos que no se envían en `PUT|PATCH` se conservan. Enviar `""`, `null` o `[]`

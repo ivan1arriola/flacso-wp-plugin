@@ -5,6 +5,8 @@
 - API académica: un valor inválido responde 400 `invalid_field` y no guarda nada. Antes se guardaba vacío o con otro valor.
 - API de docentes: `DELETE` envía a la papelera (salvo `force`) y solo acepta docentes. Cambiar el nombre ya no cambia la URL; para eso se envía `slug`.
 - Permisos de la API: crear, editar, publicar y borrar exigen lo mismo que wp-admin para cada tipo. El alcance asignado a Gestión web rige también por API, y ahora puede leer los borradores que puede editar.
+- Privacidad de la API: las tablas de precios exigen permiso de edición y salen de `wp/v2`. `correo_oferta` y los enlaces de reunión de los eventos solo se entregan a quien puede editar la ficha. La carta y las páginas no cambian.
+- `/ofertas/settings` ya no acepta `include_secrets`: las claves se devuelven siempre enmascaradas.
 - Nuevo rol «Administración de contenido»: todo el contenido del sitio, incluida la portada, sin ajustes, usuarios, consultas, preinscripciones ni HTML sin filtrar. La portada usa el permiso `flacso_edit_homepage`, que también tiene Administrador. El rol se crea en la primera visita a wp-admin después de actualizar.
 - Eventos: cambiar la fecha por `wp/v2/evento` actualiza inicio, fin y duración publicados. Una fecha mal escrita o un fin anterior al inicio responde 400.
 - Eventos: la fecha que leen los buscadores, el calendario y la API se calcula con la fecha recién guardada, no con la del guardado anterior. Un evento sin fecha ya no informa la hora actual.

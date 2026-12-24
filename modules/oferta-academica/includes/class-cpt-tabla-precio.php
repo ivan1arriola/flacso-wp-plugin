@@ -74,7 +74,7 @@ class CPT_Tabla_Precio {
             'publicly_queryable' => false,
             'show_ui' => true,
             'show_in_menu' => true,
-            'show_in_rest' => true,
+            'show_in_rest' => false, // Los precios no se leen por wp/v2; la edición usa flacso/v1/tablas-precio.
             'query_var' => false,
             'rewrite' => false,
             'capability_type' => 'post',
