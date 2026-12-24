@@ -61,7 +61,7 @@ class Flacso_Main_Page_Admin {
             FLACSO_Admin_Menu::parent('edit.php?post_type=page'),
             __('Portada del sitio', 'flacso-uruguay'),
             __('Portada', 'flacso-uruguay'),
-            'manage_options',
+            FLACSO_Academic_Assistant::EDIT_HOMEPAGE,
             'flacso-main-page',
             [__CLASS__, 'render_section_page']
         );
@@ -78,7 +78,7 @@ class Flacso_Main_Page_Admin {
 
     // Mantener el método legacy para compatibilidad
     public static function render_section_page_legacy(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             return;
         }
 
@@ -1416,7 +1416,7 @@ class Flacso_Main_Page_Admin {
     }
 
     public static function render_info_page(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             return;
         }
 

@@ -94,7 +94,7 @@ final class Flacso_Main_Page_REST_API {
     }
 
     public static function can_manage_settings(): bool {
-        return current_user_can('manage_options');
+        return current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE);
     }
 
     public static function get_settings(WP_REST_Request $request) {

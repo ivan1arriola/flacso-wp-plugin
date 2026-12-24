@@ -122,7 +122,7 @@ class Flacso_Main_Page_Unified_Settings {
     }
 
     public static function render_unified_page(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             return;
         }
 

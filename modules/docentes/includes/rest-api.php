@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!function_exists('dp_rest_check_cap')) {
-    function dp_rest_check_cap(string $cap) {
+    function dp_rest_check_cap(string $cap, ...$args) {
         if (!is_user_logged_in()) {
             return new WP_Error(
                 'rest_forbidden',
@@ -13,7 +13,7 @@ if (!function_exists('dp_rest_check_cap')) {
             );
         }
 
-        if (!current_user_can($cap)) {
+        if (!current_user_can($cap, ...$args)) {
             return new WP_Error(
                 'rest_forbidden',
                 __('No tienes permisos suficientes.', 'flacso-uruguay'),
@@ -32,8 +32,17 @@ if (!function_exists('dp_rest_can_read_docentes')) {
 }
 
 if (!function_exists('dp_rest_can_edit_docentes')) {
-    function dp_rest_can_edit_docentes() {
-        return dp_rest_check_cap('edit_others_posts');
+    /** Los mismos permisos que usa wp-admin para el tipo docente. */
+    function dp_rest_can_edit_docentes(WP_REST_Request $request) {
+        // La ruta decide si se crea: un `id` en el cuerpo no cambia el permiso exigido.
+        if (!isset($request->get_url_params()['id'])) {
+            return dp_rest_check_cap(get_post_type_object('docente')->cap->create_posts);
+        }
+        $id = (int) $request['id'];
+        if (get_post_type($id) !== 'docente') {
+            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-uruguay'), ['status' => 404]);
+        }
+        return dp_rest_check_cap($request->get_method() === 'DELETE' ? 'delete_post' : 'edit_post', $id);
     }
 }
 
@@ -411,7 +420,7 @@ add_action('rest_api_init', function () {
         },
         'permission_callback' => function ($request) {
             if ($request->get_method() === 'POST') {
-                return dp_rest_can_edit_docentes();
+                return dp_rest_can_edit_docentes($request);
             }
             return dp_rest_can_read_docentes();
         },

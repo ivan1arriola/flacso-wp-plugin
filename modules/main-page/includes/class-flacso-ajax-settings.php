@@ -14,7 +14,7 @@ class Flacso_AJAX_Settings {
         check_ajax_referer('flacso-settings-nonce', 'nonce');
 
         // Verificar permisos
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-uruguay')]);
         }
 

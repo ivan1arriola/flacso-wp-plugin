@@ -20,13 +20,13 @@ final class Flacso_Homepage_Admin_V2 {
 
     public static function enqueue_media(): void {
         $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-        if ($page === 'flacso-main-page' && FLACSO_Home_Campaign::is_enabled() && current_user_can('manage_options')) {
+        if ($page === 'flacso-main-page' && FLACSO_Home_Campaign::is_enabled() && current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             wp_enqueue_media();
         }
     }
 
     public static function render(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             return;
         }
 
@@ -196,7 +196,7 @@ final class Flacso_Homepage_Admin_V2 {
     }
 
     public static function save_hero_images(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-uruguay'));
         }
         check_admin_referer(self::SAVE_HERO_ACTION);
@@ -239,7 +239,7 @@ final class Flacso_Homepage_Admin_V2 {
     }
 
     public static function save(): void {
-        if (!current_user_can('manage_options')) {
+        if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
             wp_die(esc_html__('No tenés permiso para editar la portada.', 'flacso-uruguay'));
         }
         check_admin_referer(self::SAVE_ACTION);

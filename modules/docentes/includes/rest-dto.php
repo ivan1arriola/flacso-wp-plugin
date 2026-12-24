@@ -83,7 +83,7 @@ final class Docente_REST_DTO {
         $data = $response->get_data();
         $admin = $is_item
             ? current_user_can('edit_post', (int) $matches['id'])
-            : current_user_can('edit_posts');
+            : current_user_can(get_post_type_object('docente')->cap->edit_posts);
 
         if ($is_collection) {
             if (!is_array($data) || !isset($data['items']) || !is_array($data['items'])) {
@@ -117,7 +117,7 @@ final class Docente_REST_DTO {
         $post_id = is_object($post) && isset($post->ID) ? (int) $post->ID : 0;
         $admin = $post_id > 0
             ? current_user_can('edit_post', $post_id)
-            : current_user_can('edit_posts');
+            : current_user_can(get_post_type_object('docente')->cap->edit_posts);
 
         $response->set_data(
             $admin

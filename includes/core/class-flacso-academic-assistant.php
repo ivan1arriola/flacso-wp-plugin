@@ -13,6 +13,8 @@ if (!defined('ABSPATH')) {
 final class FLACSO_Academic_Assistant {
     public const ROLE = 'gestion_web';
     public const LEGACY_ROLE = 'asistente_academica';
+    /** Todo el contenido del sitio, sin áreas técnicas ni datos personales. */
+    public const CONTENT_ROLE = 'administracion_contenido';
 
     public const ACCESS = 'flacso_access_academic_management';
     public const EDIT_OFFERS = 'flacso_edit_offers';
@@ -31,6 +33,8 @@ final class FLACSO_Academic_Assistant {
     public const EDIT_TEACHERS = 'flacso_edit_teachers';
     public const ASSIGN_TEACHERS = 'flacso_assign_teachers';
 
+    public const EDIT_HOMEPAGE = 'flacso_edit_homepage';
+
     public const VIEW_EXTERNAL_SERVICES = 'flacso_view_external_services';
     public const MANAGE_PREINSCRIPTIONS = 'flacso_manage_preinscriptions';
     public const VIEW_INQUIRIES = 'flacso_view_inquiries';
@@ -39,11 +43,13 @@ final class FLACSO_Academic_Assistant {
     private const META_OFFERS = '_flacso_assigned_offer_ids';
     private const META_SEMINARS = '_flacso_assigned_seminar_ids';
 
-    private const ROLE_VERSION = '3';
+    private const ROLE_VERSION = '4';
     private const ROLE_VERSION_OPTION = 'flacso_academic_assistant_role_version';
 
     public static function init(): void {
         add_action('init', [self::class, 'sync_roles'], 1);
+        // El alcance asignado rige también en REST, no solo en wp-admin.
+        add_filter('map_meta_cap', [self::class, 'map_meta_cap'], 20, 4);
 
         if (!is_admin()) {
             return;
@@ -58,7 +64,6 @@ final class FLACSO_Academic_Assistant {
         add_filter('page_row_actions', [self::class, 'filter_row_actions'], 100, 2);
         add_filter('admin_body_class', [self::class, 'admin_body_class']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_assets']);
-        add_filter('map_meta_cap', [self::class, 'map_meta_cap'], 20, 4);
         add_action('pre_get_posts', [self::class, 'restrict_catalog_queries']);
         add_action('show_user_profile', [self::class, 'render_scope_fields']);
         add_action('edit_user_profile', [self::class, 'render_scope_fields']);
@@ -189,7 +194,26 @@ final class FLACSO_Academic_Assistant {
         // Compatibilidad de transición: los usuarios Editor no pierden el acceso que ya tenían.
         self::grant_full_academic_caps_to_role('editor');
 
+        self::sync_content_role();
+        $administrator = get_role('administrator');
+        if ($administrator instanceof WP_Role) {
+            $administrator->add_cap(self::EDIT_HOMEPAGE, true);
+        }
+
         update_option(self::ROLE_VERSION_OPTION, self::ROLE_VERSION, false);
+    }
+
+    /** Permisos de Editor más los académicos y la portada; sin HTML sin filtrar ni datos de personas interesadas. */
+    private static function sync_content_role(): void {
+        $editor = get_role('editor');
+        $caps = $editor instanceof WP_Role ? array_keys(array_filter($editor->capabilities)) : [];
+        $caps = array_diff(
+            array_merge($caps, self::all_academic_capabilities(), [self::EDIT_HOMEPAGE]),
+            ['unfiltered_html', self::VIEW_INQUIRIES, self::MANAGE_INQUIRIES, self::MANAGE_PREINSCRIPTIONS]
+        );
+        // Quitarlo y crearlo de nuevo deja exactamente estos permisos; las personas conservan el rol asignado.
+        remove_role(self::CONTENT_ROLE);
+        add_role(self::CONTENT_ROLE, __('Administración de contenido', 'flacso-uruguay'), array_fill_keys($caps, true));
     }
 
     private static function migrate_legacy_role(): void {
