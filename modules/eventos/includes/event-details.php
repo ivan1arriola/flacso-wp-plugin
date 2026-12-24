@@ -88,6 +88,81 @@ function flacso_eventos_render_details_meta_box($post): void {
     <?php
 }
 
+const FLACSO_EVENTO_CAMPOS_FECHA = ['evento_inicio_fecha', 'evento_inicio_hora', 'evento_fin_fecha', 'evento_fin_hora'];
+
+/** @return array{0:?DateTimeImmutable,1:?DateTimeImmutable} Inicio y fin a partir de los campos fecha/hora. */
+function flacso_eventos_parse_dates(array $fields): array {
+    $iso = static function (string $date, string $time) {
+        $dt = $date !== '' ? DateTimeImmutable::createFromFormat('Y-m-d H:i', $date . ' ' . ($time ?: '00:00'), wp_timezone()) : false;
+        return $dt ?: null;
+    };
+    return [
+        $iso($fields['evento_inicio_fecha'], $fields['evento_inicio_hora']),
+        $iso($fields['evento_fin_fecha'] ?: $fields['evento_inicio_fecha'], $fields['evento_fin_hora']),
+    ];
+}
+
+function flacso_eventos_date_fields(int $post_id): array {
+    $fields = [];
+    foreach (FLACSO_EVENTO_CAMPOS_FECHA as $key) {
+        $fields[$key] = $post_id ? (string) get_post_meta($post_id, $key, true) : '';
+    }
+    return $fields;
+}
+
+/** Deriva _charla_inicio, _charla_fin y la duración. Devuelve false si el fin no es posterior al inicio. */
+function flacso_eventos_sync_dates(int $post_id): bool {
+    [$start, $end] = flacso_eventos_parse_dates(flacso_eventos_date_fields($post_id));
+    $valid = !($start && $end && $end <= $start);
+    if ($start) {
+        update_post_meta($post_id, '_charla_inicio', $start->format('Y-m-d\TH:i:sP'));
+    }
+    if ($end && $valid) {
+        update_post_meta($post_id, '_charla_fin', $end->format('Y-m-d\TH:i:sP'));
+        if ($start) {
+            update_post_meta($post_id, '_charla_duracion_minutos', (int) (($end->getTimestamp() - $start->getTimestamp()) / 60));
+        }
+    } else {
+        delete_post_meta($post_id, '_charla_fin');
+    }
+    return $valid;
+}
+
+/** Campos de fecha que trae una petición a wp/v2/evento. */
+function flacso_eventos_rest_dates($request): array {
+    $meta = $request['meta'];
+    return is_array($meta) ? array_intersect_key($meta, array_flip(FLACSO_EVENTO_CAMPOS_FECHA)) : [];
+}
+
+add_filter('rest_pre_insert_evento', 'flacso_eventos_rest_validate_dates', 10, 2);
+function flacso_eventos_rest_validate_dates($prepared, $request) {
+    $sent = flacso_eventos_rest_dates($request);
+    if (is_wp_error($prepared) || !$sent) {
+        return $prepared;
+    }
+    foreach ($sent as $key => $value) {
+        $format = substr($key, -5) === 'fecha' ? 'Y-m-d' : 'H:i';
+        $date = is_string($value) ? DateTimeImmutable::createFromFormat('!' . $format, $value) : false;
+        if ($value !== '' && $value !== null && (!$date || $date->format($format) !== $value)) {
+            return new WP_Error('invalid_field', sprintf(__('%1$s debe tener el formato %2$s.', 'flacso-uruguay'), $key, $format === 'Y-m-d' ? 'AAAA-MM-DD' : 'HH:MM'), ['status' => 400, 'field' => $key]);
+        }
+    }
+    $fields = array_map('strval', array_merge(flacso_eventos_date_fields((int) ($prepared->ID ?? 0)), $sent));
+    [$start, $end] = flacso_eventos_parse_dates($fields);
+    // Sin hora de fin y en el mismo día, el evento queda solo con inicio.
+    $has_end = $fields['evento_fin_hora'] !== '' || ($fields['evento_fin_fecha'] !== '' && $fields['evento_fin_fecha'] < $fields['evento_inicio_fecha']);
+    if ($has_end && $start && $end && $end <= $start) {
+        return new WP_Error('invalid_date_range', __('La fecha de fin debe ser posterior a la de inicio.', 'flacso-uruguay'), ['status' => 400]);
+    }
+    return $prepared;
+}
+
+add_action('rest_after_insert_evento', static function ($post, $request): void {
+    if (flacso_eventos_rest_dates($request)) {
+        flacso_eventos_sync_dates((int) $post->ID);
+    }
+}, 10, 2);
+
 add_action('save_post_evento', 'flacso_eventos_save_details', 30);
 function flacso_eventos_save_details($post_id): void {
     if (
@@ -114,30 +189,12 @@ function flacso_eventos_save_details($post_id): void {
     update_post_meta($post_id, '_evento_gratuito', isset($_POST['evento_gratuito']) ? 1 : 0);
     update_post_meta($post_id, '_evento_programa_id', absint($_POST['evento_programa_id'] ?? 0));
 
-    // Inicio/fin ISO con offset, derivados de los campos fecha/hora (que siguen siendo la fuente).
-    $iso = static function (string $date, string $time) {
-        $dt = $date !== '' ? DateTimeImmutable::createFromFormat('Y-m-d H:i', $date . ' ' . ($time ?: '00:00'), wp_timezone()) : false;
-        return $dt ?: null;
-    };
-    $start = $iso((string) get_post_meta($post_id, 'evento_inicio_fecha', true), (string) get_post_meta($post_id, 'evento_inicio_hora', true));
-    $end_date = (string) get_post_meta($post_id, 'evento_fin_fecha', true) ?: (string) get_post_meta($post_id, 'evento_inicio_fecha', true);
-    $end = $iso($end_date, (string) get_post_meta($post_id, 'evento_fin_hora', true));
-
     $errors = [];
-    if ($start && $end && $end <= $start) {
+    if (!flacso_eventos_sync_dates($post_id)) {
         $errors[] = __('La fecha de fin debe ser posterior a la de inicio.', 'flacso-uruguay');
-        $end = null;
     }
     if (in_array($modalidad, ['presencial', 'hibrida'], true) && $in('evento_lugar') === '') {
         $errors[] = __('Una actividad presencial o híbrida necesita un lugar.', 'flacso-uruguay');
-    }
-    if ($end) {
-        update_post_meta($post_id, '_charla_fin', $end->format('Y-m-d\TH:i:sP'));
-        if ($start) {
-            update_post_meta($post_id, '_charla_duracion_minutos', (int) (($end->getTimestamp() - $start->getTimestamp()) / 60));
-        }
-    } else {
-        delete_post_meta($post_id, '_charla_fin');
     }
     if ($errors) {
         set_transient('flacso_evento_errors_' . get_current_user_id(), $errors, 60);

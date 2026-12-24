@@ -109,15 +109,6 @@ function flacso_eventos_save_registration_meta($post_id, $post) {
     update_post_meta($post_id, '_evento_mostrar_web', isset($_POST['evento_mostrar_web']) ? 1 : 0);
     update_post_meta($post_id, '_evento_formulario_url', esc_url_raw(wp_unslash($_POST['evento_formulario_url'] ?? '')));
 
-    $date = (string) get_post_meta($post_id, 'evento_inicio_fecha', true);
-    $time = (string) get_post_meta($post_id, 'evento_inicio_hora', true);
-    if ($date !== '') {
-        $dt = DateTimeImmutable::createFromFormat('Y-m-d H:i', $date . ' ' . ($time ?: '00:00'), wp_timezone());
-        if ($dt instanceof DateTimeImmutable) {
-            update_post_meta($post_id, '_charla_inicio', $dt->format('Y-m-d\TH:i:sP'));
-        }
-    }
-
     // El evento es ahora el contenido de detalle; se elimina el acoplamiento.
     delete_post_meta($post_id, 'evento_post_asociado');
 }

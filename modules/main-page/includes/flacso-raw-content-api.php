@@ -153,16 +153,10 @@ function flacso_update_raw_content(WP_REST_Request $request) {
         return new WP_Error('forbidden', __('No tenés permisos para editar este contenido.', 'flacso-uruguay'), ['status' => 403]);
     }
 
-    $new_content = preg_replace_callback('/\\\\u([0-9a-fA-F]{4})/', static function ($matches) {
-        return mb_convert_encoding(pack('H*', $matches[1]), 'UTF-8', 'UCS-2BE');
-    }, $new_content);
-
-    $new_content = wp_unslash($new_content);
-
     // WordPress ya omite KSES para quienes tienen `unfiltered_html`; el resto no debe saltárselo.
     $updated_id = wp_update_post([
         'ID'           => $id,
-        'post_content' => $new_content,
+        'post_content' => wp_slash($new_content), // wp_update_post() quita un nivel de barras; los atributos de los bloques las usan.
     ], true);
 
     if (is_wp_error($updated_id)) {

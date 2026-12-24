@@ -305,21 +305,19 @@ if (!function_exists('dp_rest_update_docente')) {
         $params = dp_rest_get_payload($request);
         $update = ['ID' => $doc_id];
 
-        // Forzar titulo y slug si se actualizan nombre, apellido o prefijo
+        // El título sale de nombre y apellido
         $prefijo = isset($params['prefijo_abrev']) ? sanitize_text_field($params['prefijo_abrev']) : get_post_meta($doc_id, 'prefijo_abrev', true);
         $nombre = isset($params['nombre']) ? sanitize_text_field($params['nombre']) : get_post_meta($doc_id, 'nombre', true);
         $apellido = isset($params['apellido']) ? sanitize_text_field($params['apellido']) : get_post_meta($doc_id, 'apellido', true);
         
         if (array_key_exists('nombre', $params) || array_key_exists('apellido', $params)) {
             $update['post_title'] = trim($nombre . ' ' . $apellido);
-            $update['post_name'] = sanitize_title($nombre . '-' . $apellido);
-        } else {
-            if (array_key_exists('title', $params)) {
-                $update['post_title'] = sanitize_text_field($params['title']);
-            }
-            if (array_key_exists('slug', $params)) {
-                $update['post_name'] = sanitize_title($params['slug']);
-            }
+        } elseif (array_key_exists('title', $params)) {
+            $update['post_title'] = sanitize_text_field($params['title']);
+        }
+        // La URL solo cambia si se pide.
+        if (array_key_exists('slug', $params)) {
+            $update['post_name'] = sanitize_title($params['slug']);
         }
         if (array_key_exists('status', $params)) {
             $update['post_status'] = sanitize_key($params['status']);
@@ -387,8 +385,11 @@ if (!function_exists('dp_rest_update_docente')) {
 if (!function_exists('dp_rest_delete_docente')) {
     function dp_rest_delete_docente(WP_REST_Request $request) {
         $doc_id = (int) $request['id'];
-        $force = (bool) $request->get_param('force');
-        $result = wp_delete_post($doc_id, $force);
+        if (get_post_type($doc_id) !== 'docente') {
+            return new WP_Error('dp_docente_not_found', __('El perfil solicitado no existe.', 'flacso-uruguay'), ['status' => 404]);
+        }
+        // wp_delete_post() sin force solo usa la papelera para entradas y páginas.
+        $result = rest_sanitize_boolean($request->get_param('force')) ? wp_delete_post($doc_id, true) : wp_trash_post($doc_id);
 
         if (!$result) {
             return new WP_Error('dp_docente_delete_failed', __('No se pudo eliminar el perfil.', 'flacso-uruguay'), ['status' => 400]);
