@@ -267,7 +267,7 @@ if (!function_exists('dp_rest_create_docente')) {
             $post_data['post_name'] = $slug;
         }
 
-        $doc_id = wp_insert_post($post_data, true);
+        $doc_id = wp_insert_post(wp_slash($post_data), true);
         if (is_wp_error($doc_id)) {
             return $doc_id;
         }
@@ -292,7 +292,7 @@ if (!function_exists('dp_rest_create_docente')) {
         }
         update_post_meta($doc_id, 'nombre', $nombre);
         update_post_meta($doc_id, 'apellido', $apellido);
-        update_post_meta($doc_id, 'cv', $cv);
+        update_post_meta($doc_id, 'cv', wp_slash($cv));
 
         $redes = $params['redes'] ?? ($params['docente_redes'] ?? null);
         if ($redes !== null) {
@@ -336,7 +336,7 @@ if (!function_exists('dp_rest_update_docente')) {
         }
 
         if (count($update) > 1) {
-            $result = wp_update_post($update, true);
+            $result = wp_update_post(wp_slash($update), true);
             if (is_wp_error($result)) {
                 return $result;
             }
@@ -379,7 +379,7 @@ if (!function_exists('dp_rest_update_docente')) {
             update_post_meta($doc_id, 'apellido', sanitize_text_field($params['apellido']));
         }
         if (array_key_exists('cv', $params)) {
-            update_post_meta($doc_id, 'cv', wp_kses_post($params['cv']));
+            update_post_meta($doc_id, 'cv', wp_slash(wp_kses_post($params['cv'])));
         }
 
         $redes = $params['redes'] ?? ($params['docente_redes'] ?? null);

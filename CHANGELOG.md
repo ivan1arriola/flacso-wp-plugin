@@ -3,7 +3,7 @@
 ### Cambios
 - API: un cambio parcial ya no pierde datos. Las fichas académicas conservan título y estado de publicación; la portada conserva lo que no se envía; `/update-content` conserva los atributos de los bloques.
 - API académica: un valor inválido responde 400 `invalid_field` y no guarda nada. Antes se guardaba vacío o con otro valor.
-- API de docentes: `DELETE` envía a la papelera (salvo `force`) y solo acepta docentes. Cambiar el nombre ya no cambia la URL; para eso se envía `slug`.
+- API de docentes: `DELETE` envía a la papelera (salvo `force`) y solo acepta docentes. Cambiar el nombre ya no cambia la URL; para eso se envía `slug`. El contenido y el CV conservan las barras invertidas de los bloques.
 - Permisos de la API: crear, editar, publicar y borrar exigen lo mismo que wp-admin para cada tipo. El alcance asignado a Gestión web rige también por API, y ahora puede leer los borradores que puede editar.
 - API académica: búsqueda (`search`), filtro `estado_publicacion` y parámetros validados en las colecciones; `slug`, `imagen_id` y `modificado` en las fichas; las escrituras informan `campos_ignorados`.
 - Privacidad de la API: las tablas de precios exigen permiso de edición y salen de `wp/v2`. `correo_oferta` y los enlaces de reunión de los eventos solo se entregan a quien puede editar la ficha. La carta y las páginas no cambian.

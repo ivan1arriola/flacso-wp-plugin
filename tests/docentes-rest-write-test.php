@@ -32,13 +32,16 @@ function is_wp_error($value): bool { return $value instanceof WP_Error; }
 function get_post($id) { return $GLOBALS['posts'][$id] ?? null; }
 function get_post_type($id) { return $GLOBALS['posts'][$id]->post_type ?? false; }
 function get_post_meta(...$args) { return ''; }
-function update_post_meta(...$args): void {}
+function update_post_meta($id, $key, $value): void { $GLOBALS['metas'][$key] = wp_unslash($value); }
+function wp_slash($value) { return is_array($value) ? array_map('wp_slash', $value) : (is_string($value) ? addslashes($value) : $value); }
+function wp_unslash($value) { return is_array($value) ? array_map('wp_unslash', $value) : (is_string($value) ? stripslashes($value) : $value); }
+function wp_kses_post($value): string { return $value; }
 function get_post_thumbnail_id($id): int { return 0; }
 function get_permalink($post): string { return ''; }
 function sanitize_text_field($value): string { return trim((string) $value); }
 function sanitize_title($value): string { return strtolower(str_replace(' ', '-', (string) $value)); }
 function rest_sanitize_boolean($value): bool { return filter_var($value, FILTER_VALIDATE_BOOLEAN); }
-function wp_update_post($data, $wp_error = false) { $GLOBALS['calls'][] = ['update', $data]; return $data['ID']; }
+function wp_update_post($data, $wp_error = false) { $GLOBALS['calls'][] = ['update', wp_unslash($data)]; return $data['ID']; }
 function wp_trash_post($id) { $GLOBALS['calls'][] = ['trash', $id]; return true; }
 function wp_delete_post($id, $force = false) { $GLOBALS['calls'][] = ['delete', $id, $force]; return true; }
 
@@ -65,6 +68,10 @@ docente_run('dp_rest_update_docente', ['id' => 5, 'nombre' => 'Ana María', 'ape
 docente_assert($calls === [['update', ['ID' => 5, 'post_title' => 'Ana María Pérez']]], 'cambiar el nombre conserva la URL');
 docente_run('dp_rest_update_docente', ['id' => 5, 'nombre' => 'Ana', 'apellido' => 'Gil', 'slug' => 'ana gil']);
 docente_assert(($calls[0][1]['post_name'] ?? '') === 'ana-gil', 'la URL cambia si se pide');
+
+$block = '<!-- wp:p {"a":"\u0022b\u0022"} --><p>x</p><!-- /wp:p -->';
+docente_run('dp_rest_update_docente', ['id' => 5, 'content' => $block, 'cv' => $block]);
+docente_assert($calls[0][1]['post_content'] === $block && $metas['cv'] === $block, 'conserva las barras de los bloques');
 
 // Permisos: los del tipo docente, no `edit_others_posts`.
 $can = static fn(array $params, array $url, string $method = 'POST'): bool => dp_rest_can_edit_docentes(new WP_REST_Request($params, $url, $method)) === true;
