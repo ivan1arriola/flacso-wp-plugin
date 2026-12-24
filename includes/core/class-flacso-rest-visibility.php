@@ -38,15 +38,14 @@ final class FLACSO_REST_Visibility {
         $post_types = is_array($post_type) ? $post_type : [$post_type];
         $post_types = array_values(array_filter(array_map('strval', $post_types)));
 
-        if (empty(array_intersect(self::GUARDED_POST_TYPES, $post_types))) {
-            return;
+        foreach (array_intersect(self::GUARDED_POST_TYPES, $post_types) as $guarded) {
+            // El permiso de edición es el propio del tipo: Gestión web no tiene `edit_posts`.
+            $object = get_post_type_object($guarded);
+            if (!$object || !current_user_can($object->cap->edit_posts)) {
+                $query->set('post_status', 'publish');
+                return;
+            }
         }
-
-        if (current_user_can('edit_posts')) {
-            return;
-        }
-
-        $query->set('post_status', 'publish');
     }
 
     /**

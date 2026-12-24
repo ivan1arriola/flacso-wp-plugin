@@ -20,8 +20,13 @@ final class FLACSO_Academic_API {
                             'per_page' => $request->get_param('per_page'),
                             'page' => $request->get_param('page'),
                             'parent_id' => $request->get_param('parent_id'),
+                            'post_status' => self::can($entity, 'edit_posts') ? FLACSO_Academic_Repository::POST_STATUSES : 'publish',
                         ]);
-                        $response = rest_ensure_response($result['items']);
+                        // Quien edita solo algunas fichas no recibe los borradores de las demás.
+                        $items = array_values(array_filter($result['items'], static function (array $item): bool {
+                            return $item['estado_publicacion'] === 'publish' || current_user_can('edit_post', $item['id']);
+                        }));
+                        $response = rest_ensure_response($items);
                         $response->header('X-WP-Total', (string) $result['total']);
                         $response->header('X-WP-TotalPages', (string) $result['pages']);
                         return $response;
@@ -33,7 +38,9 @@ final class FLACSO_Academic_API {
                     'callback' => static function (WP_REST_Request $request) use ($entity) {
                         return self::save_entity($entity, $request->get_json_params());
                     },
-                    'permission_callback' => [self::class, 'can_write'],
+                    'permission_callback' => static function (WP_REST_Request $request) use ($entity): bool {
+                        return self::can($entity, 'create_posts') && self::can_save_payload($entity, $request);
+                    },
                 ],
             ]);
 
@@ -56,7 +63,9 @@ final class FLACSO_Academic_API {
                     'callback' => static function (WP_REST_Request $request) use ($entity) {
                         return self::save_entity($entity, $request->get_json_params(), absint($request['id']));
                     },
-                    'permission_callback' => [self::class, 'can_edit_item'],
+                    'permission_callback' => static function (WP_REST_Request $request) use ($entity): bool {
+                        return self::can_edit_item($request) && self::can_save_payload($entity, $request, absint($request['id']));
+                    },
                 ],
                 [
                     'methods' => WP_REST_Server::DELETABLE,
@@ -113,8 +122,25 @@ final class FLACSO_Academic_API {
         return $result;
     }
 
-    public static function can_write(): bool {
-        return current_user_can('edit_posts');
+    /** Permiso propio del tipo de contenido, el mismo que usa wp-admin. */
+    private static function can(string $entity, string $action): bool {
+        $post_type = get_post_type_object(FLACSO_Academic_Repository::definition($entity)['post_type'] ?? '');
+        return $post_type && current_user_can($post_type->cap->$action);
+    }
+
+    /** Publicar exige `publish_posts`, y la oferta o el seminario padre debe estar en el alcance asignado. */
+    private static function can_save_payload(string $entity, WP_REST_Request $request, int $id = 0): bool {
+        $payload = $request->get_json_params();
+        if (!is_array($payload)) {
+            return true;
+        }
+        $status = $payload['estado_publicacion'] ?? '';
+        if (!in_array($status, ['', 'draft', 'pending'], true) && (!$id || get_post_status($id) !== $status) && !self::can($entity, 'publish_posts')) {
+            return false;
+        }
+        $parent_key = ['cohortes' => 'oferta_academica_id', 'ediciones' => 'seminario_id'][$entity] ?? '';
+        $parent_id = absint($payload[$parent_key] ?? 0);
+        return !$parent_id || FLACSO_Academic_Assistant::can_manage_academic_post($parent_id);
     }
 
     /** Editar exige permiso sobre ese registro, no solo `edit_posts` (que tiene un Colaborador). */

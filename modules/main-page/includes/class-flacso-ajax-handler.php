@@ -21,7 +21,7 @@ class Flacso_AJAX_Handler {
             }
 
             // Validar permisos
-            if (!current_user_can('manage_options')) {
+            if (!current_user_can(FLACSO_Academic_Assistant::EDIT_HOMEPAGE)) {
                 wp_send_json_error(['message' => __('No tienes permisos para hacer esto.', 'flacso-uruguay')]);
             }
 

@@ -12,6 +12,8 @@ class WP_REST_Server {
 class WP_REST_Request implements ArrayAccess {
     private array $params;
     public function __construct(array $params) { $this->params = $params; }
+    public function get_json_params() { return $this->params['json'] ?? null; }
+    public function get_param($key) { return $this->params[$key] ?? null; }
     public function offsetExists($key): bool { return isset($this->params[$key]); }
     #[\ReturnTypeWillChange]
     public function offsetGet($key) { return $this->params[$key] ?? null; }
@@ -19,7 +21,26 @@ class WP_REST_Request implements ArrayAccess {
     public function offsetUnset($key): void { unset($this->params[$key]); }
 }
 class FLACSO_Academic_Repository {
-    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica']]; }
+    public const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
+    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica'], 'cohortes' => ['post_type' => 'cohorte']]; }
+    public static function definition(string $entity): array { return self::definitions()[$entity] ?? []; }
+    public static function list_paged(string $entity, array $filters): array {
+        $GLOBALS['filters'] = $filters;
+        return ['items' => [['id' => 5, 'estado_publicacion' => 'draft'], ['id' => 6, 'estado_publicacion' => 'draft'], ['id' => 7, 'estado_publicacion' => 'publish']], 'total' => 3, 'pages' => 1];
+    }
+}
+
+class FLACSO_Academic_Assistant {
+    public static function can_manage_academic_post(int $id): bool { return $id === 100; }
+}
+class Fake_Response {
+    public function __construct(public $data) {}
+    public function header(...$args): void {}
+}
+function rest_ensure_response($data) { return new Fake_Response($data); }
+function get_post_status(int $id): string { return $id === 9 ? 'publish' : 'draft'; }
+function get_post_type_object(string $type) {
+    return (object) ['cap' => (object) ['create_posts' => "create_{$type}", 'edit_posts' => "edit_{$type}", 'publish_posts' => "publish_{$type}"]];
 }
 
 $GLOBALS['routes'] = [];
@@ -64,5 +85,47 @@ permissions_assert(call_user_func($callback_for(WP_REST_Server::DELETABLE), $req
 
 $GLOBALS['caps'] = ['delete_post:5' => true];
 permissions_assert(call_user_func($callback_for(WP_REST_Server::DELETABLE), $request) === true, 'delete_post sobre el registro permite borrar');
+
+$handler = static function (string $route, string $method): array {
+    foreach ($GLOBALS['routes'][$route] as $candidate) {
+        if (($candidate['methods'] ?? '') === $method) { return $candidate; }
+    }
+    return [];
+};
+$can_create = static fn(string $entity, array $json, array $extra = []): bool => $handler("/{$entity}", WP_REST_Server::CREATABLE)['permission_callback'](new WP_REST_Request(['json' => $json] + $extra));
+$can_edit = static fn(string $entity, int $id, array $json): bool => $handler("/{$entity}/(?P<id>\d+)", WP_REST_Server::EDITABLE)['permission_callback'](new WP_REST_Request(['id' => $id, 'json' => $json]));
+
+// Crear pide el permiso del tipo.
+$GLOBALS['caps'] = ['edit_posts' => true];
+permissions_assert(!$can_create('ofertas', []), 'edit_posts no alcanza para crear ofertas');
+$GLOBALS['caps'] = ['create_oferta-academica' => true];
+permissions_assert($can_create('ofertas', []), 'create_posts del tipo permite crear');
+permissions_assert(!$can_create('ofertas', ['estado_publicacion' => 'publish']), 'crear publicada exige publicar');
+permissions_assert(!$can_create('ofertas', ['estado_publicacion' => 'publish'], ['id' => 9]), 'un id en el cuerpo no evita el permiso de publicar');
+
+// Publicar pide publish_posts; editar algo ya publicado, no.
+$GLOBALS['caps'] = ['edit_post:5' => true, 'edit_post:9' => true];
+permissions_assert($can_edit('ofertas', 5, ['estado_publicacion' => 'draft']), 'guardar un borrador no exige publicar');
+foreach (['publish', 'private', 'PUBLISH'] as $status) {
+    permissions_assert(!$can_edit('ofertas', 5, ['estado_publicacion' => $status]), "pasar a {$status} exige publicar");
+}
+permissions_assert($can_edit('ofertas', 9, ['estado_publicacion' => 'publish']), 'una ficha ya publicada se puede editar');
+$GLOBALS['caps']['publish_oferta-academica'] = true;
+permissions_assert($can_edit('ofertas', 5, ['estado_publicacion' => 'publish']), 'con publish_posts se publica');
+
+// La oferta padre debe estar en el alcance.
+$GLOBALS['caps'] = ['create_cohorte' => true, 'edit_post:5' => true];
+permissions_assert($can_create('cohortes', ['oferta_academica_id' => 100]), 'crea cohortes de su oferta');
+permissions_assert(!$can_create('cohortes', ['oferta_academica_id' => 200]), 'no crea cohortes de otra oferta');
+permissions_assert(!$can_edit('cohortes', 5, ['oferta_academica_id' => 200]), 'no mueve una cohorte a otra oferta');
+
+// Borradores: solo los que la persona puede editar.
+$list = $handler('/ofertas', WP_REST_Server::READABLE)['callback'];
+$GLOBALS['caps'] = ['edit_posts' => true];
+$list(new WP_REST_Request([]));
+permissions_assert($GLOBALS['filters']['post_status'] === 'publish', 'edit_posts no consulta borradores de ofertas');
+$GLOBALS['caps'] = ['edit_oferta-academica' => true, 'edit_post:5' => true];
+$ids = array_column($list(new WP_REST_Request([]))->data, 'id');
+permissions_assert($GLOBALS['filters']['post_status'] === FLACSO_Academic_Repository::POST_STATUSES && $ids === [5, 7], 'lista los borradores propios y lo publicado');
 
 echo "OK academic API permissions: editar y borrar por registro\n";

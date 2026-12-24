@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 
 /** Persistencia y DTOs del modelo academico final. */
 final class FLACSO_Academic_Repository {
-    private const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
+    public const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
 
     /** @return array<string,array<string,mixed>> */
     public static function definitions(): array {
@@ -84,7 +84,7 @@ final class FLACSO_Academic_Repository {
         }
         $args = [
             'post_type' => $definition['post_type'],
-            'post_status' => current_user_can('edit_posts') ? ['publish', 'draft', 'pending', 'private'] : 'publish',
+            'post_status' => $filters['post_status'] ?? (current_user_can('edit_posts') ? self::POST_STATUSES : 'publish'),
             'posts_per_page' => min(200, max(1, absint($filters['per_page'] ?? 100))),
             'paged' => max(1, absint($filters['page'] ?? 1)),
             'no_found_rows' => !empty($filters['no_found_rows']),

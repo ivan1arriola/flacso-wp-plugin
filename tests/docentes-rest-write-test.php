@@ -5,8 +5,10 @@ define('ABSPATH', __DIR__ . '/');
 class WP_Error { public function __construct(public $code = '', $message = '', public $data = []) {} }
 class WP_REST_Response { public function __construct(public $data = null, public $status = 200) {} }
 class WP_REST_Request implements ArrayAccess {
-    public function __construct(private array $params) {}
+    public function __construct(private array $params, private array $url = [], private string $method = 'POST') {}
     public function get_param($key) { return $this->params[$key] ?? null; }
+    public function get_url_params() { return $this->url; }
+    public function get_method() { return $this->method; }
     public function get_json_params() { return array_diff_key($this->params, ['id' => 1]); }
     public function offsetExists($key): bool { return isset($this->params[$key]); }
     public function offsetGet($key): mixed { return $this->params[$key] ?? null; }
@@ -20,6 +22,10 @@ $posts = [
     6 => (object) ['ID' => 6, 'post_type' => 'page'],
 ];
 $calls = [];
+$caps = [];
+function is_user_logged_in(): bool { return true; }
+function current_user_can($cap, ...$args): bool { return in_array($args ? "{$cap}:{$args[0]}" : $cap, $GLOBALS['caps'], true); }
+function get_post_type_object($type) { return (object) ['cap' => (object) ['create_posts' => 'create_teachers', 'edit_posts' => 'edit_teachers']]; }
 function add_action(...$args): void {}
 function __($text, $domain = ''): string { return $text; }
 function is_wp_error($value): bool { return $value instanceof WP_Error; }
@@ -59,5 +65,17 @@ docente_run('dp_rest_update_docente', ['id' => 5, 'nombre' => 'Ana María', 'ape
 docente_assert($calls === [['update', ['ID' => 5, 'post_title' => 'Ana María Pérez']]], 'cambiar el nombre conserva la URL');
 docente_run('dp_rest_update_docente', ['id' => 5, 'nombre' => 'Ana', 'apellido' => 'Gil', 'slug' => 'ana gil']);
 docente_assert(($calls[0][1]['post_name'] ?? '') === 'ana-gil', 'la URL cambia si se pide');
+
+// Permisos: los del tipo docente, no `edit_others_posts`.
+$can = static fn(array $params, array $url, string $method = 'POST'): bool => dp_rest_can_edit_docentes(new WP_REST_Request($params, $url, $method)) === true;
+$caps = ['edit_others_posts'];
+docente_assert(!$can([], []) && !$can(['id' => 5], ['id' => '5']), 'edit_others_posts no alcanza');
+$caps = ['create_teachers'];
+docente_assert($can([], []), 'crear pide create_posts del tipo');
+$caps = ['edit_post:5', 'edit_post:6'];
+docente_assert($can(['id' => 5], ['id' => '5']), 'editar pide edit_post sobre la ficha');
+docente_assert(!$can(['id' => 6], ['id' => '6']), 'no edita otro tipo de contenido');
+docente_assert(!$can(['id' => 5], []), 'un id en el cuerpo no evita el permiso de crear');
+docente_assert(!$can(['id' => 5], ['id' => '5'], 'DELETE'), 'editar no implica borrar');
 
 echo "OK: escrituras de docentes\n";

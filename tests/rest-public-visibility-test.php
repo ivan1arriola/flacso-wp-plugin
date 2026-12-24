@@ -16,6 +16,7 @@ function current_user_can($capability, ...$args) {
     }
     return !empty($GLOBALS['flacso_test_caps'][$key]) || !empty($GLOBALS['flacso_test_caps'][$capability]);
 }
+function get_post_type_object($type) { return (object) ['cap' => (object) ['edit_posts' => 'edit_' . $type]]; }
 function get_post($post_id) {
     return $GLOBALS['flacso_test_posts'][(int) $post_id] ?? null;
 }
@@ -93,10 +94,20 @@ FLACSO_REST_Visibility::restrict_rest_query($seminarios_query);
 assert_same('publish', $seminarios_query->get('post_status'), 'seminarios anonimos neutralizan status=draft');
 
 // Un usuario editorial conserva la vista completa de coleccion.
-$GLOBALS['flacso_test_caps'] = ['edit_posts' => true];
+$GLOBALS['flacso_test_caps'] = ['edit_docente' => true];
 $editor_query = new FakeQuery(['post_type' => 'docente', 'post_status' => 'any']);
 FLACSO_REST_Visibility::restrict_rest_query($editor_query);
 assert_same('any', $editor_query->get('post_status'), 'editor conserva post_status any');
+
+// `edit_posts` (Colaborador) no alcanza, y pedir varios tipos exige permiso en todos.
+$GLOBALS['flacso_test_caps'] = ['edit_posts' => true];
+$contributor_query = new FakeQuery(['post_type' => 'docente', 'post_status' => 'any']);
+FLACSO_REST_Visibility::restrict_rest_query($contributor_query);
+assert_same('publish', $contributor_query->get('post_status'), 'edit_posts no muestra borradores de docentes');
+$GLOBALS['flacso_test_caps'] = ['edit_docente' => true];
+$mixed_query = new FakeQuery(['post_type' => ['docente', 'seminario'], 'post_status' => 'any']);
+FLACSO_REST_Visibility::restrict_rest_query($mixed_query);
+assert_same('publish', $mixed_query->get('post_status'), 'varios tipos exigen permiso en todos');
 
 // No modificar consultas REST de otros tipos de contenido.
 $GLOBALS['flacso_test_caps'] = [];

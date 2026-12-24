@@ -17,6 +17,8 @@ function get_option(string $name, $default = false) { return $GLOBALS['saved'] ?
 function wp_send_json_error($data): void { throw new RuntimeException('El guardado falló'); }
 function wp_send_json_success($data): void { throw new Home_Ajax_Done(); }
 
+final class FLACSO_Academic_Assistant { public const EDIT_HOMEPAGE = 'flacso_edit_homepage'; }
+
 final class Flacso_Main_Page_Settings {
     public const OPTION_KEY = 'flacso_main_page_settings';
     public static function get_settings(): array { return ['congreso' => ['cta_label' => 'Ver']]; }

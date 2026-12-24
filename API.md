@@ -14,8 +14,12 @@ Base: `/wp-json/flacso/v1`.
 | TablaPrecio | `/tablas-precio` | `/tablas-precio/{id}` |
 
 Todas las colecciones aceptan `GET` y `POST`. Los recursos aceptan `GET`,
-`PUT|PATCH` y `DELETE`. La lectura publicada es pública; las escrituras requieren
-`edit_posts`. `DELETE` envía a papelera y sólo borra definitivamente con
+`PUT|PATCH` y `DELETE`. La lectura publicada es pública. Las escrituras exigen
+los mismos permisos que wp-admin para cada tipo: crear, editar esa ficha, publicar
+(también al pasar un borrador a `publish` o `private`) o borrar. Gestión web solo
+modifica las ofertas y los seminarios que tiene asignados, con sus cohortes y ediciones.
+Los borradores aparecen solo para quien puede editarlos; `X-WP-Total` puede contar
+borradores que no se devuelven. `DELETE` envía a papelera y sólo borra definitivamente con
 `?force=true`.
 
 Los campos que no se envían en `PUT|PATCH` se conservan. Enviar `""`, `null` o `[]`
