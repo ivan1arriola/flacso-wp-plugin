@@ -28,6 +28,13 @@ vacía el campo. Un valor inválido (fecha inexistente, estado o modalidad fuera
 lista, número negativo) responde 400 `invalid_field` con `data.field` y, si la lista es
 cerrada, `data.allowed`; en ese caso no se guarda ningún cambio.
 
+Las colecciones aceptan `per_page` (máximo efectivo 200), `page`, `parent_id`, `search` y
+`estado_publicacion`. Un parámetro con tipo o valor inválido responde 400.
+
+Además de los campos de cada entidad se puede enviar `slug` e `imagen_id` (ID de una imagen
+de la biblioteca; `0` la quita). Las fichas devuelven `imagen_id` y `modificado` (UTC). Cada
+escritura devuelve `campos_ignorados`: las claves enviadas que no se guardaron.
+
 Las colecciones temporales aceptan `parent_id`:
 
 - `/cohortes?parent_id={oferta_id}`
