@@ -765,7 +765,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 				}
 
 				.flacso-404-search input::placeholder {
-					color: var(--flacso-404-muted);
+					color: #94a3b8;
 					opacity: 1;
 				}
 
