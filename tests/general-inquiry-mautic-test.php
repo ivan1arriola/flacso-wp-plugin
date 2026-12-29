@@ -38,6 +38,8 @@ check(strpos($mail['customHtml'], '<script>') === false && strpos($mail['customH
 check($mail['emailType'] === 'template' && $mail['publicPreview'] === false, 'Notification is private and is not a broadcast');
 $sent = array_values(array_filter($calls, fn($call) => strpos($call['url'], '/send') !== false));
 check(count($sent) === 1 && strpos($sent[0]['url'], '/emails/73/contact/41/send') !== false, 'Only Inscripciones receives the notification');
+check($sent[0]['args']['timeout'] === 15, 'Sending tolerates a slow SMTP handoff');
+check($created[0]['args']['timeout'] === 4, 'Other Mautic calls keep the short timeout');
 $calls = [];
 $bad = $inquiry; $bad['email'] = "ana@example.org\r\nBcc:other@example.org";
 check(FLACSO_Mautic_Client::send_general_inquiry_notification($bad)['ok'] === false && count($calls) === 0, 'Header injection is rejected before HTTP');

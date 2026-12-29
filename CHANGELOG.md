@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Consultas: WordPress espera hasta 15 segundos (antes 4) a que Mautic confirme el envío de un correo. Una demora de Amazon SES dejaba la consulta sin confirmar y sin acuse.
 - API: un cambio parcial ya no pierde datos. Las fichas académicas conservan título y estado de publicación; la portada conserva lo que no se envía; `/update-content` conserva los atributos de los bloques.
 - API académica: un valor inválido responde 400 `invalid_field` y no guarda nada. Antes se guardaba vacío o con otro valor.
 - API de docentes: `DELETE` envía a la papelera (salvo `force`) y solo acepta docentes. Cambiar el nombre ya no cambia la URL; para eso se envía `slug`. El contenido y el CV conservan las barras invertidas de los bloques.

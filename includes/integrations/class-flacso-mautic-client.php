@@ -26,6 +26,9 @@ class FLACSO_Mautic_Client {
     private const TIMEOUT_SECONDS = 4;
     private const ENROLLMENT_TIMEOUT_SECONDS = 30;
 
+    /** Mautic entrega a SMTP antes de responder: cortar antes deja el envío sin confirmar. */
+    private const SEND_TIMEOUT_SECONDS = 15;
+
     /** La bandeja de consultas no debe esperar a Mautic: si no responde, muestra lo que sabe. */
     private const STATUS_TIMEOUT_SECONDS = 6;
 
@@ -829,7 +832,7 @@ class FLACSO_Mautic_Client {
             'body' => function_exists('wp_json_encode')
                 ? wp_json_encode(['tokens' => $tokens])
                 : json_encode(['tokens' => $tokens]),
-            'timeout' => self::TIMEOUT_SECONDS,
+            'timeout' => self::SEND_TIMEOUT_SECONDS,
         ];
 
         try {
