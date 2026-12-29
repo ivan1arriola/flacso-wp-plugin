@@ -43,6 +43,7 @@ $GLOBALS['registered_scripts'] = [];
 function wp_register_style(...$a) {}
 function wp_register_script($handle, $src = '', $deps = [], $ver = false, $in_footer = false) { $GLOBALS['registered_scripts'][$handle] = $ver; }
 function wp_enqueue_style(...$a) {}
+function wp_style_is(...$a) { return false; }
 function wp_enqueue_script($handle, $src = '') { $GLOBALS['enqueued_scripts'][$handle] = $src; }
 function wp_add_inline_script($handle, $code) { $GLOBALS['inline_scripts'][$handle] = $code; }
 class WP_Error { public function get_error_message() { return 'Connection timed out'; } }
