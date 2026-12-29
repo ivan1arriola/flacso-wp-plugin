@@ -33,4 +33,9 @@ $bootstrap = static function (bool $theme, string $option): array {
 fb_check($bootstrap(true, '1') === ['bootstrap-css'], 'con el Bootstrap del tema no se carga otra copia');
 fb_check($bootstrap(false, '1') === ['fc-bootstrap'], 'sin el del tema, el formulario usa su copia');
 fb_check($bootstrap(true, '0') === [] && $bootstrap(false, '0') === [], 'con la opción apagada no se carga ninguno');
+
+// La confirmación se arma antes de get_header(): el tema registra su Bootstrap en wp_enqueue_scripts, prioridad 5.
+$confirmacion = (string) file_get_contents($root . '/modules/formularios/includes/confirmacion-consulta.php');
+fb_check(preg_match("/add_action\(\s*'wp_enqueue_scripts',\s*'fc_enqueue_assets',\s*(\d+)\s*\)/", $confirmacion, $m) === 1 && (int) $m[1] > 5, 'la confirmación encola después de que el tema registra Bootstrap');
+fb_check(preg_match('/^\s*fc_enqueue_assets\(\);/m', $confirmacion) === 0, 'la confirmación no encola antes de tiempo');
 echo "OK Bootstrap único en los formularios\n";

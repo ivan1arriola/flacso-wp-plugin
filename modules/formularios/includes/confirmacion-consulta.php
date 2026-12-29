@@ -123,7 +123,8 @@ function fc_maybe_render_gracias_page() {
             : __( 'Consulta enviada', 'flacso-uruguay' )
     );
     if ( function_exists( 'fc_enqueue_assets' ) ) {
-        fc_enqueue_assets();
+        // El tema registra su Bootstrap con prioridad 5; antes de eso se cargaría además la copia propia.
+        add_action( 'wp_enqueue_scripts', 'fc_enqueue_assets', 20 );
     }
     get_header();
     ?>
