@@ -741,7 +741,7 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 					gap: 10px;
 					width: min(100%, 720px);
 					padding: 8px;
-					border: 1px solid var(--flacso-404-border);
+					border: 1px solid var(--flacso-404-muted);
 					border-radius: 999px;
 					background: #ffffff;
 					box-shadow: var(--flacso-404-shadow-sm);
@@ -765,7 +765,8 @@ if ( ! class_exists( 'Flacso_Custom_404' ) ) {
 				}
 
 				.flacso-404-search input::placeholder {
-					color: #94a3b8;
+					color: var(--flacso-404-muted);
+					opacity: 1;
 				}
 
 				.flacso-404-search button,

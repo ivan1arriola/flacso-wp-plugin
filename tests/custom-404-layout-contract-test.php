@@ -43,5 +43,15 @@ custom_404_assert(
     '404 usa foco visible en azul institucional con contraste, no amarillo translúcido'
 );
 
+custom_404_assert(
+    preg_match('/\.flacso-404-search input::placeholder \{\s*color: var\(--flacso-404-muted\);\s*opacity: 1;\s*\}/', $file) === 1
+        && stripos($file, '#94a3b8') === false,
+    'el texto de ayuda del buscador usa el color secundario de Kadence, sin la transparencia de Firefox (WCAG 1.4.3)'
+);
+custom_404_assert(
+    preg_match('/\.flacso-404-search__control \{[^}]*border: 1px solid var\(--flacso-404-muted\);/', $file) === 1,
+    'el borde del campo de búsqueda se distingue del fondo (WCAG 1.4.11)'
+);
+
 fwrite(STDOUT, "OK custom 404 layout contract\n");
 
