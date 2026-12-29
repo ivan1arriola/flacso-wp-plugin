@@ -33,7 +33,8 @@ add_action( 'init', 'fc_register_assets' );
 function fc_enqueue_assets() {
     $load_bootstrap = get_option( 'fc_cargar_bootstrap', '1' ) === '1';
 	if ( $load_bootstrap ) {
-		wp_enqueue_style( 'fc-bootstrap' );
+		// Otra copia, impresa después, repondría la fuente y los colores por defecto de Bootstrap.
+		wp_enqueue_style( wp_style_is( 'bootstrap-css', 'registered' ) ? 'bootstrap-css' : 'fc-bootstrap' );
 	}
 	wp_enqueue_style( 'fc-styles' );
 	wp_enqueue_script( 'fc-scripts' );
