@@ -1,0 +1,30 @@
+name: Accessibility Contract Tests
+
+on:
+  pull_request:
+    paths:
+      - 'modules/core/**'
+      - 'modules/formularios/**'
+      - 'tests/custom-404-layout-contract-test.php'
+      - 'tests/formularios-bootstrap-handle-test.php'
+      - 'tests/bootstrap-js-removed-test.php'
+      - '.github/workflows/a11y-contract.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  a11y-contract:
+    name: Accesibilidad de la 404 y los formularios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - name: Ejecutar las pruebas
+        run: |
+          set -e
+          for test in custom-404-layout-contract formularios-bootstrap-handle bootstrap-js-removed; do
+            php "tests/$test-test.php"
+          done
