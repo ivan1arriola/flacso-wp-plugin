@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Inicio · Panel de FLACSO Uruguay (diseño visual)</title>
+<style>
+/* Azul, tinta y amarillo son la paleta publicada en flacso.edu.uy; Roboto es la tipografía del sitio. */
+:root{--azul:#2c4777;--tinta:#0f1a2d;--amarillo:#fdd223;--texto:#2e2f34;--apagado:#58677a;--linea:#c9d2de;--control:#7b899b;--suave:#e9edf2;--fondo:#f8f9fa;--error:#a61b1b;--ok:#1f6b32;--radio:4px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--texto);font:16px/1.5 Roboto,system-ui,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:var(--azul)}
+a,button,select,summary,label:has(input[type=checkbox]),input[type=checkbox]{cursor:pointer}
+button:disabled{cursor:not-allowed}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3{color:var(--tinta);line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.6rem,1.2rem + 1.6vw,2.15rem);font-weight:700}
+h2{font-size:1.2rem;font-weight:700}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px;box-shadow:0 0 0 2px #fff}
+.saltar{position:absolute;left:-999px}.saltar:focus{left:16px;top:8px;background:#fff;padding:12px;z-index:9}
+.maqueta{background:var(--tinta);color:#fff;font-size:.875rem;padding:6px 24px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.maqueta label{display:flex;align-items:center;gap:8px;margin-left:auto}
+.maqueta select{min-height:44px;font:inherit;padding:0 8px;border:0;border-radius:var(--radio);max-width:100%}
+.maqueta :focus-visible{outline-color:var(--amarillo)}
+.barra{display:flex;align-items:center;gap:8px 28px;padding:0 24px;border-bottom:3px solid var(--azul);background:#fff;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:12px;min-height:64px;text-decoration:none;color:var(--tinta);font-weight:700}
+.marca img{display:block}
+.barra nav ul{display:flex}
+.barra nav a{display:flex;align-items:center;min-height:64px;padding:0 16px;text-decoration:none;color:var(--texto);font-weight:500}
+.barra nav a:hover{background:var(--suave)}
+.barra nav a[aria-current]{background:var(--azul);color:#fff}
+.cuenta{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:.9375rem}
+.cuenta a{display:inline-flex;align-items:center;min-height:44px}
+main{max-width:1160px;margin:0 auto;padding:36px 24px 72px}
+.migas{font-size:.9375rem;margin-bottom:8px}.migas ol{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px}
+.migas a{display:inline-flex;min-height:32px;align-items:center}
+.migas li{display:flex;align-items:center;min-height:32px}.migas li+li::before{content:"/";color:var(--apagado);margin-right:8px}
+.cabeza{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+.cabeza>div{flex:1 1 420px}.cabeza p{color:var(--apagado);margin-top:6px}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--azul);border-radius:var(--radio);background:#fff;color:var(--azul);font:inherit;font-weight:500;line-height:1.2;text-decoration:none}
+.boton:hover{background:var(--suave)}.boton:active{background:var(--linea)}
+.boton--fuerte{background:var(--azul);color:#fff}.boton--fuerte:hover{background:var(--tinta)}.boton--fuerte:active{background:#000}
+.boton:disabled{background:var(--suave);border-color:var(--linea);color:var(--apagado)}
+/* El amarillo solo significa una cosa: esta preinscripción está abierta. En listas es una marca; en el formulario, el bloque entero. */
+.abierta{color:var(--tinta);font-weight:500;font-size:.875rem;white-space:nowrap}.abierta::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--amarillo);vertical-align:-1px}
+.cerrada{color:var(--apagado);font-size:.875rem;padding-left:20px;white-space:nowrap}
+/* Inicio */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:56px}
+.mes{display:grid;grid-template-columns:112px minmax(0,1fr);border-top:2px solid var(--tinta);padding:12px 0 28px}
+.mes h3{font-size:1rem;padding-top:14px}.mes h3 small{display:block;font-weight:400;color:var(--apagado);font-size:.875rem}
+.fecha{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:12px 8px;text-decoration:none;color:inherit;border-bottom:1px solid var(--linea)}
+.mes li:last-child .fecha{border-bottom:0}
+.fecha:hover{background:var(--suave)}
+.fecha time{font-size:1.75rem;font-weight:700;color:var(--azul);font-variant-numeric:tabular-nums;line-height:1}
+.fecha b{display:block;color:var(--tinta);font-weight:500}.fecha span span{color:var(--apagado);font-size:.9375rem}
+.primera .fecha:first-child{padding-block:20px}
+.primera li:first-child time{font-size:3.25rem}.primera li:first-child b{font-size:1.3rem;font-weight:700;line-height:1.25}
+.lado section+section{margin-top:40px}.lado h2{padding-bottom:10px;border-bottom:1px solid var(--linea)}
+.lado li a{display:block;padding:12px 0;border-bottom:1px solid var(--linea);text-decoration:none}.lado li a:hover b{text-decoration:underline}
+.lado li b{display:block;font-weight:500}.lado li span{color:var(--apagado);font-size:.9375rem}
+.lado p{padding-top:12px;color:var(--apagado)}
+/* Listados */
+.buscar{max-width:520px;margin-bottom:12px}
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{text-align:left;font-size:.875rem;color:var(--apagado);font-weight:500;padding:8px 12px;border-bottom:2px solid var(--tinta)}
+.tabla td{padding:14px 12px;border-bottom:1px solid var(--linea);vertical-align:middle}
+.tabla tbody tr:hover{background:var(--fondo)}
+.tabla td:first-child,.tabla th:first-child{padding-left:0}
+.tabla td:first-child a{display:inline-block;padding:10px 0;font-weight:500}
+.tabla .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vacio{border:1px dashed var(--control);padding:32px 24px}.vacio p{margin:6px 0 16px;color:var(--apagado)}
+/* Formulario */
+.preins{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 20px;border:1px solid var(--linea);background:var(--fondo);margin-bottom:8px}
+.preins.es-abierta{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}
+.preins strong{display:block;font-size:1.125rem;color:var(--tinta)}.preins p{max-width:62ch}
+.preins.es-abierta .boton{border-color:var(--tinta);color:var(--tinta)}
+.seccion{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px 48px;padding:32px 0;border-bottom:1px solid var(--linea)}
+.seccion>header p{color:var(--apagado);font-size:.9375rem;margin-top:6px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+.todo{grid-column:1/-1}
+.campo label,.campo legend,.rotulo{display:block;font-weight:500;color:var(--tinta);margin-bottom:6px;padding:0}
+.campo small{display:block;color:var(--apagado);font-size:.875rem;margin-top:6px}
+.campo input:not([type=checkbox]),.campo select,.campo textarea,.buscar input{width:100%;min-height:44px;padding:9px 12px;font:inherit;color:var(--texto);background:#fff;border:1px solid var(--control);border-radius:var(--radio)}
+.campo textarea{min-height:104px;resize:vertical}
+.campo :user-invalid,.campo [aria-invalid=true]{border:2px solid var(--error);padding:8px 11px}
+.falla{color:var(--error);font-weight:500;margin-top:6px}
+.persona{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--linea)}
+.guardar{position:sticky;bottom:0;background:#fff;border-top:3px solid var(--azul);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:flex-end;padding:12px 0;margin-top:24px}
+.guardar p{margin-right:auto;font-weight:500}.guardar .bien{color:var(--ok)}
+.aviso{border:2px solid var(--error);padding:16px 20px;margin-bottom:24px}.aviso h2{font-size:1.0625rem;color:var(--error)}.aviso p{margin:4px 0 12px}
+.aviso--info{border-color:var(--azul)}.aviso--info h2{color:var(--azul)}
+.cargando{color:var(--apagado);padding:32px 0;border-top:2px solid var(--tinta)}
+dialog{border:0;border-top:6px solid var(--amarillo);border-radius:var(--radio);padding:28px;max-width:520px;width:calc(100% - 32px);color:var(--texto)}
+dialog::backdrop{background:rgb(15 26 45/.6)}dialog p{margin:12px 0 24px}dialog div{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+@media (max-width:900px){.dos{grid-template-columns:minmax(0,1fr);gap:40px}.seccion{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+ .maqueta{padding:8px 16px}.maqueta label{margin:0;width:100%}.maqueta select{flex:1;min-width:0}
+ .barra{padding:0 16px;gap:0 12px}.marca{min-height:56px}.cuenta{gap:16px}.cuenta .quien{display:none}
+ .barra nav{order:3;width:calc(100% + 32px);margin:0 -16px;border-top:1px solid var(--linea)}.barra nav li{flex:1}.barra nav a{justify-content:center;min-height:48px;padding:0 8px}
+ main{padding:24px 16px 48px}
+ .mes{grid-template-columns:minmax(0,1fr)}.mes h3{padding-top:0}.mes h3 small{display:inline}
+ .fecha{grid-template-columns:52px minmax(0,1fr);padding-inline:0}.primera li:first-child time{font-size:2.25rem}.fecha>:nth-child(3){grid-column:2;justify-self:start}
+ .tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .tabla,.tabla tbody,.tabla tr,.tabla td{display:block}.tabla tr{border-bottom:1px solid var(--linea);padding:8px 0 14px}.tabla td{border:0;padding:2px 0}
+ .tabla td[data-t]::before{content:attr(data-t) ": ";color:var(--apagado);font-size:.875rem}
+ .tabla .cerrada{padding-left:0}.campos{grid-template-columns:minmax(0,1fr)}.persona{grid-template-columns:minmax(0,1fr)}
+ .guardar p{width:100%}.guardar .boton,.cabeza .boton{flex:1}
+}
+@media (prefers-reduced-motion:no-preference){.boton,.fecha{transition:background-color .12s}}
+</style>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<div class="maqueta"><span>Diseño visual. Usa nombres y fechas públicos del sitio; los datos de personas y los faltantes son de ejemplo. No guarda nada.</span>
+<label>Ver pantalla <select id="ver">
+<option value="inicio">Inicio</option><option value="ofertas">Ofertas</option><option value="seminarios">Seminarios</option><option value="oferta">Ficha de una oferta</option><option value="seminario">Ficha sin ediciones (vacío)</option><option value="cohorte">Editar cohorte</option><option value="error">Editar cohorte: error</option><option value="conflicto">Editar cohorte: otra persona guardó</option><option value="sesion">Editar cohorte: sesión vencida</option></select></label></div>
+<header class="barra">
+<a class="marca" href="#inicio"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABnCAYAAADYM8ZoAAAUiElEQVR4nO1dC3hV1ZX+19rnPhICJOQBBAUU6gOtogESGDXttDhoW6a1oB071qmd0jYKQanfN+03lVJtrX3Iq6hlavvN9GGnjK3ttD76sgwqCRCt2Dqtj0FQRLx58sjNPffsvebb596EhATI4yb3Ef6Pm5B7z+ue/6y111p77bWA08hqELIbhOrVamZeszoaiSmvwGEdVSw6RkBR741Vu5ATFueIMWPLXe+V6ASNrWs8ZDEylMDVfEbVoZDX4RV4eYEzRMenMnE5QOMBGQuiAgHGEVAI/yUFAOwrj4CggBxAGHT896M4RFwAUQCHAbQRqFWLNDPRIYgcFpI2MtxoSF53RO81eSYSiURcvLjF7pdxSCuBs2atDu4PtOarEJ9HZC5RRNMEKBWSchJMhcgkMOURKAxSRNTXJUvyn/R8r08c29fnttfxEvuJGIhInICoiLQQsF8EbwhwEOC3QfISsW5wYrEDB85uiWHLFo1cJ/CMqlvz2qOYoEIyXxhzCDINRGeRyFQBTSBWoSRD/o0UkWNEyMlIGS4cIzhB9rFbJcbyJVZi3xJgL4heg5aXoczTbju/2OZEj6Jhc3yErnI4sJonVxye0BGMn+MIXQZSFRBzHoByIiohDiQlx8pN4vfIE5Qicn1iE7fRaC8G4CBB9gK8W0jqxZg6CnsHIlvvOzJMV5IajL+4tlDl0RwlUgGmaohcCKJJzE4g+dgmyfL/QG6CfElNSCxDREOMaQVkv4B2EOFJA97Z5B7Zh4bN7Sk64yAx7cbw+MLCsMNePocD1wOyV4Q+oVTg74gdiHgQ7Vo14tjxyxI4KkEJCSWfUDu26jYRvAaiR2FkmyHe3Vy3dv+gDz+QjSdXLMv3AvmXiJg5pJzrRXu/U555BOFwvdaxTxY24vstxbSUiWeTiH3yfqFB0xXT10F8zqglsTt8CWX/t2hPC6EVRp4goke1J7uadq1/aSAq6tQETrsxXDypsIoEV4DpGiI6j5lDVkUYz60Tz9TAUVvI6IciOzZ+oa9DFM+5ebEKhn6eeBI7jYDTQHIsJVK+dELMITGyVUC/FCVbm55Z/9dBEriaJ1S2zmWSRSS0GEwXMjtB3+jwpSjxgJAKQOvY12HoZSK5PhIqWtiXY1xw2fLSPI+fBtBkQC8oyMdh9WzOjoVDkE5f1foPeasAv2eRx7Xr/arpuU1v9rlL9z+K5nzmTA4ErmWhq0E0n9nJO560nudjaE9/gg39QQLmWYh8IVK3cWNfJyqrXHFR3ENrS8OGfSVVK3+mlPNBMVkdBBkBMq1k2vvv7RehXwvj502t+x/rHlRIEDhzeai0mO8G0XWsnPKEH2ZF+hQSYtWo0beWHSq8LzK+dTuESjp0/NLDOzc1nWy3ksraq5j5xwDGnZbCfoA4IZnGEyHeacS9u2n7tx6xH7H9MX7MoTwiLCHllFup8MeoU5FnIQJmvicyrnUVgK8S0ZSwCtxxqt0a69c/JqKftir4NPoBa7362opIcWAehN7V+ZFPIDsh66LFBm4lin0yggJcBzf6rIhpBDAbFcvyT31N5m6t47v9qzuNfsJqRm1NwXgPAocEsQehw+KEzwUoxsq5vMQJf+1UuzXu+NY27br/KEKHMjamngUYMoH2iQCry4j5G0bke2K0ZlafKplTe92p9nUcNYeY7QzDUC9j1GLoEmhhSRR5B5MsgRg74jqkaEPJpSsqTrhP9WoHRDcQ8cDFjzovW4w/wLPCaEVqCPSHV3KInQuS5hLYccrIkStPtH3RkQNjbHCnX8ZSN4iIZ4z3hIjsMYL7rRVstP6lNZt9IrvNGowGpIxAHz3sEQGUmnGiTVsaJh8G5KUTDn+WCF/SEiGK5Jv27faEk8QTGbQIghni6TuEcLXxvK+ISFtitmN0EJlaArvBjoXamMdOvMUaAyPfT8z7HQdfiOV/RcwtGlIlnnd1IqrvfzhOsbqSIPlgnqGcwC0U4N9CaLVr4lu0eEuMiX1bIE1dJPoPQ885vVzBsBFoWSDBDBuWO9EWjp7wqBiz04+qHdsvEYGA+c/I9nWbmrZv2CmKzyTmgu4z5t39IyI1gVnNDynnSSVqnIFZB8HP/YAx0C5imkRMsxhpOTZ+5gaG89uQUuorpVVtaydetMqOd71woGFNu9FmnYg5BEoYIgKJGh2vN0Ye7NpQ+F3Ege4s94SYTmu4kIj+XcGpB+EGEemAmDbP8z4AL36BePo9xuhnBLATrzmBYSTQlxZFhBUm39QVV65YBazuRULTzg0/crV3uYH+pBb6KDx3gevFrm/esfEN+/mkytrziajaJ+iUpxSAqQBE4wgUEDHbBNSmHPUBIlXJjrqbhPLIT2zKDXV64qc6JUjOWjBfqATfKKlqWyC04qtWLXbfqrV+w24A9tULhuRaVoEz+h34lmNjKhMtFMAmJ/2LMLmsVCgZ6s+ZrIBhJjCJpPQopa4xBotK56982og87JDzs7h2gwR+H0BvNU1b8EtsubZL1EqrawqkA1fDGHu3EyKTsEz7F6uFv1MgmbsSysV5yJEhMAl7A4kon4gXsmChMd7nlGKHOTjFqsiSvU/f2gis69w+csSLFXPwZpF4O7MKk6fD4mAWkXyRiKcMzIfMDYlLK4E+/PmthCQQq2n+WybuSxYr3FlcVRsVY37lj4ENm+NNwK7jjvBMcdWK8x1Wt9m8m9GOkSfwRI6//T9xgSI8AOIDpfNrf2+gv0uGX28MF+3pPtNPoN5586MUmeUU+QaGWId7MnPgo0rUr4nV9uJo8z9034xAp5yu6kKn8y7QiQQU+5VzwwLNPAKPn8AkVsxczEqtKZmzvNp+VHzuTWMJck5/sgUAsrHTg0br1QLztkCOijF/Et/7T2SGHdu+k9zsQoZfsfiGD7NzFiv6TlHFsvF5ReM9ASk5mRCRJc78RgRXuUaqtJbfiWCvNvIeNyqXg2glRF4XYyJ+EFwF7ARzixj9pwSxGX5bMmYM7CcSRg9NRGDM/HCh92S0GXcw4yFmled/7qeAQIOVSpDutcZiXs2h5+57xX5eWnnLpQL6v+b69fXJQ24qvuTmn5l85TiumgXyPiIsP9GxvKeV03EXs/owiCdnQ7JAVhCYjLCMDQh+0tamXvKglgaNe40h+iLEHBGRF0nIBXlTCXwNCe469NymV4H7/N09z/2dEyx4Kzn4+bq3W5rePgCPdzvb8tKqFa8TOfd05WtmsAuSHQR2gjGWyakIirfJQP0QoH9qj3mHCsKB35JIoXGjFeIEf+NS9GGAuu56S8PmNut+9Pc0HVo/qIx5IsC8BKRuJ+JQpkpjdhGYyJEEs7JpiVeJF391TMh5hCDngu3MfGhJpL7vvNSBIJkWaV/Pl1St8IjU7SA1xk/i8g2jzInoZM9o3Q3+qh8dh50PZFarElYHMSn+fOElNX5wIFVorNuwxmh9rRjvzyJmjxj9nO/I+FNg6XdHspLALki3yfqEW1GiAsETZgEMFo31Gx51HfdyMma+hNwrjDHLPO09JDBuuieJs0uFnhpMyvTfyR8A2p66v6Xbn/9mXyVVK28FcFcisJAeQye7JfD4NAxbvCAug15rN1A01q1bK8b7AnH6bmNuEEj+mrUIQT7buGvDH0fy1EbwjJj0Wag5QSBxAEbi3327bsMD3d2HkUA+O89D9E+tFZwOZD2BZFWn594fiAe/kY7zv1G3NmqMbLNOfzqQ3QQS2eVtjR7oywca7rULa0YcxQtuLwfRWBP3fgiBZ92LRKb4yFinWW2FEuxqVvlBc/3giwQMFU3PfO0AQHcWVayYygF22DOPA97FIP40M4e7UiCHCU5WS594UdHmP9J8Ickxt6PNC+V9um3rvX4CcmnliqdEZD1xYEqv4kUDXE6QmypUbFiLwxRw1hfNrZ2f7sux8da2reuT2eNApH7Dwzoee4823h3GxH8i2tsmRr8sRg6mcroqeyUwgRhB3iJG143LJDTtesBWmbiz8++CimUlyskrCIpXyxRYmYqZjqwl0BoK2vMaGuvXX4sswZGGzdbQakT16tvLOlqLoPhjRIqGku6YtSrUH0+IpqD6xjCyDVvXeG8XmU95nrfAGL1OAHfUEZhY20nlpe74z2HW6iCyDY9vjDXv2FgX2b7uNoipG+wi1ewlMGH/BZkDdxSPa/5XZC/sIPjXwfqNWU0g/PwXY6cgbiudv3wBshVkKxFjNBJoYWvVOGNE+NaMmGEdIMrn3lwMkXmDdfhzgEB0rrn4QOmc5Wn3BweKuHI+x+xMx2gmEAkpDIlDn8wmKSytXPFxIl7e5zLz0UUgklLIHymZt/IyZAHKKlcsJOL1IASH4sznDIFIlP0KE8vaCVW3JuOPmQtD9FlSztihxkWzNhLTJ8SAVbDCxN33A/g2MhDF8285j+HcA+DdqVhwmkMS2AnfwV+Yqc49Cy9mFVycWDk89FmJnCNQjIZi/nDJuLa1pXNrZ/slvTIJgotSmeWdcwRaWJ+KmWvgcF2p2/awT2SmgFKbs5OTBHbFSoEQs7OYHHqseN7yG4CTLkobGacduDSVs/S5S6APf6mZnXuapJTzvQlVtR9DGuEqTCOic0+r0EHNXDiKjfFX+aYN5Fxt61el8pA5LoHdYUlUE7F0aVry/8ZfXDudBDWpTsEfPQSK/wrhzxhxAmcuWh4K5eFLzE7KV/2OHgLJVi40+9PRyLGthT5P7NwwHOsKRw+B8KsKj3iVwqK5Ky8gput7NqhMHTLLyR1GSKIr51+G+zwT568qE8gCLfodCigD5HqQKh+uJdqjhkDYKs12DBzGDqWumM+I6BpSaoYSW9M9WZx2GLOzRw+BIhDio8Nx6ILq20piMfMgO4HFvqQng9QpTMAe7WMg2f6oVgxeTvmhly5V4aj+GitnsR80GOFqFqODQPJrZ+/viJnjKx8OGeV7ziwnxvvTVbliVBBIiZppvzjyx40pX4LmOeZcIipMVy2gUUGghYjZm+qSS+Pn1s4WxncA26jidJGDYQLBiI4KcUrXztuu3QGFe5icaTZMly7kvgSSX4mgg4HXUnXI0nkrl4TGOH9gYGG6u5DmPoHikziOmM5OxeHGV9ZOB9MGYrrYhnaQZuQ+geT/aG43R4auQpcuVSHC7azUZNGZUa875wkkvyu0NBwNn3HSvr690EdSVOm+8i+BVU261eYoi8SQFcI/9NUe/WQoLTh0PubVfhwk24zhveTgKoBWZVrt0NwmkBhGx/dq4h8MdNfIjmf/XFY5ew45wVoycQNSyQbvmUUg53wExpiHmusGU4Zkq2fE/FfSCvKbWmaa9OU+gSIQJuvAD2oWnRQvGMrCk5FATqtQYgWlvbP76x4EDQo9RzzWXNbSav5ZsVqaqaWWRwGBBNGe6wGdlepPiiBhIyle5FgTkyVgs9gynbzcJpB8Ag80Hz7wxIk2mTR7eWlMUR6HdBmErvC7b0uynWgWkJfjY6DYQElhydhJtRUVy2xX5F7QIef9TtDZpkzgxwQad8xQyexxrxeBxouREDlZtLi1XzAi+4joyn1Rp89UCgOzR6BfB9OMrCHNGsQkqgeBbXkTYn7Cj0jMr8aeCw2ixF92fY6AdkZevO9IX5sw0XuZnMpM8+16we+6rmxXYr8rjQj29FShdWujjV70w2K89xrt3ivGzp1JorR+FvUR6gn7pTlE2nvhuA9gO2sXVd38TgE+AUiG2gGJZlyWAxETNUbXiTY3G+3Na66bsKnbVr1RUHFbSX7I/I0YXAeSK4jUlERMcXgzrFIHsvHPDgDfjOHwvYfqHmzu+qi62inpmL2RiK4hsml/3XdjpPd7Jnrd22swxotD8FcBfmVAP51Q6D3/yuMbe+W1nlJPls6tmWQouJAYf0+QecTqzGNfMkMHfLKBE/OaG42+u+35b/ecB5y5PFRWwvWkAhf3CEr7++gGED8BkZcEsppZnTXsRFrCrCL0o0ZeXCB/EcH/CNFPOejuiGztW/137T6Qc1mzW4f4fWBaBJG5RHy2r2ZtKp2dlc6UsYT8hMw28fRHIjs3dm9s5WNcVc3MMIKPgvkdXQT5cVPvCSL6EQBbJOE2Yi4Zlu+UlHQ/W8DE2+E378J2LfRIE9N2O6T1+1CDvYYJ85aPU7bNN6l3W8kEyQXMTn5CfaVXOokdaC++sbF+fW2vi6hYFigO5N3ExHcR4TiCOlWYH0NN3fUn1aJ/b4y29+dNgJ4F4Vkx6heNh/e9MNg1G6kxNWetDpaMb75ADP0tEV9IwHwQphOpkH8zOv0r/34MP6lEykrTf0emvvkhbNnSI9+vtHJFDTvBTcM3zh17CI4Rplsh9DyR7DRCu1Q09uTB3Q9EUnEzhsVXmHjRqjFuXvwSh+QSAZ9HwBVEPB2QgkTTKAwvqeSPZ3vco25F2wvHWuaUzFt+EyvnTiIqH/oyZ0tU8n9d7V79hyIuQDNEGgS0AyQvxeNufduYsn0DnZPsD4bFhD64+5s2hf2p5MtfN9CuvbMU0fnauNOZeDYgCwhUCki+7byZ6LtgC4N3U12DJVdsw0g1KZgf+CCA73W9z7iaVKBctDtgkny3xJcqS1YifV5EogC1i/b+BJKnBPKaCL/iRGMvHtw9sRFYM+ymbNq89dLqmgJzNDCFmaaBzBQiTBXwbALeKYRCfyEK2cUoFEg4sb5h0q36+/GQPtSouytSVzR/5qJm1dqibiSSJaQCC5Fo6dpz+6Tq62zy6T9IxmgBYoDEADoKkVcBeQ6EV4noDe15bzhOeN/BYEHzcEhXf5Bp4RYqnVUzRheoQoedIjJeiVY0EeCJLGayEZrERJOslgYwRoAA+VpElMCGAq14CFtZkYQh0qi1fMhRdLkRmQnjbuZAyFqZdrmzK0DcJlcD4grY+opvEvQbAO8H6G1AHxSot+MeWhGOtbSpssPpIipbCOwHlqpp1bMC7ZGIowsU66CnxsSYTZxZ8oJkvCgDiQ50xK7EOigWzo8F2TVHDjRsbi9ecNNYR4J5ylP6aL6jVdSYQEeLPujNiOPFNSO+evc0MLrx/6R9arWwKAbaAAAAAElFTkSuQmCC" width="44" height="40" alt="FLACSO Uruguay"><span>Panel</span></a>
+<nav aria-label="Secciones"><ul><li><a href="#inicio">Inicio</a></li><li><a href="#ofertas">Ofertas</a></li><li><a href="#seminarios">Seminarios</a></li></ul></nav>
+<div class="cuenta"><span class="quien">[Nombre], Editor</span><a href="https://flacso.edu.uy/">Ver sitio</a></div>
+</header>
+<main id="contenido" tabindex="-1" style="outline:0"></main>
+<dialog id="dialogo" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div><button class="boton" data-cerrar>Cancelar</button><button class="boton boton--fuerte" id="dok"></button></div></dialog>
+<script>
+const A='<span class="abierta">Preinscripción abierta</span>', C='<span class="cerrada">Preinscripción cerrada</span>';
+const agenda=[['Marzo','2027',[[4,'Diplomado de Especialización en Educación, Innovación y Tecnologías','Cohorte I',1],[4,'Diseño de cursos virtuales','Seminario, edición 2027',1],[18,'Trabajo, cuerpos y subjetividades al límite','Seminario, edición 2027',1]]],
+['Abril','2027',[[3,'Diploma en Salud Mental, Subjetividad y Trabajo','Cohorte VI',1],[5,'Diploma en IA y Prácticas de Enseñanza','Cohorte IV',1],[6,'Diploma en Conservación Preventiva y Primeras Intervenciones para Documentos Históricos','Cohorte II',1],[22,'Planificación y diseño de proyectos educativos con TIC','Seminario, edición 2027',0]]]];
+const ofertas=[['Diploma en Género','IX','7/4/2027',1],['Diploma en IA y Prácticas de Enseñanza','IV','5/4/2027',1],['Diploma en Infancias, Derechos y Políticas Públicas','XIII','7/4/2027',0],['Diploma en Salud Mental, Subjetividad y Trabajo','VI','3/4/2027',1],['Diplomado de Especialización en Educación, Innovación y Tecnologías','I','4/3/2027',1],['Especialización en Análisis, Producción y Edición de Textos','VI','14/4/2027',1],['Maestría en Educación, Innovación y Tecnologías','VII','15/4/2027',1],['Maestría en Educación, Sociedad y Política','X','14/4/2027',1],['Maestría en Género','VI','7/4/2027',1]];
+const seminarios=[['Aprendizaje visible','2027','3/6/2027',0],['Diseño de cursos virtuales','2027','4/3/2027',1],['Evaluación con TIC','2027','9/9/2027',0],['Materiales didácticos digitales','2027','22/7/2027',0],['Pensamiento computacional','2027','29/7/2027',0],['Trabajo, cuerpos y subjetividades al límite','2027','18/3/2027',1],['Tutorías virtuales','2027','10/6/2027',0]];
+const migas=(...m)=>`<nav class="migas" aria-label="Ruta"><ol>${m.map(([t,h])=>`<li>${h?`<a href="#${h}">${t}</a>`:`<span aria-current="page">${t}</span>`}</li>`).join('')}</ol></nav>`;
+const sel=(id,l,ops,v,ayuda='')=>`<div class="campo"><label for="${id}">${l}</label><select id="${id}">${ops.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>${ayuda&&`<small>${ayuda}</small>`}</div>`;
+const inp=(id,l,t,v,ayuda='',extra='')=>`<div class="campo"><label for="${id}">${l}</label><input id="${id}" type="${t}" value="${v}" ${extra}>${ayuda&&`<small>${ayuda}</small>`}</div>`;
+const listado=(titulo,q,datos,uno,h)=>`<div class="cabeza"><div><h1>${titulo}</h1><p id="n" role="status">${datos.length} en esta muestra</p></div></div>
+<div class="buscar campo"><label for="q">Buscar por nombre</label><input id="q" type="search" autocomplete="off"></div>
+<table class="tabla"><thead><tr><th scope="col">${q}</th><th scope="col">${uno} más reciente</th><th scope="col">Comienza</th><th scope="col">Preinscripción</th></tr></thead><tbody>${datos.map(d=>`<tr><td><a href="#${h}">${d[0]}</a></td><td data-t="${uno}">${d[1]}</td><td data-t="Comienza" class="num">${d[2]}</td><td data-t="Preinscripción">${d[3]?'<span class="abierta">Abierta</span>':'<span class="cerrada">Cerrada</span>'}</td></tr>`).join('')}</tbody></table>
+<div class="vacio" id="nada" hidden><h2>No hay resultados</h2><p>Ningún nombre contiene ese texto.</p><button class="boton" id="limpiar">Borrar búsqueda</button></div>`;
+const avisos={
+error:`<div class="aviso" role="alert"><h2>No se guardó: hay un dato para corregir</h2><p>Lo que escribiste sigue en pantalla.</p><a href="#numero" data-ir="numero">Ir a Número de cohorte</a></div>`,
+conflicto:`<div class="aviso" role="alert"><h2>Otra persona guardó esta cohorte mientras la editabas</h2><p>Tus cambios siguen en pantalla y no se guardaron. Abrí la versión actual en otra pestaña, compará y volvé a escribir lo que falte.</p><a class="boton" href="#cohorte" target="_blank" rel="noopener">Abrir la versión actual</a></div>`,
+sesion:`<div class="aviso aviso--info" role="alert"><h2>Tu sesión venció</h2><p>Iniciá sesión en otra pestaña y volvé a guardar desde esta. No cierres esta página: lo que escribiste sigue acá.</p><a class="boton" href="https://flacso.edu.uy/wp-login.php" target="_blank" rel="noopener">Iniciar sesión en otra pestaña</a></div>`};
+const persona=(i,n,r)=>`<div class="persona"><div class="campo"><label for="p${i}">Persona</label><input id="p${i}" value="${n}" placeholder="Buscar por nombre"></div><div class="campo"><label for="r${i}">Rol en este grupo</label><input id="r${i}" value="${r}"></div><button type="button" class="boton" data-quitar aria-label="Quitar a ${n||'la persona nueva'}">Quitar</button></div>`;
+const cohorte=(estado='')=>`${migas(['Ofertas','ofertas'],['Diploma en Género','oferta'],['Cohorte IX'])}<div class="cabeza"><div><h1>Cohorte IX</h1><p>Diploma en Género</p></div></div>${avisos[estado]||''}
+<section class="preins es-abierta" id="preins" aria-labelledby="pt"><div><strong id="pt">Preinscripción abierta</strong><p>Se muestra en el sitio y recibe preinscripciones.</p></div><button type="button" class="boton" id="alternar">Cerrar preinscripción</button></section>
+<form id="f" novalidate>
+<section class="seccion"><header><h2>Comienzo</h2></header><div class="campos">${inp('numero','Número de cohorte','number',estado==='error'?'8':'9',estado==='error'?'':'Se muestra en números romanos.',estado==='error'?'min="1" aria-invalid="true" aria-describedby="error-numero"':'min="1"').replace('</div>',estado==='error'?'<p class="falla" id="error-numero">Ya existe la cohorte 8 de esta oferta. Usá otro número.</p></div>':'</div>')}${inp('inicio','Fecha de inicio','date','2027-04-07')}${sel('prec','Mostrar en el sitio',['Día exacto','Solo mes y año','Solo año'],'Día exacto')}${inp('anio','Año de inicio','number','2027','Si lo dejás vacío, sale de la fecha.')}</div></section>
+<section class="seccion"><header><h2>Estado y precios</h2></header><div class="campos">${sel('estado','Estado',['Planificada','En curso','Finalizada','Cancelada'],'Planificada')}${sel('precio','Tabla de precios',['[Tabla vigente]','Sin tabla'],'[Tabla vigente]','Las tablas se editan en WordPress.')}</div></section>
+<section class="seccion"><header><h2>Cursada</h2></header><div class="campos">${sel('modalidad','Modalidad',['Virtual','Virtual sincrónica','Presencial','Semipresencial','Híbrida'],'Virtual')}${inp('cal','Calendario académico (enlace)','url','','PDF o página pública.')}<div class="campo todo"><label for="desc">Descripción de la cursada</label><textarea id="desc">Virtual con clases sincrónicas.</textarea></div></div></section>
+<section class="seccion"><header><h2>Información extra para la carta</h2><p>Promociones o becas de esta cohorte.</p></header><div class="campos"><div class="campo todo"><label for="extra">Texto</label><textarea id="extra"></textarea><small>En el panel final, este campo usa el editor de texto de WordPress.</small></div>${inp('hasta','Mostrar hasta','date','','Vacío: no vence.')}</div></section>
+<section class="seccion"><header><h2>Equipos</h2><p>Pertenecen solo a esta cohorte.</p></header><div class="campos">${inp('grupo','Nombre del grupo','text','Docentes')}${sel('imp','Importancia visual',['Alta','Media','Normal'],'Normal')}<div class="todo"><div id="personas">${persona(1,'[Persona de ejemplo]','Docencia')}${persona(2,'[Otra persona]','Coordinación')}</div><p style="margin-top:16px"><button type="button" class="boton" id="agregar">Agregar persona</button></p></div></div></section>
+<div class="guardar"><p id="estado-g" role="status">${estado?'Cambios sin guardar':'Sin cambios'}</p><a class="boton" href="#oferta">Volver a la oferta</a><button class="boton boton--fuerte" id="g" ${estado?'':'disabled'}>Guardar cambios</button></div></form>`;
+const vistas={
+inicio:()=>`<div class="cabeza"><div><h1>Próximos comienzos</h1><p>Desde el 30 de diciembre de 2026</p></div></div><div class="dos"><div>${agenda.map(([m,a,l],i)=>`<section class="mes${i?'':' primera'}"><h3>${m} <small>${a}</small></h3><ul>${l.map(([d,t,s,p])=>`<li><a class="fecha" href="#${s[0]==='C'?'cohorte':'seminario'}"><time>${d}</time><span><b>${t}</b><span>${s}</span></span>${p?A:C}</a></li>`).join('')}</ul></section>`).join('')}</div>
+<div class="lado"><section><h2>Datos incompletos</h2><ul><li><a href="#seminario"><b>Planificación y diseño de proyectos educativos con TIC</b><span>Faltan docentes en la edición 2027</span></a></li><li><a href="#seminario"><b>Aprendizaje visible</b><span>Faltan docentes en la edición 2027</span></a></li></ul></section><section><h2>Preinscripciones abiertas</h2><ul><li><a href="#ofertas"><b>Ofertas</b><span>Ver cuáles reciben preinscripciones</span></a></li><li><a href="#seminarios"><b>Seminarios</b><span>Ver cuáles reciben preinscripciones</span></a></li></ul></section></div></div>`,
+ofertas:()=>listado('Ofertas','Oferta',ofertas,'Cohorte','oferta'),
+seminarios:()=>listado('Seminarios','Seminario',seminarios,'Edición','seminario'),
+oferta:()=>`${migas(['Ofertas','ofertas'],['Diploma en Género'])}<div class="cabeza"><div><h1>Diploma en Género</h1><p><a href="https://flacso.edu.uy/">Ver en el sitio</a></p></div><a class="boton boton--fuerte" href="#cohorte">Nueva cohorte</a></div><h2 style="margin-bottom:8px">Cohortes</h2>
+<table class="tabla"><thead><tr><th scope="col">Cohorte</th><th scope="col">Comienza</th><th scope="col">Estado</th><th scope="col">Preinscripción</th></tr></thead><tbody><tr><td><a href="#cohorte">Cohorte IX</a></td><td data-t="Comienza" class="num">7/4/2027</td><td data-t="Estado">Planificada</td><td data-t="Preinscripción"><span class="abierta">Abierta</span></td></tr><tr><td><a href="#cohorte">Cohorte VIII (ejemplo)</a></td><td data-t="Comienza" class="num">[fecha]</td><td data-t="Estado">Finalizada</td><td data-t="Preinscripción"><span class="cerrada">Cerrada</span></td></tr></tbody></table>`,
+seminario:()=>`${migas(['Seminarios','seminarios'],['Seminario de ejemplo'])}<div class="cabeza"><div><h1>Seminario de ejemplo</h1></div></div><h2 style="margin-bottom:12px">Ediciones</h2><div class="vacio"><h3>Este seminario no tiene ediciones</h3><p>Creá la primera con su fecha de inicio y sus docentes.</p><button class="boton boton--fuerte" id="nueva">Nueva edición</button></div>`,
+cohorte:()=>cohorte(),error:()=>cohorte('error'),conflicto:()=>cohorte('conflicto'),sesion:()=>cohorte('sesion')};
+const $=s=>document.querySelector(s), M=$('#contenido'), D=$('#dialogo'), V=$('#ver');let abierta;
+function dialogo(t,p,b,f){$('#dt').textContent=t;$('#dp').textContent=p;$('#dok').textContent=b;$('#dok').onclick=()=>{D.close();f()};D.showModal()}
+$('[data-cerrar]').onclick=()=>D.close();
+function pinta(){const p=$('#preins');if(!p)return;p.classList.toggle('es-abierta',abierta);$('#pt').textContent=abierta?'Preinscripción abierta':'Preinscripción cerrada';p.querySelector('p').textContent=abierta?'Se muestra en el sitio y recibe preinscripciones.':'No recibe preinscripciones.';$('#alternar').textContent=abierta?'Cerrar preinscripción':'Abrir preinscripción'}
+function mostrar(foco){const h=location.hash.slice(1),v=vistas[h]?h:'inicio';M.innerHTML=vistas[v]();V.value=v;abierta=true;scrollTo(0,0);
+document.title=M.querySelector('h1').textContent+' · Panel de FLACSO Uruguay (diseño visual)';
+const sec=['inicio'].includes(v)?'inicio':['seminarios','seminario'].includes(v)?'seminarios':'ofertas';
+document.querySelectorAll('.barra nav a').forEach(a=>a.hash==='#'+sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(foco)M.focus();
+const q=$('#q');if(q){const r=()=>{const t=q.value.trim().toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu,'');let n=0;document.querySelectorAll('tbody tr').forEach(f=>{f.hidden=!f.cells[0].textContent.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu,'').includes(t);n+=!f.hidden});$('#n').textContent=t?`${n} ${n===1?'resultado':'resultados'}`:`${n} en esta muestra`;$('#nada').hidden=n>0;$('.tabla').hidden=!n};q.oninput=r;$('#limpiar').onclick=()=>{q.value='';r();q.focus()}}
+if($('#nueva'))$('#nueva').onclick=()=>dialogo('Nueva edición','Abre el formulario de edición. Usa el mismo diseño que el de cohorte, con docentes, coordinación y encuentros sincrónicos.','Ver el formulario de cohorte',()=>location.hash='cohorte');
+const f=$('#f');if(f){const toca=()=>{$('#estado-g').textContent='Cambios sin guardar';$('#estado-g').className='';$('#g').disabled=false};f.oninput=toca;
+f.onclick=e=>{if(e.target.matches('[data-quitar]')){e.target.closest('.persona').remove();toca();$('#agregar').focus()}};
+let i=3;$('#agregar').onclick=()=>{$('#personas').insertAdjacentHTML('beforeend',persona(i,'',''));$('#p'+i++).focus();toca()};
+f.onsubmit=e=>{e.preventDefault();$('#g').disabled=true;$('#estado-g').textContent='Guardando…';setTimeout(()=>{if(!$('#estado-g'))return;$('#estado-g').textContent='Guardado (simulado)';$('#estado-g').className='bien'},700)};
+$('#alternar').onclick=()=>abierta?dialogo('¿Cerrar la preinscripción de la Cohorte IX?','El sitio deja de recibir preinscripciones para el Diploma en Género.','Cerrar preinscripción',()=>{abierta=false;pinta()}):dialogo('¿Abrir la preinscripción de la Cohorte IX?','Si otra cohorte del Diploma en Género está abierta, se cierra.','Abrir preinscripción',()=>{abierta=true;pinta()});
+const ir=$('[data-ir]');if(ir)ir.onclick=e=>{e.preventDefault();$('#numero').focus()}}}
+V.onchange=()=>location.hash=V.value;addEventListener('hashchange',()=>mostrar(true));mostrar();
+</script>
+</body>
+</html>
