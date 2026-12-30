@@ -24,6 +24,10 @@ final class FLACSO_Academic_Repository {
     }
 }
 
+final class FLACSO_Seminario {
+    public static function contact_email(int $id): string { return "contacto-{$id}@example.org"; }
+}
+
 require_once __DIR__ . '/../modules/oferta-academica/includes/class-academic-catalog.php';
 
 function visibility_assert(bool $ok, string $message): void {
@@ -73,12 +77,14 @@ visibility_assert(!FLACSO_Academic_Catalog::is_public_current_edition($GLOBALS['
 
 $first = FLACSO_Academic_Catalog::get_seminar(101);
 visibility_assert(($first['edicion_vigente']['id'] ?? 0) === 202, 'elige edición vigente en lugar de la cancelada');
+visibility_assert($first['correo'] === 'contacto-101@example.org', 'la ficha pública usa el contacto propio o heredado');
 $second = FLACSO_Academic_Catalog::get_seminar(102);
 visibility_assert($second['edicion_vigente'] === null, 'no hay fallback a edición cancelada/finalizada');
 $third = FLACSO_Academic_Catalog::get_seminar(103);
 visibility_assert(($third['edicion_vigente']['id'] ?? 0) === 206, 'conserva edición en curso');
 
 $catalog = FLACSO_Academic_Catalog::registration_catalog();
+visibility_assert(array_filter($catalog['items'], static fn(array $item): bool => $item['seminario']['correo'] !== "contacto-{$item['seminario']['id']}@example.org") === [], 'el catálogo de preinscripción usa el mismo contacto');
 $items = $catalog['items'];
 visibility_assert(count($items) === 2, 'catálogo omite canceladas y vencidas incluso con preinscripción abierta');
 $by_seminar = [];

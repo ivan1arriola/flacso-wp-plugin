@@ -140,11 +140,14 @@ final class FLACSO_Academic_API {
         return $result;
     }
 
-    /** `correo_oferta` recibe avisos internos; el contacto público es `correo`. */
+    /** `correo_oferta` y `correo_seminario` reciben avisos internos; el contacto público es `correo`. */
     private static function without_private_fields(array $item): array {
-        // shortcut: falta `correo_seminario`; 22 seminarios no tienen otro correo, ocultarlo cuando se carguen.
         if (isset($item['correo_oferta']) && !current_user_can('edit_post', $item['id'])) {
             unset($item['correo_oferta']);
+        }
+        if (array_key_exists('correo_seminario', $item) && !current_user_can('edit_post', $item['id'])) {
+            unset($item['correo_seminario']);
+            $item['correo'] = FLACSO_Seminario::contact_email($item['id']);
         }
         // Equipos de una cohorte: el correo por integrante es de uso interno.
         if (isset($item['oferta_academica_id']) && is_array($item['equipos'] ?? null) && !current_user_can('edit_post', $item['id'])) {

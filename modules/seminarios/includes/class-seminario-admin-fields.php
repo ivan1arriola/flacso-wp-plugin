@@ -151,6 +151,7 @@ final class FLACSO_Seminario_Admin_Fields {
                     <label class="flacso-seminar-field flacso-seminar-field--wide">
                         <span><?php esc_html_e('Correo de contacto', 'flacso-uruguay'); ?></span>
                         <input type="email" name="flacso_seminario[correo]" value="<?php echo esc_attr($correo); ?>" autocomplete="off">
+                        <small><?php esc_html_e('Se publica. Si queda vacío, se usa el del posgrado que integra.', 'flacso-uruguay'); ?></small>
                     </label>
                     <label class="flacso-seminar-field flacso-seminar-field--wide">
                         <span><?php esc_html_e('Correo del Seminario', 'flacso-uruguay'); ?></span>
