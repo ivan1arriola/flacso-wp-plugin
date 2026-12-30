@@ -87,7 +87,7 @@ final class FLACSO_Panel_Data {
         return $names;
     }
 
-    /** @return array<int,array{nombre:string,color:string}> Ofertas que la persona puede editar, más la actual. */
+    /** @return array<int,array{nombre:string,programa:int,color:string}> Ofertas que la persona puede editar, más la actual. */
     public static function offers_with_color(int $current = 0): array {
         $names = self::names('ofertas');
         if ($current && !isset($names[$current])) {
