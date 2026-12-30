@@ -1,5 +1,5 @@
 /* Azul, tinta y amarillo son la paleta publicada en flacso.edu.uy; Roboto es la tipografía del sitio. */
-:root{--azul:#2c4777;--tinta:#0f1a2d;--amarillo:#fdd223;--texto:#2e2f34;--apagado:#58677a;--linea:#d5dce5;--borde:#a9b5c4;--control:#7b899b;--suave:#e9edf2;--fondo:#f8f9fa;--error:#a61b1b;--ok:#1f6b32;--radio:4px}
+:root{--azul:#2c4777;--oferta:var(--azul);--tinta:#0f1a2d;--amarillo:#fdd223;--texto:#2e2f34;--apagado:#58677a;--linea:#d5dce5;--borde:#a9b5c4;--control:#7b899b;--suave:#e9edf2;--fondo:#f8f9fa;--error:#a61b1b;--ok:#1f6b32;--radio:4px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-bottom:112px}
 body{margin:0;background:var(--suave);color:var(--texto);font:16px/1.5 Roboto,system-ui,"Segoe UI",sans-serif}
@@ -67,7 +67,7 @@ main{max-width:1240px;margin:0 auto;padding:32px 24px 72px}
 .tabla .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .vacio{padding:32px 24px}.vacio p{margin:6px 0 16px;color:var(--apagado)}
 /* Seminario y edición: dos bloques con franja de título propia. La franja del seminario lleva el color de su posgrado. */
-.bloque{--oferta:var(--azul);background:var(--suave);border:2px solid var(--azul);border-radius:var(--radio);margin-bottom:32px}
+.bloque{background:var(--suave);border:2px solid var(--azul);border-radius:var(--radio);margin-bottom:32px}
 .bloque>header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--azul);color:#fff;border-bottom:8px solid var(--oferta)}
 .bloque>header h2{color:#fff;font-size:1.375rem}
 .bloque>:not(header){margin:20px}
@@ -79,6 +79,9 @@ main{max-width:1240px;margin:0 auto;padding:32px 24px 72px}
 .herencia::before{content:"";flex:none;width:24px;height:24px;background:var(--oferta);border:1px solid var(--control);border-radius:var(--radio)}
 .imagen{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}.imagen__vista:empty{display:none}.imagen__vista img{display:block;width:auto;height:auto;max-width:100%;max-height:200px;border:1px solid var(--borde)}
 /* Formulario */
+.campo [data-elegir-pdf]{margin-top:8px}
+.retirar{display:flex;justify-content:flex-end;margin-bottom:24px}.bloque .retirar{margin:0 20px 20px}.retirar p{color:var(--apagado)}
+.boton--peligro{border-color:var(--error);color:var(--error)}
 .preins{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:18px 20px;margin-bottom:24px}
 .preins.es-abierta{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}
 .preins h2{font-size:1.125rem;color:var(--tinta)}.preins p{max-width:62ch}

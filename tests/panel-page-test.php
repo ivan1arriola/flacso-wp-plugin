@@ -63,6 +63,28 @@ $empty = $document($go('seminarios/5/'));
 panel_assert($blocks($empty) === ['seminarios' => 5] && str_contains($empty, 'Este seminario no tiene ediciones') && str_contains($empty, '?edicion=nueva'), 'sin ediciones: se edita el seminario y ofrece crear la primera');
 panel_assert(str_contains($empty, 'id="heredados"') && !str_contains($seminar, 'id="heredados"'), 'avisa de los textos anteriores solo si los hay');
 
+// Crear un seminario.
+$new = $document($go('seminarios/nuevo/'));
+panel_assert($blocks($new) === ['seminarios' => 0] && str_contains($new, '<h1>Nuevo seminario</h1>') && str_contains($new, 'Crear seminario') && str_contains($new, 'plantillas de medios'), 'alta de seminario con editor e imagen');
+panel_assert(!str_contains($new, 'data-papelera') && !str_contains($new, 'No tiene oferta'), 'un alta no se manda a la papelera ni avisa que le falta la oferta');
+panel_assert(str_contains($document($go('seminarios/')), 'seminarios/nuevo/'), 'el listado ofrece crear');
+
+// Papelera: un seminario con ediciones no se retira, quedarían sin seminario.
+$trash = static function (string $document): array { preg_match_all('/data-papelera="([a-z]+)"/', $document, $match); return $match[1]; };
+panel_assert($trash($document($go('seminarios/4/'))) === ['ediciones'], 'con ediciones solo se retira la edición');
+panel_assert(str_contains($document($go('seminarios/4/')), 'Tiene 2 ediciones.'), 'y dice por qué');
+panel_assert($trash($empty) === ['seminarios'], 'sin ediciones se retira el seminario');
+panel_assert($trash($form) === ['cohortes'] && str_contains($form, 'data-elegir-pdf'), 'la cohorte se retira y su calendario se elige de la biblioteca');
+$list = $document($go('seminarios/'));
+panel_assert(str_contains($list, 'post_status=trash&amp;post_type=seminario') && str_contains($list, 'post_status=trash&amp;post_type=edicion') && str_contains($document($go('ofertas/1/')), 'post_status=trash&amp;post_type=cohorte'), 'lo retirado se recupera desde la papelera');
+
+// Gestión web edita lo asignado: no crea seminarios, que nacerían fuera de su alcance, ni borra.
+$GLOBALS['roles'] = ['gestion_web'];
+$list = $document($go('seminarios/'));
+panel_assert(!str_contains($list, 'seminarios/nuevo/') && !str_contains($list, 'post_status=trash') && $go('seminarios/nuevo/')['template'] === 'no-encontrado', 'Gestión web no crea seminarios');
+panel_assert($trash($document($go('seminarios/5/'))) === [] && $trash($document($go('cohortes/10/'))) === [], 'Gestión web no manda a la papelera');
+unset($GLOBALS['roles']);
+
 $GLOBALS['denied'] = [1, 4];
 panel_assert($go('seminarios/4/')['template'] === 'no-encontrado', 'un seminario ajeno no se abre');
 ob_start();

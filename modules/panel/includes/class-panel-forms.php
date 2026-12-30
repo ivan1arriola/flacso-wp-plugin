@@ -71,7 +71,7 @@ final class FLACSO_Panel_Forms {
                 ]],
                 __('Cursada', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'modalidad' => $modality,
-                    'calendario_academico' => ['label' => __('Calendario académico (enlace)', 'flacso-uruguay'), 'type' => 'url', 'help' => __('Dirección de un PDF o página pública.', 'flacso-uruguay')],
+                    'calendario_academico' => ['label' => __('Calendario académico (enlace)', 'flacso-uruguay'), 'type' => 'pdf', 'help' => __('Elegí un PDF de la biblioteca de medios o pegá la dirección de una página pública.', 'flacso-uruguay')],
                     'modalidad_descripcion' => ['label' => __('Descripción de la cursada', 'flacso-uruguay'), 'type' => 'textarea', 'full' => true],
                     'instancias_presenciales' => ['label' => __('Incluye instancias solamente presenciales', 'flacso-uruguay'), 'type' => 'checkbox', 'full' => true, 'help' => __('Marcá solo si hay actividades sin opción virtual. No equivale a modalidad híbrida.', 'flacso-uruguay')],
                 ]],
@@ -172,6 +172,9 @@ final class FLACSO_Panel_Forms {
             case 'text':
             case 'email':
                 echo '<input type="' . esc_attr($type) . '" ' . $common . ' value="' . esc_attr($type === 'number' && !(float) $value ? '' : (string) $value) . '">';
+                break;
+            case 'pdf':
+                echo '<input type="url" ' . $common . ' value="' . esc_attr((string) $value) . '"><button type="button" class="boton" data-elegir-pdf="' . esc_attr($id) . '">' . esc_html__('Elegir PDF', 'flacso-uruguay') . '</button>';
                 break;
             case 'emails':
                 echo '<textarea rows="3" ' . $common . '>' . esc_textarea(implode("\n", (array) $value)) . '</textarea>';

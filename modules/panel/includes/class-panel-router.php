@@ -8,12 +8,12 @@ if (!defined('ABSPATH')) {
 final class FLACSO_Panel_Router {
     public const BASE = '/wp-flacso-admin';
     private const ROLES = ['administrator' => 'Administrador', 'editor' => 'Editor', 'gestion_web' => 'Gestión web'];
-    /** Sección => [vista del listado, vista del registro, admite `nueva`]. */
+    /** Sección => [vista del listado, vista del registro, palabra del alta]. */
     private const SECTIONS = [
-        'ofertas' => ['ofertas', 'oferta', false],
-        'seminarios' => ['seminarios', 'seminario', false],
-        'cohortes' => ['', 'cohorte', true],
-        'ediciones' => ['', 'edicion', true],
+        'ofertas' => ['ofertas', 'oferta', ''],
+        'seminarios' => ['seminarios', 'seminario', 'nuevo'],
+        'cohortes' => ['', 'cohorte', 'nueva'],
+        'ediciones' => ['', 'edicion', 'nueva'],
     ];
 
     /** @return array{view:string,id:int}|null null si no es del panel; vista vacía si no existe. */
@@ -26,16 +26,19 @@ final class FLACSO_Panel_Router {
             return ['view' => 'inicio', 'id' => 0];
         }
         $missing = ['view' => '', 'id' => 0];
-        if (!preg_match('#^([a-z]+)(?:/(nueva|[1-9]\d*))?$#D', $rest, $parts) || !isset(self::SECTIONS[$parts[1]])) {
+        if (!preg_match('#^([a-z]+)(?:/(nuev[ao]|[1-9]\d*))?$#D', $rest, $parts) || !isset(self::SECTIONS[$parts[1]])) {
             return $missing;
         }
-        [$list, $item, $creates] = self::SECTIONS[$parts[1]];
+        [$list, $item, $new] = self::SECTIONS[$parts[1]];
         $target = $parts[2] ?? '';
         if ($target === '') {
             return ['view' => $list, 'id' => 0];
         }
-        if ($target === 'nueva') {
-            return $creates ? ['view' => $item, 'id' => 0] : $missing;
+        if ($target === $new) {
+            return ['view' => $item, 'id' => 0];
+        }
+        if (!ctype_digit($target)) {
+            return $missing;
         }
         return ['view' => $item, 'id' => (int) $target];
     }

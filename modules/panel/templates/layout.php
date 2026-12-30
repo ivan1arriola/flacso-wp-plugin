@@ -40,10 +40,8 @@ $sections = ['inicio' => [__('Inicio', 'flacso-uruguay'), ''], 'ofertas' => [__(
 </main>
 <?php
 // Editor de texto y biblioteca de medios; no se llama a wp_footer() para no cargar el tema.
-if ($page['template'] === 'seminario') {
-    wp_print_media_templates();
-}
 if (in_array($page['template'], ['formulario', 'seminario'], true)) {
+    wp_print_media_templates();
     wp_print_footer_scripts();
 }
 ?>
