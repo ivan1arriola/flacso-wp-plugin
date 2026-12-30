@@ -35,7 +35,7 @@ final class FLACSO_Academic_Repository {
                     'precision_fecha_inicio', 'estado', 'calendario_academico',
                     'modalidad', 'modalidad_descripcion', 'tabla_precio_id',
                     'preinscripcion_habilitada',
-                    'instancias_presenciales', 'carta_info_extra_html', 'carta_info_extra_hasta',
+                    'instancias_presenciales', 'carta_info_extra_html', 'carta_info_extra_hasta', 'equipos',
                 ],
             ],
             'seminarios' => [
@@ -150,6 +150,9 @@ final class FLACSO_Academic_Repository {
         }
         if ($entity === 'cohortes') {
             $data['nombre'] = FLACSO_Cohorte::display_name(absint($data['numero']));
+            if (is_array($data['equipos'])) {
+                $data['equipos'] = FLACSO_Oferta_Academica::sanitize_teams($data['equipos']); // Hay formatos anteriores.
+            }
             $data['numero_romano'] = FLACSO_Cohorte::to_roman(absint($data['numero']));
             $data['preinscripcion'] = FLACSO_Preinscripcion::for_cohort((int) $post->ID);
             $data['link_preinscripcion'] = (string) ($data['preinscripcion']['url'] ?? '');
@@ -188,6 +191,8 @@ final class FLACSO_Academic_Repository {
                 ? absint($payload['numero'])
                 : absint(get_post_meta($id, 'numero', true));
             $post_data['post_title'] = FLACSO_Cohorte::display_name($number);
+        } elseif ($entity === 'ediciones' && !$id) {
+            $post_data['post_title'] = FLACSO_Edicion::display_name(0); // Se completa abajo con sync_title().
         } elseif (array_key_exists('nombre', $payload)) {
             $post_data['post_title'] = sanitize_text_field((string) $payload['nombre']);
         }
@@ -239,6 +244,9 @@ final class FLACSO_Academic_Repository {
         }
         if ($entity === 'ediciones') {
             FLACSO_Edicion::sync_title((int) $post_id);
+        }
+        if ($entity === 'cohortes') {
+            FLACSO_Cohorte::sync_title((int) $post_id); // El título puesto arriba no lleva la oferta.
         }
         if ($entity === 'cohortes' && array_key_exists('preinscripcion_habilitada', $payload)) {
             FLACSO_Preinscription_Ajax_Handlers::close_sibling_cohorts((int) $post_id);

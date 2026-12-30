@@ -17,7 +17,7 @@ EXPECTED_MODULES = (
     "core", "consultas", "docentes", "autoridades", "seminarios",
     "eventos", "convenios", "oferta-academica", "formularios",
     "mailing",
-    "preguntas-frecuentes", "preinscripciones", "main-page",
+    "preguntas-frecuentes", "preinscripciones", "main-page", "panel",
 )
 EXPECTED_CPTS = {
     "modules/docentes/includes/class-cpt-docente.php": "docente",

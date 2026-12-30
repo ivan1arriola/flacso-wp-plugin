@@ -58,7 +58,8 @@ flacso-uruguay-plugin/
 │   ├── consultas/
 │   ├── preinscripciones/
 │   ├── mailing/
-│   └── main-page/
+│   ├── main-page/
+│   └── panel/                     # panel propio en /wp-flacso-admin/
 ├── tests/
 ├── API.md
 └── CHANGELOG.md

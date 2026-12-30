@@ -1,6 +1,8 @@
 ## Unreleased
 
 ### Cambios
+- Panel propio en `/wp-flacso-admin/`, fuera de wp-admin, para Administrador y Editor: próximos comienzos, ofertas y seminarios, y alta y edición de cohortes y ediciones con su preinscripción. Lo nuevo nace en borrador y con la preinscripción cerrada. `admin.php?page=flacso-panel` no cambia.
+- API académica: las cohortes incluyen `equipos` (el correo de cada integrante solo lo ve quien puede editar la cohorte). Crear una edición ya no exige `nombre`, y guardar una cohorte conserva la oferta en su título interno.
 - Consultas: WordPress espera hasta 15 segundos (antes 4) a que Mautic confirme el envío de un correo. Una demora de Amazon SES dejaba la consulta sin confirmar y sin acuse.
 - API: un cambio parcial ya no pierde datos. Las fichas académicas conservan título y estado de publicación; la portada conserva lo que no se envía; `/update-content` conserva los atributos de los bloques.
 - API académica: un valor inválido responde 400 `invalid_field` y no guarda nada. Antes se guardaba vacío o con otro valor.
