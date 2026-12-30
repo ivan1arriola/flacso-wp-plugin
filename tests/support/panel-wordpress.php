@@ -105,7 +105,8 @@ function add_action(...$args): void { $GLOBALS['hooks'][] = $args; }
 function add_filter(...$args): void {}
 function is_admin(): bool { return false; }
 function is_wp_error($value): bool { return $value instanceof WP_Error; }
-function current_user_can(...$args): bool { return true; }
+/** `$GLOBALS['denied']`: registros que la persona no puede editar. */
+function current_user_can($cap, $id = 0): bool { return !in_array($id, $GLOBALS['denied'] ?? [], true); }
 function wp_get_current_user(): WP_User { return new WP_User(1, ['editor']); }
 function absint($value): int { return abs((int) $value); }
 function wp_slash($value) { return $value; }

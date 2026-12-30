@@ -9,13 +9,16 @@ final class FLACSO_Panel_Data {
     /** Entidad con fechas => entidad a la que pertenece. */
     public const PARENTS = ['cohortes' => 'ofertas', 'ediciones' => 'seminarios'];
 
-    /** Todos los registros: el repositorio entrega como máximo 200 por página. */
+    /** Todo lo que la persona puede editar: Gestión web tiene asignadas solo algunas ofertas y seminarios. */
     private static function all(string $entity, int $parent_id = 0): array {
         $items = [];
         $page = 1;
         do {
             $result = FLACSO_Academic_Repository::list_paged($entity, ['per_page' => 200, 'page' => $page, 'parent_id' => $parent_id]);
             foreach ($result['items'] as $item) {
+                if (!current_user_can('edit_post', $item['id'])) {
+                    continue;
+                }
                 // El portal solo recibe preinscripciones de lo publicado.
                 if ($item['estado_publicacion'] !== 'publish') {
                     $item['preinscripcion']['abierta'] = false;
@@ -26,9 +29,9 @@ final class FLACSO_Panel_Data {
         return $items;
     }
 
-    /** null si no existe, es de otro tipo o está en la papelera. */
+    /** null si no existe, es de otro tipo, está en la papelera o la persona no puede editarlo. */
     public static function record(string $entity, int $id): ?array {
-        $record = $id > 0 ? FLACSO_Academic_Repository::to_array($entity, $id) : [];
+        $record = $id > 0 && current_user_can('edit_post', $id) ? FLACSO_Academic_Repository::to_array($entity, $id) : [];
         return $record && in_array($record['estado_publicacion'], FLACSO_Academic_Repository::POST_STATUSES, true) ? $record : null;
     }
 
@@ -59,6 +62,7 @@ final class FLACSO_Panel_Data {
             'post_status' => FLACSO_Academic_Repository::POST_STATUSES,
             'posts_per_page' => -1,
         ]), 'post_title', 'ID');
+        $names = array_filter($names, static fn(int $id): bool => current_user_can('edit_post', $id), ARRAY_FILTER_USE_KEY);
         uasort($names, [self::class, 'compare_names']);
         return $names;
     }

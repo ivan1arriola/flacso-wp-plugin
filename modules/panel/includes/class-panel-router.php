@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 /** Direcciones y acceso del panel propio, fuera de wp-admin. */
 final class FLACSO_Panel_Router {
     public const BASE = '/wp-flacso-admin';
-    private const ROLES = ['administrator', 'editor'];
+    private const ROLES = ['administrator', 'editor', 'gestion_web'];
     /** Sección => [vista del listado, vista del registro, admite `nueva`]. */
     private const SECTIONS = [
         'ofertas' => ['ofertas', 'oferta', false],
@@ -66,7 +66,7 @@ final class FLACSO_Panel_Router {
         }
         if (!self::can_access(wp_get_current_user())) {
             wp_die(
-                esc_html__('Este panel es para los usuarios con rol Administrador o Editor.', 'flacso-uruguay'),
+                esc_html__('Este panel es para los usuarios con rol Administrador, Editor o Gestión web.', 'flacso-uruguay'),
                 esc_html__('Sin acceso al panel', 'flacso-uruguay'),
                 ['response' => 403, 'link_url' => esc_url(home_url('/')), 'link_text' => esc_html__('Ir al sitio de FLACSO Uruguay', 'flacso-uruguay')]
             );

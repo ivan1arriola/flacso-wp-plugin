@@ -58,10 +58,10 @@ foreach ($routes as $path => $expected) {
     router_assert(FLACSO_Panel_Router::match((string) $path) === $expected, "ruta {$path}");
 }
 
-// Acceso: solo Administrador y Editor.
+// Acceso: Administrador, Editor y Gestión web.
 $roles = [
     [['administrator'], true], [['editor'], true], [['subscriber', 'editor'], true],
-    [['gestion_web'], false], [['administracion_contenido'], false],
+    [['gestion_web'], true], [['administracion_contenido'], false],
     [['author'], false], [['subscriber'], false], [[], false],
 ];
 foreach ($roles as [$list, $expected]) {
@@ -88,7 +88,7 @@ router_assert($log[1] === wp_login_url('https://flacso.test/wp-flacso-admin/coho
 [, $log] = $request('//evil.test/wp-flacso-admin/', new WP_User());
 router_assert($log === [], 'una dirección con otro host no es del panel');
 
-[$route, $log] = $request('/wp-flacso-admin/', new WP_User(3, ['gestion_web']));
+[$route, $log] = $request('/wp-flacso-admin/', new WP_User(3, ['administracion_contenido']));
 router_assert($route === 'exit' && $log === ['nocache', 'die:403'], 'otro rol recibe 403');
 
 [$route, $log] = $request('/wp-flacso-admin/ofertas/12/', new WP_User(2, ['editor']));
