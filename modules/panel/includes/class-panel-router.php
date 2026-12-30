@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 /** Direcciones y acceso del panel propio, fuera de wp-admin. */
 final class FLACSO_Panel_Router {
     public const BASE = '/wp-flacso-admin';
-    private const ROLES = ['administrator', 'editor', 'gestion_web'];
+    private const ROLES = ['administrator' => 'Administrador', 'editor' => 'Editor', 'gestion_web' => 'Gestión web'];
     /** Sección => [vista del listado, vista del registro, admite `nueva`]. */
     private const SECTIONS = [
         'ofertas' => ['ofertas', 'oferta', false],
@@ -41,7 +41,12 @@ final class FLACSO_Panel_Router {
     }
 
     public static function can_access(WP_User $user): bool {
-        return (bool) array_intersect(self::ROLES, $user->roles);
+        return self::role_label($user) !== '';
+    }
+
+    /** Rol con el que la persona entra al panel; vacío si no tiene acceso. */
+    public static function role_label(WP_User $user): string {
+        return (string) current(array_intersect_key(self::ROLES, array_flip($user->roles)));
     }
 
     /**

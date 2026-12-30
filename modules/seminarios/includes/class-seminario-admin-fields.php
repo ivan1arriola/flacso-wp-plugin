@@ -75,7 +75,8 @@ final class FLACSO_Seminario_Admin_Fields {
         }
     }
 
-    private static function value(int $post_id, string $field, bool &$from_legacy = false) {
+    /** Valor vigente o, si nunca se guardó, el del esquema anterior. También lo lee el panel propio. */
+    public static function value(int $post_id, string $field, bool &$from_legacy = false) {
         if (metadata_exists('post', $post_id, $field)) {
             return get_post_meta($post_id, $field, true);
         }

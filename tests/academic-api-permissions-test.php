@@ -22,7 +22,7 @@ class WP_REST_Request implements ArrayAccess {
 }
 class FLACSO_Academic_Repository {
     public const POST_STATUSES = ['publish', 'draft', 'pending', 'private'];
-    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica'], 'cohortes' => ['post_type' => 'cohorte'], 'tablas-precio' => ['post_type' => 'tabla-precio']]; }
+    public static function definitions(): array { return ['ofertas' => ['post_type' => 'oferta-academica'], 'cohortes' => ['post_type' => 'cohorte'], 'seminarios' => ['post_type' => 'seminario'], 'tablas-precio' => ['post_type' => 'tabla-precio']]; }
     public static function to_array(string $entity, int $id): array { return ['id' => $id, 'estado_publicacion' => 'publish', 'correo' => 'publico@x', 'correo_oferta' => ['interno@x']]; }
     public static function definition(string $entity): array { return self::definitions()[$entity] ?? []; }
     public static function list_paged(string $entity, array $filters): array {
@@ -31,6 +31,9 @@ class FLACSO_Academic_Repository {
     }
 }
 
+class FLACSO_Oferta_Academica {
+    public static function offer_of_seminar(int $id): int { return $id === 5 ? 100 : 0; }
+}
 class FLACSO_Academic_Assistant {
     public static function can_manage_academic_post(int $id): bool { return $id === 100; }
 }
@@ -122,6 +125,14 @@ $GLOBALS['caps'] = ['create_cohorte' => true, 'edit_post:5' => true];
 permissions_assert($can_create('cohortes', ['oferta_academica_id' => 100]), 'crea cohortes de su oferta');
 permissions_assert(!$can_create('cohortes', ['oferta_academica_id' => 200]), 'no crea cohortes de otra oferta');
 permissions_assert(!$can_edit('cohortes', 5, ['oferta_academica_id' => 200]), 'no mueve una cohorte a otra oferta');
+
+// Cambiar el posgrado de un seminario pide permiso sobre el que lo pierde y el que lo recibe.
+$GLOBALS['caps'] = ['edit_post:5' => true, 'edit_post:6' => true, 'edit_post:200' => true];
+permissions_assert($can_edit('seminarios', 5, ['creditos' => 4]) && $can_edit('seminarios', 5, ['oferta_academica_id' => 100]), 'sin cambio de posgrado alcanza con el seminario');
+permissions_assert(!$can_edit('seminarios', 5, ['oferta_academica_id' => 200]) && !$can_edit('seminarios', 5, ['oferta_academica_id' => 0]), 'no lo saca de un posgrado ajeno');
+permissions_assert($can_edit('seminarios', 6, ['oferta_academica_id' => 200]) && !$can_edit('seminarios', 6, ['oferta_academica_id' => 300]), 'lo suma solo a un posgrado que puede editar');
+$GLOBALS['caps']['edit_post:100'] = true;
+permissions_assert($can_edit('seminarios', 5, ['oferta_academica_id' => 200]) && $can_edit('seminarios', 5, ['oferta_academica_id' => 0]), 'con permiso sobre ambos lo cambia');
 
 // Borradores: solo los que la persona puede editar.
 $list = $handler('/ofertas', WP_REST_Server::READABLE)['callback'];

@@ -117,7 +117,7 @@ function sanitize_text_field($value): string { return trim(strip_tags((string) $
 function is_email($value) { return filter_var($value, FILTER_VALIDATE_EMAIL); }
 function sanitize_email($value): string { return trim((string) $value); }
 function sanitize_title($value): string { return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $value)), '-'); }
-function wp_kses_post($value): string { return strip_tags((string) $value, '<p><strong><em><a><ul><ol><li>'); }
+function wp_kses_post($value): string { return strip_tags((string) $value, '<p><strong><em><a><ul><ol><li><img>'); }
 function remove_accents($value): string { return strtr((string) $value, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'ñ' => 'n']); }
 function get_option($key, $default = false) { return $default; }
 function wp_timezone(): DateTimeZone { return new DateTimeZone('America/Montevideo'); }
@@ -128,7 +128,14 @@ function wp_date($format, $timestamp = null) {
 }
 function mysql_to_rfc3339($date): string { return str_replace(' ', 'T', $date); }
 function get_the_post_thumbnail_url(...$args) { return false; }
-function get_post_thumbnail_id($post): int { return 0; }
+function get_post_thumbnail_id($post): int { return (int) get_post_meta($post->ID, '_thumbnail_id'); }
+function set_post_thumbnail($id, $image): void { update_post_meta($id, '_thumbnail_id', $image); }
+function delete_post_thumbnail($id): void { delete_post_meta($id, '_thumbnail_id'); }
+function wp_attachment_is_image($id): bool { return get_post_type($id) === 'attachment'; }
+function wp_get_attachment_image($id, $size = '', $icon = false, $attr = []): string { return $id ? '<img src="/imagen-' . (int) $id . '.jpg" alt="">' : ''; }
+function wp_enqueue_media($args = []): void {}
+function wp_print_media_templates(): void { echo '<!-- plantillas de medios -->'; }
+function wp_strip_all_tags($value): string { return trim(strip_tags((string) $value)); }
 function get_the_terms(...$args) { return false; }
 function wp_get_object_terms(...$args): array { return []; }
 function wp_get_post_terms(...$args): array { return []; }
@@ -160,12 +167,14 @@ require_once $root . '/modules/oferta-academica/includes/class-cohorte.php';
 require_once $root . '/modules/oferta-academica/includes/class-academic-team-editor.php';
 require_once $root . '/modules/oferta-academica/includes/class-cpt-programa-academico.php';
 require_once $root . '/modules/seminarios/includes/class-seminario.php';
+require_once $root . '/modules/seminarios/includes/class-seminario-admin-fields.php';
 require_once $root . '/modules/seminarios/includes/class-edicion.php';
 require_once $root . '/modules/oferta-academica/includes/class-academic-repositories.php';
 require_once $root . '/modules/panel/init.php';
 FLACSO_Cohorte::register();
 FLACSO_Academic_Team_Editor::register_meta();
 FLACSO_Edicion::register();
+FLACSO_Seminario::register_meta();
 
 function panel_assert(bool $ok, string $message): void {
     if (!$ok) { fwrite(STDERR, "FAIL: {$message}\n"); exit(1); }
