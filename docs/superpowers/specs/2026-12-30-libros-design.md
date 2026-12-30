@@ -1,6 +1,6 @@
 # Libros: tipo de contenido propio
 
-**Estado:** pendiente de aprobación. **Repos:** plugin (`feat/libros`) y tema (`feat/libros`).
+**Estado:** aprobado por el usuario el 2026-12-30. **Repos:** plugin (`feat/libros`) y tema (`feat/libros`).
 
 ## Para qué
 
@@ -24,6 +24,12 @@ Los libros de FLACSO Uruguay son hoy entradas comunes: cada una guarda sus datos
 6. Cada libro necesita un PDF o un enlace externo (puede tener los dos).
 7. Las 9 entradas se copian como borradores y cada una redirige a su libro cuando este se publica.
 8. antislop durante el trabajo.
+9. Ampliación pedida durante la implementación: editorial, edición, lugar, páginas, idioma, formato, programa académico, créditos («Edición, corrección y diseño») y palabras clave. Coordinación y autoría van por separado, y las autoras no tienen por qué estar en Equipo.
+
+Con la ampliación:
+- todos esos datos son texto opcional; los créditos llevan una línea por función («Diseño: Nombre»);
+- el listado y el encabezado de la ficha nombran a quienes coordinan o compilan, y si no hay, a los autores; la ficha lista además al resto en «Autoría»;
+- la ficha usa nombres neutros: Coordinación, Compilación, Autoría.
 
 ## Enfoques
 
@@ -34,22 +40,22 @@ Los libros de FLACSO Uruguay son hoy entradas comunes: cada una guarda sus datos
 ## Plugin: `modules/libros/`
 
 - Tipo `libro`: `public`, `has_archive` y `rewrite.slug` = `libros`, soporta título, editor, imagen y revisiones. Sin `show_in_rest`: usa el editor clásico, porque con el de bloques los campos se guardan después de publicar y la validación llegaría antes que los datos.
-- Metadatos: `_flacso_libro_autores` (lista ordenada de `{docente_id, nombre, rol}`), `_flacso_libro_pdf_id`, `_flacso_libro_enlace`, `_flacso_libro_anio`, `_flacso_libro_isbn`, `_flacso_libro_source_post_id`. En la entrada de origen: `_flacso_libro_migrated_id`.
+- Metadatos: `_flacso_libro_autores` (lista ordenada de `{docente_id, nombre, rol}`), `_flacso_libro_pdf_id`, `_flacso_libro_enlace`, `_flacso_libro_anio`, `_flacso_libro_isbn` y uno por cada dato de texto, `_flacso_libro_source_post_id`. En la entrada de origen: `_flacso_libro_migrated_id`.
 - El título es el título de WordPress, el resumen es el editor y la portada es la imagen destacada.
 - Validación al publicar (también desde edición rápida o programada): título, un autor, y PDF o enlace. Si falta algo, queda en borrador con un aviso que dice qué falta. El PDF tiene que ser un adjunto `application/pdf`.
 - Un autor de Equipo guarda también su nombre: si su perfil se despublica, el libro sigue mostrando el nombre, sin enlace.
-- Funciones de lectura para el tema: autores agrupados por rol («A y B (comps.)»), tapa (imagen destacada, si no la primera página del PDF, si no ninguna) y listado por año descendente y título.
+- Funciones de lectura para el tema: firma del libro («A y B (comps.)»), tabla de datos, tapa (imagen destacada, si no la primera página del PDF, si no ninguna) y listado por año descendente y título.
 - Redirecciones:
   - entrada de origen a su libro: 301, solo si el libro está publicado;
   - categoría Libros a `/libros/`: 301, solo si hay algún libro publicado;
   - `/libros/` sin ningún libro publicado: 302 a la categoría. Así, instalar el plugin antes de publicar los libros no deja una página vacía.
 - Menú del administrador: Libros, en «Contenido del sitio».
-- El enlace por defecto de la portada pasa a `/libros/`. Si hay uno guardado en producción, sigue funcionando por la redirección.
+- El enlace por defecto de la portada está en el tema y pasa a `/libros/`. Si hay uno guardado en producción, sigue funcionando por la redirección.
 
 ## Tema
 
 - `archive-libro.php`: encabezado compartido (`page-header`, variante clara) y grilla de tapas con título, autores y año. Un solo enlace por libro. Estado vacío.
-- `single-libro.php`: encabezado, tapa con «Descargar PDF (peso)» o «Leer en línea», autores (con enlace a su perfil si son de Equipo), resumen, año e ISBN. Los datos vacíos no se muestran.
+- `single-libro.php`: encabezado, tapa con «Descargar PDF (peso)» o «Leer en línea», autores (con enlace a su perfil si son de Equipo), resumen y datos bibliográficos. Los datos vacíos no se muestran.
 - `assets/css/libros.css`: solo variables de Kadence. Las tapas se ven enteras, con su proporción.
 - Sin JavaScript ni buscador: son 9 libros.
 - Si el plugin está desactivado no hay tipo `libro`, así que estas plantillas no se usan.
@@ -58,7 +64,7 @@ Maqueta: `_archivo/maqueta-libros-2026-12-30/maqueta-libros.html` en el workspac
 
 ## Migración: `scripts/migrar-libros.php`
 
-Con WP-CLI y simulacro por defecto, como `migrar-slugs-convenios.php`. Crea los 9 libros como borradores con título, autores, año, ISBN y PDF tomados de los créditos de cada PDF. El resumen es el texto de la entrada sin botones ni imágenes. No modifica las entradas, salvo el metadato que las une a su libro. Ejecutarlo dos veces no duplica. Dos tapas se eligen a mano: la 594 (su PDF abre a doble página) y la 1914 (sin vista previa).
+Con WP-CLI y simulacro por defecto, como `migrar-slugs-convenios.php`. Crea los 9 libros como borradores con título, autores, año, ISBN y PDF tomados de los créditos de cada PDF. El resumen es el texto de la entrada sin botones ni imágenes. No modifica las entradas, salvo el metadato que las une a su libro. Ejecutarlo dos veces no duplica. La portada sale del PDF, salvo en la 594, la 1914 y la 3300, que usan la imagen ya cargada.
 
 ## Fuera de alcance
 
@@ -66,7 +72,7 @@ Panel `/wp-flacso-admin`, API REST de libros, informes y otras publicaciones, bu
 
 ## Pruebas
 
-Matriz de casos por comportamiento: autores (Equipo, libre, ambos, vacío, perfil despublicado, rol inválido, orden), publicación (cada faltante por separado y combinados, borrador, programada, edición rápida, sin nonce o sin permiso), PDF de otro tipo o inexistente, año e ISBN inválidos, tapa, orden del listado, las tres redirecciones en sus dos estados, y migración repetida. En el tema: escape, datos ausentes, encabezados, un `main` y colores solo de Kadence. No se prueba en WordPress real antes de instalar, porque el usuario pidió no usar Docker.
+Matriz de casos por comportamiento: autores (Equipo, libre, ambos, vacío, perfil despublicado, rol inválido, orden), publicación (cada faltante por separado y combinados, borrador, programada, edición rápida, sin nonce o sin permiso), PDF de otro tipo o inexistente, año inválido, tapa, orden del listado, las tres redirecciones en sus dos estados, y migración repetida. En el tema: escape, datos ausentes, encabezados, un `main` y colores solo de Kadence. No se prueba en WordPress real antes de instalar, porque el usuario pidió no usar Docker.
 
 ## Puesta en producción (cada paso con OK del usuario)
 
