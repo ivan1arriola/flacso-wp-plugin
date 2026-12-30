@@ -11,7 +11,6 @@ $months = [];
 foreach ($upcoming as $item) {
     $months[substr($item['fecha_inicio'], 0, 7)][] = $item;
 }
-$first = true;
 ?>
 <div class="cabeza"><div><h1><?php echo esc_html($page['title']); ?></h1><p><?php esc_html_e('Cohortes y ediciones que todavía no empezaron.', 'flacso-uruguay'); ?></p></div></div>
 <div class="dos">
@@ -20,8 +19,11 @@ $first = true;
             <div class="vacio"><h2><?php esc_html_e('No hay comienzos cargados', 'flacso-uruguay'); ?></h2><p><?php esc_html_e('Para cargar uno, abrí una oferta o un seminario y creá su cohorte o edición.', 'flacso-uruguay'); ?></p><a class="boton" href="<?php echo esc_url(FLACSO_Panel_Page::url('ofertas/')); ?>"><?php esc_html_e('Ver ofertas', 'flacso-uruguay'); ?></a></div>
         <?php endif; ?>
         <?php foreach ($months as $month => $items) : ?>
-            <section class="mes<?php echo $first ? ' primera' : ''; ?>">
-                <h2><?php echo esc_html(ucfirst((string) wp_date('F', strtotime($month . '-15 12:00:00')))); ?> <small><?php echo esc_html(substr((string) $month, 0, 4)); ?></small></h2>
+            <section class="panel">
+                <header><h2><?php echo esc_html(ucfirst((string) wp_date('F', strtotime($month . '-15 12:00:00'))) . ' ' . substr((string) $month, 0, 4)); ?></h2><span><?php
+                    /* translators: %d: cantidad. */
+                    echo esc_html(sprintf(_n('%d comienzo', '%d comienzos', count($items), 'flacso-uruguay'), count($items)));
+                ?></span></header>
                 <ul>
                     <?php foreach ($items as $item) :
                         $exact = in_array($item['precision_fecha_inicio'] ?? 'dia', ['dia', ''], true); ?>
@@ -33,12 +35,11 @@ $first = true;
                     <?php endforeach; ?>
                 </ul>
             </section>
-            <?php $first = false; ?>
         <?php endforeach; ?>
     </div>
     <div class="lado">
-        <section>
-            <h2><?php esc_html_e('Preinscripciones abiertas', 'flacso-uruguay'); ?></h2>
+        <section class="panel">
+            <header><h2><?php esc_html_e('Preinscripciones abiertas', 'flacso-uruguay'); ?></h2></header>
             <ul>
                 <?php foreach (['ofertas' => __('Ofertas', 'flacso-uruguay'), 'seminarios' => __('Seminarios', 'flacso-uruguay')] as $entity => $label) : ?>
                     <li><a href="<?php echo esc_url(FLACSO_Panel_Page::url($entity . '/?abiertas=1')); ?>"><b><?php echo esc_html($label); ?></b><span><?php
@@ -48,8 +49,8 @@ $first = true;
                 <?php endforeach; ?>
             </ul>
         </section>
-        <section>
-            <h2><?php esc_html_e('Datos incompletos', 'flacso-uruguay'); ?></h2>
+        <section class="panel">
+            <header><h2><?php esc_html_e('Datos incompletos', 'flacso-uruguay'); ?></h2><?php if ($incomplete) : ?><span><?php echo count($incomplete); ?></span><?php endif; ?></header>
             <?php if (!$incomplete) : ?><p><?php esc_html_e('No falta ningún dato en lo que está por comenzar.', 'flacso-uruguay'); ?></p><?php endif; ?>
             <ul>
                 <?php foreach ($incomplete as $item) : ?>
