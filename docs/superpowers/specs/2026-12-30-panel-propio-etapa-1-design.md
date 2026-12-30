@@ -91,3 +91,7 @@ Boceto, diseño visual y prototipo se aprueban por separado, según el framework
 - Omitir un campo o una regla del formulario actual. Lo cubre la tabla de paridad con su prueba.
 - Mantener dos formularios hasta retirar el viejo.
 - El código de `gestion_web` permite publicar cohortes y ediciones y crear fichas de personas, y su especificación del 2026-10-09 dice que no. No se corrige aquí.
+
+## Ajuste visual (2026-12-30)
+
+La persona usuaria rechazó la primera versión publicada: no se veían los límites de los componentes. Reemplaza lo que diga el diseño visual inicial sobre fondos y separadores: la página es gris, y cada bloque (mes, resumen, filtros, tabla, sección del formulario) es un panel blanco con borde y encabezado. El primer comienzo ya no se muestra más grande que los demás.
