@@ -149,7 +149,7 @@ final class FLACSO_Oferta_Admin_Fields {
                             <option value="<?php echo esc_attr((string) $program->ID); ?>" <?php selected($program_id, $program->ID); ?>><?php echo esc_html(get_the_title($program)); ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <small><?php esc_html_e('Agrupa ofertas que pertenecen a una misma línea o programa institucional.', 'flacso-uruguay'); ?></small>
+                    <small><?php esc_html_e('Agrupa ofertas que pertenecen a una misma línea o programa institucional. Al cambiarlo, también cambia en los seminarios de esta oferta.', 'flacso-uruguay'); ?></small>
                 </label>
                 <label class="flacso-oferta-field">
                     <span><?php esc_html_e('Tipo de oferta', 'flacso-uruguay'); ?></span>

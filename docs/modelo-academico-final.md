@@ -129,7 +129,7 @@ libre `acreditacion`, y además:
 | `programa_academico_id` | integer | ProgramaAcademico obligatorio |
 | `acredita_maestria` | boolean | dato estable |
 | `acredita_doctorado` | boolean | dato estable |
-| `denominacion` | string | opcional; se muestra sobre el título junto al año de la edición |
+| `etiqueta_encabezado` | string | opcional; «Etiqueta sobre el nombre» en los formularios; se muestra junto al año de la edición |
 
 `Seminario` no guarda docentes; el equipo docente pertenece exclusivamente a la
 `Edicion`.

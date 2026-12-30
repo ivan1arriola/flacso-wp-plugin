@@ -25,6 +25,7 @@ seminar_admin_assert(strpos($admin, 'wp_verify_nonce') !== false && strpos($admi
 seminar_admin_assert(strpos($admin, "update_post_meta(\$post_id, 'acredita_maestria'") !== false, 'los booleanos desmarcados se persisten');
 seminar_admin_assert(strpos($cpt, "'default'") !== false, 'el metabox de ediciones queda después de los datos académicos');
 
-seminar_admin_assert(strpos($admin, 'name="flacso_seminario[denominacion]"') !== false && strpos($admin, "save_scalar(\$post_id, 'denominacion'") !== false, 'se edita y guarda la denominación');
+seminar_admin_assert(strpos($admin, 'program_of_offer($post_id) ?: absint($raw[\'programa_academico_id\']') !== false && strpos($admin, 'disabled($inherited_program > 0)') !== false, 'wp-admin conserva el programa del posgrado aunque el campo no se envíe');
+seminar_admin_assert(strpos($admin, 'name="flacso_seminario[etiqueta_encabezado]"') !== false && strpos($admin, "save_scalar(\$post_id, 'etiqueta_encabezado'") !== false, 'se edita y guarda la etiqueta del encabezado');
 
 fwrite(STDOUT, "OK seminar admin fields contract\n");

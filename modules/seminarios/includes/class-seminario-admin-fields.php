@@ -75,7 +75,8 @@ final class FLACSO_Seminario_Admin_Fields {
         }
     }
 
-    private static function value(int $post_id, string $field, bool &$from_legacy = false) {
+    /** Valor vigente o, si nunca se guardó, el del esquema anterior. También lo lee el panel propio. */
+    public static function value(int $post_id, string $field, bool &$from_legacy = false) {
         if (metadata_exists('post', $post_id, $field)) {
             return get_post_meta($post_id, $field, true);
         }
@@ -136,19 +137,16 @@ final class FLACSO_Seminario_Admin_Fields {
                     <p><?php esc_html_e('Información estable del Seminario. Las fechas, modalidad, docentes, precios y preinscripción se editan dentro de cada Edición.', 'flacso-uruguay'); ?></p>
                 </div>
                 <div class="flacso-seminar-grid">
-                    <label class="flacso-seminar-field flacso-seminar-field--full">
-                        <span><?php esc_html_e('Denominación', 'flacso-uruguay'); ?></span>
-                        <input type="text" name="flacso_seminario[denominacion]" value="<?php echo esc_attr((string) get_post_meta($post->ID, 'denominacion', true)); ?>" autocomplete="off">
-                        <small><?php esc_html_e('Opcional. Se muestra sobre el título junto al año de la edición, por ejemplo «Seminario de posgrado sobre Subjetividad y Trabajo». Si queda vacía, la página dice «Seminario».', 'flacso-uruguay'); ?></small>
-                    </label>
                     <label class="flacso-seminar-field flacso-seminar-field--wide">
                         <span><?php esc_html_e('Programa académico', 'flacso-uruguay'); ?></span>
-                        <select name="flacso_seminario[programa_academico_id]">
+                        <?php $inherited_program = FLACSO_Oferta_Academica::program_of_offer($post->ID); ?>
+                        <select name="flacso_seminario[programa_academico_id]" <?php disabled($inherited_program > 0); ?>>
                             <option value=""><?php esc_html_e('— Sin asignar —', 'flacso-uruguay'); ?></option>
                             <?php foreach ($programs as $program) : ?>
                                 <option value="<?php echo esc_attr((string) $program->ID); ?>" <?php selected($program_id, $program->ID); ?>><?php echo esc_html(get_the_title($program)); ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php if ($inherited_program) : ?><small><?php esc_html_e('Es el programa del posgrado que integra.', 'flacso-uruguay'); ?></small><?php endif; ?>
                     </label>
                     <label class="flacso-seminar-field flacso-seminar-field--wide">
                         <span><?php esc_html_e('Correo de contacto', 'flacso-uruguay'); ?></span>
@@ -175,6 +173,11 @@ final class FLACSO_Seminario_Admin_Fields {
                         <label><input type="checkbox" name="flacso_seminario[acredita_maestria]" value="1" <?php checked($acredita_maestria); ?>> <?php esc_html_e('Acredita para Maestría', 'flacso-uruguay'); ?></label>
                         <label><input type="checkbox" name="flacso_seminario[acredita_doctorado]" value="1" <?php checked($acredita_doctorado); ?>> <?php esc_html_e('Acredita para Doctorado', 'flacso-uruguay'); ?></label>
                     </div>
+                    <label class="flacso-seminar-field flacso-seminar-field--full">
+                        <span><?php esc_html_e('Etiqueta sobre el nombre', 'flacso-uruguay'); ?></span>
+                        <input type="text" name="flacso_seminario[etiqueta_encabezado]" value="<?php echo esc_attr((string) get_post_meta($post->ID, 'etiqueta_encabezado', true)); ?>" autocomplete="off">
+                        <small><?php esc_html_e('Opcional. Es el texto corto con fondo amarillo que va arriba del nombre en la página; si queda vacío, dice «Seminario». No cambia el nombre.', 'flacso-uruguay'); ?></small>
+                    </label>
                 </div>
             </section>
 
@@ -251,7 +254,7 @@ final class FLACSO_Seminario_Admin_Fields {
             ? wp_unslash($_POST['flacso_seminario'])
             : [];
 
-        $program_id = absint($raw['programa_academico_id'] ?? 0);
+        $program_id = FLACSO_Oferta_Academica::program_of_offer($post_id) ?: absint($raw['programa_academico_id'] ?? 0);
         if ($program_id > 0 && get_post_type($program_id) === 'programa-academico') {
             update_post_meta($post_id, FLACSO_Seminario::META_PROGRAM_ID, $program_id);
         } else {
@@ -259,7 +262,7 @@ final class FLACSO_Seminario_Admin_Fields {
         }
 
         self::save_scalar($post_id, 'correo', sanitize_email((string) ($raw['correo'] ?? '')));
-        self::save_scalar($post_id, 'denominacion', sanitize_text_field((string) ($raw['denominacion'] ?? '')));
+        self::save_scalar($post_id, 'etiqueta_encabezado', sanitize_text_field((string) ($raw['etiqueta_encabezado'] ?? '')));
 
         // Si el formulario no incluye el campo, conservar el valor existente.
         if (array_key_exists('correo_seminario', $raw)) {

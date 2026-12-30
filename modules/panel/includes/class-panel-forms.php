@@ -4,12 +4,13 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** Campos y controles de los formularios de cohorte y edición. */
+/** Campos y controles de los formularios de cohorte, edición y seminario. */
 final class FLACSO_Panel_Forms {
     /** Campos de la API que el formulario no muestra: calculados, en desuso o con acción propia. */
     public const NOT_SHOWN = [
         'cohortes' => ['fecha_fin', 'anio_fin', 'preinscripcion_habilitada'],
         'ediciones' => ['anio', 'link_preinscripcion', 'preinscripcion_habilitada'],
+        'seminarios' => [],
     ];
 
     /** @return array<string,array{ayuda:string,campos:array<string,array<string,mixed>>}> Secciones con sus campos. */
@@ -21,6 +22,37 @@ final class FLACSO_Panel_Forms {
             'options' => ['draft' => __('Borrador', 'flacso-uruguay'), 'publish' => __('Publicada', 'flacso-uruguay')],
             'help' => __('En borrador no se muestra en el sitio.', 'flacso-uruguay'),
         ];
+        if ($entity === 'seminarios') {
+            $status['options']['publish'] = __('Publicado', 'flacso-uruguay');
+            return [
+                __('Datos generales', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
+                    'nombre' => ['label' => __('Nombre', 'flacso-uruguay'), 'type' => 'text', 'full' => true, 'attrs' => ['required' => true]],
+                    'oferta_academica_id' => ['label' => __('Pertenece a', 'flacso-uruguay'), 'type' => 'offer', 'full' => true],
+                    'programa_academico_id' => ['label' => __('Programa académico', 'flacso-uruguay'), 'type' => 'program'],
+                    'estado_publicacion' => $status,
+                    'correo' => ['label' => __('Correo de contacto', 'flacso-uruguay'), 'type' => 'email'],
+                    'correo_seminario' => ['label' => __('Correos que reciben las preinscripciones', 'flacso-uruguay'), 'type' => 'emails', 'help' => __('Uno por línea. Es independiente del correo de contacto.', 'flacso-uruguay')],
+                    'creditos' => ['label' => __('Créditos', 'flacso-uruguay'), 'type' => 'number', 'attrs' => ['min' => 0, 'step' => '0.1']],
+                    'carga_horaria' => ['label' => __('Carga horaria (horas)', 'flacso-uruguay'), 'type' => 'number', 'attrs' => ['min' => 0, 'step' => '0.1']],
+                    'carga_horaria_descripcion' => ['label' => __('Descripción de la carga horaria', 'flacso-uruguay'), 'type' => 'text', 'full' => true],
+                    'acredita_maestria' => ['label' => __('Acredita para Maestría', 'flacso-uruguay'), 'type' => 'checkbox'],
+                    'acredita_doctorado' => ['label' => __('Acredita para Doctorado', 'flacso-uruguay'), 'type' => 'checkbox'],
+                ]],
+                __('Presentación y objetivos', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
+                    'presentacion' => ['label' => __('Presentación del seminario', 'flacso-uruguay'), 'type' => 'editor', 'full' => true],
+                    'objetivo_general' => ['label' => __('Objetivo general', 'flacso-uruguay'), 'type' => 'editor', 'full' => true],
+                    'objetivos_especificos' => ['label' => __('Objetivos específicos', 'flacso-uruguay'), 'type' => 'texts', 'full' => true],
+                ]],
+                __('Composición académica y aprobación', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
+                    'composicion_academica' => ['label' => __('Unidades o secciones académicas', 'flacso-uruguay'), 'type' => 'parts', 'full' => true],
+                    'forma_aprobacion' => ['label' => __('Forma de aprobación', 'flacso-uruguay'), 'type' => 'editor', 'full' => true],
+                ]],
+                __('Encabezado de la página', 'flacso-uruguay') => ['ayuda' => __('Lo que acompaña al nombre arriba de la página del seminario.', 'flacso-uruguay'), 'campos' => [
+                    'imagen_id' => ['label' => __('Imagen destacada', 'flacso-uruguay'), 'type' => 'image', 'full' => true],
+                    'etiqueta_encabezado' => ['label' => __('Etiqueta sobre el nombre', 'flacso-uruguay'), 'type' => 'text', 'full' => true, 'help' => __('Opcional. Es el texto corto con fondo amarillo; si queda vacío, dice «Seminario». No cambia el nombre.', 'flacso-uruguay')],
+                ]],
+            ];
+        }
         if ($entity === 'cohortes') {
             // La API compara esta fecha con la de inicio: si hay una vieja guardada, tiene que poder corregirse.
             $end = empty($record['fecha_fin']) ? [] : ['fecha_fin' => ['label' => __('Fecha de fin', 'flacso-uruguay'), 'type' => 'date', 'help' => __('No se muestra en el sitio. Podés vaciarla.', 'flacso-uruguay')]];
@@ -95,15 +127,15 @@ final class FLACSO_Panel_Forms {
     }
 
     /** @param array<string,mixed> $record Vacío de `id` en un alta. */
-    public static function render(string $entity, array $record): void {
+    public static function render(string $entity, array $record, int $level = 2): void {
         foreach (self::sections($entity, $record) as $title => $section) {
-            echo '<section class="seccion"><header><h2>' . esc_html($title) . '</h2>';
+            echo '<section class="seccion"><header><h' . (int) $level . '>' . esc_html($title) . '</h' . (int) $level . '>';
             if ($section['ayuda'] !== '') {
                 echo '<p>' . esc_html($section['ayuda']) . '</p>';
             }
             echo '</header><div class="campos">';
             foreach ($section['campos'] as $name => $field) {
-                self::render_field($entity, $name, $field + ['heading' => $title], $record);
+                self::render_field($entity, $name, $field + ['heading' => $title, 'level' => $level + 1], $record);
             }
             echo '</div></section>';
         }
@@ -111,32 +143,47 @@ final class FLACSO_Panel_Forms {
 
     private static function render_field(string $entity, string $name, array $field, array $record): void {
         $value = $record[$name] ?? '';
+        $id = "{$entity}_{$name}"; // Seminario y edición comparten página y nombres de campo.
         if ($name === 'mostrar_en_formulario' && (empty($record['id']) || !metadata_exists('post', $record['id'], $name))) {
             $value = true; // Sin dato guardado, el sitio la muestra.
         }
         $type = $field['type'];
         $help = $field['help'] ?? '';
-        $describedby = trim(($help !== '' ? "ayuda-{$name} " : '') . "error-{$name}");
-        $common = sprintf('id="%1$s" data-field="%1$s" aria-describedby="%2$s"', esc_attr($name), esc_attr($describedby));
+        $describedby = trim(($help !== '' ? "ayuda-{$id} " : '') . "error-{$id}");
+        $common = sprintf('id="%s" data-field="%s" aria-describedby="%s"', esc_attr($id), esc_attr($name), esc_attr($describedby));
         foreach ($field['attrs'] ?? [] as $attr => $setting) {
             $common .= $setting === true ? ' ' . esc_attr($attr) : sprintf(' %s="%s"', esc_attr($attr), esc_attr((string) $setting));
         }
-        $list = in_array($type, ['teams', 'teachers', 'meetings'], true);
+        $list = in_array($type, ['teams', 'teachers', 'meetings', 'texts', 'parts', 'image'], true);
         echo '<div class="campo' . (empty($field['full']) ? '' : ' todo') . '">';
         if ($type === 'checkbox') {
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $common se escapa al armarlo.
             echo '<label class="opcion"><input type="checkbox" ' . $common . checked(rest_sanitize_boolean($value), true, false) . '> ' . esc_html($field['label']) . '</label>';
         } elseif ($list) {
-            echo '<h3 class="rotulo' . ($field['heading'] === $field['label'] ? ' oculto' : '') . '" id="' . esc_attr($name) . '" tabindex="-1">' . esc_html($field['label']) . '</h3>';
+            echo '<h' . (int) $field['level'] . ' class="rotulo' . ($field['heading'] === $field['label'] ? ' oculto' : '') . '" id="' . esc_attr($id) . '" tabindex="-1">' . esc_html($field['label']) . '</h' . (int) $field['level'] . '>';
         } else {
-            echo '<label for="' . esc_attr($name) . '">' . esc_html($field['label']) . (empty($field['attrs']['required']) ? '' : ' ' . esc_html__('(obligatorio)', 'flacso-uruguay')) . '</label>';
+            echo '<label for="' . esc_attr($id) . '">' . esc_html($field['label']) . (empty($field['attrs']['required']) ? '' : ' ' . esc_html__('(obligatorio)', 'flacso-uruguay')) . '</label>';
         }
         // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $common y las opciones se escapan al armarlas.
         switch ($type) {
             case 'number':
             case 'date':
             case 'url':
-                echo '<input type="' . esc_attr($type) . '" ' . $common . ' value="' . esc_attr($type === 'number' && !(int) $value ? '' : (string) $value) . '">';
+            case 'text':
+            case 'email':
+                echo '<input type="' . esc_attr($type) . '" ' . $common . ' value="' . esc_attr($type === 'number' && !(float) $value ? '' : (string) $value) . '">';
+                break;
+            case 'emails':
+                echo '<textarea rows="3" ' . $common . '>' . esc_textarea(implode("\n", (array) $value)) . '</textarea>';
+                break;
+            case 'image':
+                self::image_control((int) $value);
+                break;
+            case 'texts':
+                self::list_control($name, __('Agregar objetivo', 'flacso-uruguay'), array_filter((array) $value), [self::class, 'text_row']);
+                break;
+            case 'parts':
+                self::list_control($name, __('Agregar sección', 'flacso-uruguay'), array_filter((array) $value), [self::class, 'part_row']);
                 break;
             case 'textarea':
                 echo '<textarea rows="4" ' . $common . '>' . esc_textarea((string) $value) . '</textarea>';
@@ -149,12 +196,21 @@ final class FLACSO_Panel_Forms {
                 echo "<select {$common}>" . self::options($options, (string) $value) . '</select>';
                 break;
             case 'parent':
-                $names = FLACSO_Panel_Data::names(FLACSO_Panel_Data::PARENTS[$entity]);
+                $names = FLACSO_Panel_Data::names($field['of'] ?? FLACSO_Panel_Data::PARENTS[$entity]);
                 if (!isset($names[$value])) {
                     /* translators: %d: número de registro. */
                     $names = [$value => $value ? sprintf(__('No disponible (%d)', 'flacso-uruguay'), $value) : __('Sin asignar', 'flacso-uruguay')] + $names;
                 }
                 echo "<select {$common}>" . self::options($names, (string) $value) . '</select>';
+                break;
+            case 'program':
+                $names = FLACSO_Panel_Data::names('programas-academicos');
+                $inherited = !empty($record['id']) && FLACSO_Oferta_Academica::program_of_offer((int) $record['id']);
+                echo "<select {$common}" . ($inherited ? ' disabled' : '') . '>' . self::options(isset($names[$value]) ? $names : [$value => __('Sin asignar', 'flacso-uruguay')] + $names, (string) $value) . '</select>';
+                echo '<small data-programa-heredado' . ($inherited ? '' : ' hidden') . '>' . esc_html__('Es el programa del posgrado. Para usar otro, cambiá «Pertenece a».', 'flacso-uruguay') . '</small>';
+                break;
+            case 'offer':
+                self::offer_control((int) $value, $common);
                 break;
             case 'price':
                 echo "<select {$common}><option value=\"0\">" . esc_html__('Sin tabla', 'flacso-uruguay') . '</option>';
@@ -163,7 +219,7 @@ final class FLACSO_Panel_Forms {
                 break;
             case 'editor':
                 echo '<div data-editor="' . esc_attr($name) . '">';
-                wp_editor((string) $value, $name, [
+                wp_editor((string) $value, $id, [
                     'textarea_rows' => 7,
                     'media_buttons' => false,
                     'teeny' => true,
@@ -190,9 +246,9 @@ final class FLACSO_Panel_Forms {
         }
         // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
         if ($help !== '') {
-            echo '<small id="' . esc_attr("ayuda-{$name}") . '">' . esc_html($help) . '</small>';
+            echo '<small id="' . esc_attr("ayuda-{$id}") . '">' . esc_html($help) . '</small>';
         }
-        echo '<p class="falla" id="' . esc_attr("error-{$name}") . '" hidden></p></div>';
+        echo '<p class="falla" id="' . esc_attr("error-{$id}") . '" hidden></p></div>';
     }
 
     /** @param array<int|string,string> $options */
@@ -243,6 +299,49 @@ final class FLACSO_Panel_Forms {
     private static function row_input(string $label, string $type, string $key, string $value, string $extra = ''): void {
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $extra son atributos fijos de esta clase.
         printf('<label><span>%s</span><input type="%s" data-k="%s" value="%s"%s></label>', esc_html($label), esc_attr($type), esc_attr($key), esc_attr($value), $extra);
+    }
+
+    private static function row_textarea(string $label, string $key, string $value): void {
+        printf('<label class="todo"><span>%s</span><textarea rows="3" data-k="%s">%s</textarea></label>', esc_html($label), esc_attr($key), esc_textarea($value));
+    }
+
+    public static function text_row(string $text = ''): void {
+        echo '<li class="fila">';
+        self::row_textarea(__('Objetivo', 'flacso-uruguay'), 'texto', $text);
+        echo '<span class="acciones">';
+        self::row_buttons(__('objetivo', 'flacso-uruguay'));
+        echo '</span></li>';
+    }
+
+    public static function part_row(array $part = []): void {
+        echo '<li class="fila">';
+        self::row_input(__('Título', 'flacso-uruguay'), 'text', 'titulo', (string) ($part['titulo'] ?? ''));
+        self::row_textarea(__('Contenido', 'flacso-uruguay'), 'contenido', (string) ($part['contenido'] ?? ''));
+        echo '<span class="acciones">';
+        self::row_buttons(__('sección', 'flacso-uruguay'));
+        echo '</span></li>';
+    }
+
+    /** Posgrado del seminario o seminario libre. panel.js repite el color al cambiar la opción. */
+    private static function offer_control(int $current, string $common): void {
+        $offers = FLACSO_Panel_Data::offers_with_color($current);
+        // Cambiarlo modifica también al posgrado: hace falta poder editarlo.
+        $locked = $current && !current_user_can('edit_post', $current);
+        echo '<select ' . $common . ($locked ? ' disabled' : '') . '><option value="0"' . selected($current, 0, false) . '>' . esc_html__('Seminario libre (no integra un posgrado)', 'flacso-uruguay') . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Atributos escapados en render_field().
+        foreach ($offers as $id => $offer) {
+            printf('<option value="%d" data-color="%s" data-programa="%d"%s>%s</option>', (int) $id, esc_attr($offer['color']), (int) $offer['programa'], selected($id, $current, false), esc_html($offer['nombre'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() devuelve un atributo fijo.
+        }
+        echo '</select><p class="herencia" data-herencia' . ($current ? '' : ' hidden') . '>' . esc_html__('Hereda el color de', 'flacso-uruguay') . ' <b>' . esc_html($offers[$current]['nombre'] ?? '') . '</b></p>';
+        echo '<p class="herencia" data-libre' . ($current ? ' hidden' : '') . '>' . esc_html__('Usa el azul institucional', 'flacso-uruguay') . '</p>';
+        if ($locked) {
+            echo '<small>' . esc_html__('Para cambiarlo hace falta permiso sobre ese posgrado.', 'flacso-uruguay') . '</small>';
+        }
+    }
+
+    /** panel.js abre la biblioteca de medios de WordPress y actualiza el campo oculto. */
+    private static function image_control(int $id): void {
+        echo '<div class="imagen" data-imagen><input type="hidden" data-field="imagen_id" value="' . (int) $id . '"><span class="imagen__vista">' . wp_kses_post(wp_get_attachment_image($id, 'medium', false, ['alt' => ''])) . '</span><span class="acciones">';
+        echo '<button type="button" class="boton" data-elegir-imagen>' . esc_html__('Elegir imagen', 'flacso-uruguay') . '</button><button type="button" class="boton" data-quitar-imagen' . ($id ? '' : ' hidden') . '>' . esc_html__('Quitar imagen', 'flacso-uruguay') . '</button></span></div>';
     }
 
     private static function person_input(int $id): void {

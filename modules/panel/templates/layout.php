@@ -30,17 +30,21 @@ $sections = ['inicio' => [__('Inicio', 'flacso-uruguay'), ''], 'ofertas' => [__(
         <?php endforeach; ?>
     </ul></nav>
     <div class="cuenta">
-        <span class="quien"><?php echo esc_html(wp_get_current_user()->display_name); ?></span>
+        <p class="quien"><b><?php echo esc_html(wp_get_current_user()->display_name); ?></b><span><?php echo esc_html(FLACSO_Panel_Router::role_label(wp_get_current_user())); ?></span></p>
         <a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Ver sitio', 'flacso-uruguay'); ?></a>
-        <a href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>"><?php esc_html_e('Salir', 'flacso-uruguay'); ?></a>
+        <a class="boton" href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>"><?php esc_html_e('Cerrar sesión', 'flacso-uruguay'); ?></a>
     </div>
 </header>
 <main id="contenido" tabindex="-1">
 <?php include __DIR__ . '/' . $page['template'] . '.php'; ?>
 </main>
 <?php
-if ($page['template'] === 'formulario') {
-    wp_print_footer_scripts(); // Editor de texto; no se llama a wp_footer() para no cargar el tema.
+// Editor de texto y biblioteca de medios; no se llama a wp_footer() para no cargar el tema.
+if ($page['template'] === 'seminario') {
+    wp_print_media_templates();
+}
+if (in_array($page['template'], ['formulario', 'seminario'], true)) {
+    wp_print_footer_scripts();
 }
 ?>
 </body>
