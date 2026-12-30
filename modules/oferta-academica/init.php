@@ -59,6 +59,8 @@ add_action('init', static function (): void {
     Oferta_Taxonomies::init();
 }, 5);
 
+add_action('added_post_meta', [FLACSO_Oferta_Academica::class, 'sync_seminar_program'], 10, 3);
+add_action('updated_post_meta', [FLACSO_Oferta_Academica::class, 'sync_seminar_program'], 10, 3);
 FLACSO_Academic_Admin_UI::init();
 FLACSO_Academic_Workspace_Admin::init();
 FLACSO_Oferta_Admin_Fields::init();

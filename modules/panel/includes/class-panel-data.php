@@ -87,7 +87,7 @@ final class FLACSO_Panel_Data {
         return $names;
     }
 
-    /** @return array<int,array{nombre:string,color:string}> Ofertas que la persona puede editar, más la actual. */
+    /** @return array<int,array{nombre:string,programa:int,color:string}> Ofertas que la persona puede editar, más la actual. */
     public static function offers_with_color(int $current = 0): array {
         $names = self::names('ofertas');
         if ($current && !isset($names[$current])) {
@@ -95,8 +95,9 @@ final class FLACSO_Panel_Data {
         }
         $offers = [];
         foreach ($names as $id => $name) {
-            $color = strtolower((string) (FLACSO_Academic_Repository::to_array('ofertas', $id)['color_principal'] ?? ''));
-            $offers[$id] = ['nombre' => $name, 'color' => preg_match('/^#[0-9a-f]{6}$/D', $color) ? $color : ''];
+            $offer = FLACSO_Academic_Repository::to_array('ofertas', $id);
+            $color = strtolower((string) ($offer['color_principal'] ?? ''));
+            $offers[$id] = ['nombre' => $name, 'programa' => absint($offer['programa_academico_id'] ?? 0), 'color' => preg_match('/^#[0-9a-f]{6}$/D', $color) ? $color : ''];
         }
         return $offers;
     }

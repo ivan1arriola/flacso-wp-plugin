@@ -356,7 +356,7 @@
         });
     });
 
-    /* Color heredado del posgrado */
+    /* Color y programa heredados del posgrado */
     form.addEventListener('change', event => {
         if (event.target.dataset.field !== 'oferta_academica_id' || !event.target.closest('.bloque')) return;
         const option = event.target.selectedOptions[0];
@@ -366,6 +366,12 @@
         inherits.hidden = option.value === '0';
         inherits.querySelector('b').textContent = option.textContent;
         block.querySelector('[data-libre]').hidden = option.value !== '0';
+        const program = block.querySelector('[data-field="programa_academico_id"]');
+        const inherited = Number(option.dataset.programa) > 0;
+        if (inherited) program.value = option.dataset.programa;
+        program.disabled = inherited;
+        block.querySelector('[data-programa-heredado]').hidden = !inherited;
+        refreshState();
     });
 
     /* Imagen destacada */
