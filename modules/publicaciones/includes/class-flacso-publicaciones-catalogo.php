@@ -52,7 +52,12 @@ final class FLACSO_Publicaciones_Catalogo {
         $prefijo = FLACSO_Publicaciones_Campos::PREFIJO;
         $filtros = self::filtros();
         $metas = ['orden' => ['key' => $prefijo . 'orden', 'compare' => 'EXISTS', 'type' => 'NUMERIC']];
-        foreach (array_slice(array_filter(explode(' ', FLACSO_Publicaciones::normalizar($filtros['buscar'])), 'strlen'), 0, 8) as $palabra) {
+        $palabras = array_slice(array_filter(explode(' ', FLACSO_Publicaciones::normalizar($filtros['buscar'])), 'strlen'), 0, 8);
+        if ($filtros['buscar'] !== '' && !$palabras) {
+            // El índice solo tiene letras latinas y números: sin ellos no hay coincidencia posible.
+            $query->set('post__in', [0]);
+        }
+        foreach ($palabras as $palabra) {
             $metas[] = ['key' => $prefijo . 'indice', 'value' => $palabra, 'compare' => 'LIKE'];
         }
         if ($filtros['anio']) {

@@ -53,10 +53,10 @@ Las relaciones con programas y ofertas se cargan solo cuando la obra las declara
 3. Subir el PDF de la Antología.
 4. Simulacro, revisar el informe, aplicar. Quedan diez borradores.
 5. Revisar y publicar los borradores.
-6. Pasar a borrador las páginas 52 y 21946.
+6. Pasar a borrador la página 52. La 21946 queda publicada con `noindex`: su redirección depende de ella.
 7. Vaciar caché. Comprobar catálogo, fichas, direcciones viejas y sitemap.
 
-Vuelta atrás: pasar las fichas a borrador. Las entradas y la categoría vuelven a responder. Las páginas 52 y 21946 se republican.
+Vuelta atrás: pasar las fichas a borrador. Las entradas y la categoría vuelven a responder. La página 52 se republica.
 
 ## Fuera de esta entrega
 

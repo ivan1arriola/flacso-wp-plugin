@@ -115,7 +115,8 @@ foreach ([
     check([$estado, $mensaje], [guardar(100, $campos, 'publish'), aviso()], "$nombre: publicar");
     check(['draft', ''], [guardar(100, $campos), aviso()], "$nombre: un borrador se guarda sin avisos");
 }
-check('draft', guardar(100, [], 'future'), 'incompleta no se programa');
+check(['draft', 'draft'], [guardar(100, [], 'future'), guardar(100, [], 'private')], 'incompleta no se programa ni se publica en privado');
+guardar(100, ['subtitulo' => 'C:\\dir "x"']); check('C:\\dir "x"', m('subtitulo'), 'las barras y comillas se conservan');
 $posts[100]->post_title = ' <b></b> '; check('draft', guardar(100, $ana, 'publish'), 'sin título no se publica'); check(true, str_contains(aviso(), 'el título'), 'el aviso nombra el título');
 $posts[100]->post_title = 'El arte del buen pensar';
 guardar(100, $ana + $pdf + ['isbn' => '978-1', 'anio_publicacion' => '1500'], 'publish');
@@ -193,11 +194,17 @@ check([['tipo_publicacion', 'libro'], ['area_publicacion', 'genero']], array_map
 $q = $consulta(['buscar' => ['x'], 'tipo' => ['a' => 'b'], 'anio' => 'abc', 'programa' => "1' OR 1"]);
 check([['orden', 0], [], 1], [array_keys($q['meta_query']), $q['tax_query'], $q['meta_query'][0]['value']], 'filtros mal formados se ignoran o quedan en número');
 check(9, count($consulta(['buscar' => str_repeat('palabra ', 40)])['meta_query']), 'como mucho ocho palabras');
+check([0], $consulta(['buscar' => '中文'])['post__in'] ?? null, 'una búsqueda sin letras latinas no devuelve todo');
+check(null, $consulta([])['post__in'] ?? null, 'sin búsqueda no se limita');
 check([[], [], []], [$consulta([], false), $consulta([], true, 'seminario'), (function () use ($consulta) { $GLOBALS['vista'] = ['admin' => true]; $r = $consulta([]); $GLOBALS['vista'] = []; return $r; })()], 'no toca otras consultas ni el administrador');
 $wpdb = new class { public $postmeta = 'pm'; public $posts = 'p'; public function prepare($s, ...$a) { return $a[0]; } public function get_col($clave) { $r = []; foreach ($GLOBALS['posts'] as $p) { if ($p->post_type === 'publicacion' && $p->post_status === 'publish') { $r = array_merge($r, get_post_meta($p->ID, $clave)); } } return array_unique($r); } };
 check(['tipo' => ['libro' => 'Libro'], 'area' => ['educacion' => 'Educación', 'genero' => 'Género'], 'anio' => [], 'programa' => []], $K::opciones(), 'sin publicadas no hay años ni programas');
 $posts[100]->post_status = 'publish';
 check([[2026 => '2026'], [10 => 'Género y Cultura']], [$K::opciones()['anio'], $K::opciones()['programa']], 'solo programas publicados');
+nuevo(190, 'publicacion', 'Vieja'); nuevo(191, 'publicacion', 'Futura');
+update_post_meta(190, P . 'orden', 2019); update_post_meta(191, P . 'orden', 2030);
+check([2030, 2026, 2019], array_keys($K::opciones()['anio']), 'los años van del más reciente al más viejo');
+unset($posts[190], $posts[191], $meta[190], $meta[191]);
 
 // Firma.
 $firma = function (array $filas, bool $enlaces = false) { guardar(100, ['participantes' => $filas]); return FLACSO_Publicaciones_Catalogo::firma(100, $enlaces); };

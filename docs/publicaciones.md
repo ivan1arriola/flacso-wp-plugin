@@ -59,13 +59,15 @@ Cada paso necesita autorización.
    ```
 
 5. Resolver los pendientes del informe y publicar los borradores.
-6. Pasar a borrador las páginas 52 (`/publicaciones/`, vacía) y 21946 (`/libros/`).
+6. En Rank Math, borrar la redirección de `/explotacion-sexual-hacia-ninas-ninos-y-adolescentes/` a `/libros/explotacion-sexual-hacia-ninas-ninos-y-adolescentes/`: al 30/12/2026 forma un bucle y esa entrada no se puede abrir.
+   Pasar a borrador la página 52 (`/publicaciones/`, vacía). La página 21946 (`/libros/`) queda publicada, con `noindex` en Rank Math: la redirección al catálogo depende de ella. En borrador, WordPress podría llevar `/libros/` a `/libros-de-actas-congreso-flacso/`.
 7. Vaciar la caché. Comprobar el catálogo, una ficha, una entrada vieja, `/categoria/publicaciones/libros/`, `/libros/` y el sitemap.
 
 ## Vuelta atrás
 
 - Una obra: pasar su ficha a borrador. Su entrada vuelve a verse.
-- Todo: pasar las fichas a borrador, republicar las páginas 52 y 21946 y vaciar la caché. La categoría y las entradas vuelven a responder solas.
-- El código: reinstalar la versión anterior del plugin y del tema. Las fichas quedan guardadas en la base, sin mostrarse.
+- Todo: pasar las fichas a borrador, republicar la página 52, quitar el `noindex` de la 21946 y vaciar la caché. La categoría y las entradas vuelven a responder solas.
+- El código: reinstalar la versión anterior del plugin y del tema. Las fichas quedan guardadas en la base, sin mostrarse. Después, guardar Ajustes > Enlaces permanentes; hacerlo también si más tarde se reinstala la versión nueva.
+- Migración interrumpida: borrar definitivamente (no a la papelera) el borrador a medio crear y repetir. El script lo detecta como posible duplicado y no lo completa.
 
 Los 301 pueden quedar guardados en el navegador de quien ya los siguió.
