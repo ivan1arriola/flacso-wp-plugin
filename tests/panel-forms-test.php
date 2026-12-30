@@ -179,4 +179,18 @@ panel_assert(preg_match('/data-field="programa_academico_id"[^>]* disabled/', $f
 FLACSO_Academic_Repository::save('ofertas', ['seminarios' => array_merge(get_post_meta(1, 'seminarios'), [['seminario_id' => 5]])], 1);
 panel_assert($program(5) === 70 && $offer(5) === 1, 'al sumarlo desde la oferta también toma su programa');
 
+// Contacto público: el propio o, si falta, el del posgrado publicado. Nunca el correo interno.
+$GLOBALS['meta'][1]['correo'] = 'posgrado@example.org';
+$GLOBALS['meta'][5]['correo_seminario'] = ['interno@example.org'];
+panel_assert(FLACSO_Seminario::contact_email(5) === 'posgrado@example.org', 'sin contacto propio usa el del posgrado');
+panel_assert(FLACSO_Panel_Data::seminar(5)['correo'] === '' && get_post_meta(5, 'correo') === '', 'el editor no muestra ni guarda como propio el heredado');
+$GLOBALS['posts'][1]->post_status = 'draft';
+panel_assert(FLACSO_Seminario::contact_email(5) === '', 'un posgrado en borrador no publica su contacto');
+$GLOBALS['posts'][1]->post_status = 'publish';
+$GLOBALS['meta'][5]['correo'] = 'propio@example.org';
+panel_assert(FLACSO_Seminario::contact_email(5) === 'propio@example.org', 'el contacto propio tiene prioridad');
+unset($GLOBALS['meta'][5]['correo']);
+FLACSO_Academic_Repository::save('seminarios', ['oferta_academica_id' => '0'], 5);
+panel_assert(FLACSO_Seminario::contact_email(5) === '', 'un seminario libre sin contacto no publica el interno');
+
 echo "OK panel forms: paridad con la API, personas, tablas y altas\n";

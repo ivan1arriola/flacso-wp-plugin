@@ -68,6 +68,7 @@ function add_test_post(int $id, string $type, string $title, array $meta = [], s
 }
 function get_post($id) { return $GLOBALS['posts'][$id] ?? null; }
 function get_post_type($id) { return $GLOBALS['posts'][$id]->post_type ?? false; }
+function get_post_status($id) { return $GLOBALS['posts'][$id]->post_status ?? false; }
 function get_the_title($id) { return $GLOBALS['posts'][$id]->post_title ?? ''; }
 function get_permalink($id) { return "https://flacso.test/?p={$id}"; }
 function get_edit_post_link($id, $context = '') { return "https://flacso.test/wp-admin/post.php?post={$id}&action=edit"; }

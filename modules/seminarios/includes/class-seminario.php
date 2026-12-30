@@ -15,6 +15,13 @@ final class FLACSO_Seminario {
         return FLACSO_Notification_Emails::from_meta($post_id, 'correo_seminario');
     }
 
+    /** Contacto público: el propio o, si no tiene, el del posgrado publicado que integra. */
+    public static function contact_email(int $post_id): string {
+        $email = (string) get_post_meta($post_id, 'correo', true);
+        $offer_id = $email === '' ? FLACSO_Oferta_Academica::offer_of_seminar($post_id) : 0;
+        return $offer_id && get_post_status($offer_id) === 'publish' ? (string) get_post_meta($offer_id, 'correo', true) : $email;
+    }
+
     public static function register_meta(): void {
         $definitions = [
             self::META_PROGRAM_ID => ['type' => 'integer', 'sanitize_callback' => 'absint'],

@@ -71,6 +71,7 @@ final class FLACSO_Academic_Catalog {
             return [];
         }
 
+        $seminar['correo'] = FLACSO_Seminario::contact_email($seminar_id);
         $editions = FLACSO_Academic_Repository::list('ediciones', ['parent_id' => $seminar_id, 'per_page' => 200]);
         $seminar['ediciones'] = $editions;
         // Nunca rescatar ediciones canceladas, finalizadas o sin vigencia.
@@ -172,7 +173,7 @@ final class FLACSO_Academic_Catalog {
                     'titulo'          => (string) ($seminar['nombre'] ?? ''),
                     'slug'            => (string) ($seminar['slug'] ?? ''),
                     'url_informacion' => function_exists('get_permalink') ? (string) get_permalink($seminar_id) : '',
-                    'correo'          => (string) ($seminar['correo'] ?? ''),
+                    'correo'          => FLACSO_Seminario::contact_email($seminar_id),
                 ],
                 'edicion' => [
                     'id'                  => $edition_id,

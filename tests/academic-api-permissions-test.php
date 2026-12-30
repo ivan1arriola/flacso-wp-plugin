@@ -34,6 +34,9 @@ class FLACSO_Academic_Repository {
 class FLACSO_Oferta_Academica {
     public static function offer_of_seminar(int $id): int { return $id === 5 ? 100 : 0; }
 }
+class FLACSO_Seminario {
+    public static function contact_email(int $id): string { return "contacto-{$id}@x"; }
+}
 class FLACSO_Academic_Assistant {
     public static function can_manage_academic_post(int $id): bool { return $id === 100; }
 }
@@ -167,6 +170,17 @@ permissions_assert(!isset($public['correo_oferta']) && $public['correo'] === 'pu
 permissions_assert(!array_filter($list(new WP_REST_Request([]))->data, static fn($item) => isset($item['correo_oferta'])), 'el listado público no trae correo_oferta');
 $GLOBALS['caps'] = ['edit_post:9' => true];
 permissions_assert($get(new WP_REST_Request(['id' => 9]))['correo_oferta'] === ['interno@x'], 'quien edita la oferta ve el correo interno');
+
+// Seminario: el público recibe el contacto (propio o del posgrado) y nunca el correo interno.
+$private = new ReflectionMethod('FLACSO_Academic_API', 'without_private_fields');
+foreach ([[], ['interno@x']] as $internal) {
+    $GLOBALS['caps'] = [];
+    $shown = $private->invoke(null, ['id' => 5, 'oferta_academica_id' => 100, 'correo' => '', 'correo_seminario' => $internal]);
+    permissions_assert($shown === ['id' => 5, 'oferta_academica_id' => 100, 'correo' => 'contacto-5@x'], 'el seminario público trae el contacto y no el correo interno');
+    $GLOBALS['caps'] = ['edit_post:5' => true];
+    $shown = $private->invoke(null, ['id' => 5, 'correo' => '', 'correo_seminario' => $internal]);
+    permissions_assert($shown === ['id' => 5, 'correo' => '', 'correo_seminario' => $internal], 'quien lo edita ve lo guardado, sin heredar');
+}
 
 // Equipos de la cohorte: el correo de cada integrante solo lo ve quien edita la cohorte.
 $team = ['nombre' => 'Docentes', 'docentes' => [['id' => 3, 'rol' => 'Docencia', 'correo' => 'interno@x'], ['id' => 4, 'rol' => '']]];
