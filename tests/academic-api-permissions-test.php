@@ -157,4 +157,16 @@ permissions_assert(!array_filter($list(new WP_REST_Request([]))->data, static fn
 $GLOBALS['caps'] = ['edit_post:9' => true];
 permissions_assert($get(new WP_REST_Request(['id' => 9]))['correo_oferta'] === ['interno@x'], 'quien edita la oferta ve el correo interno');
 
+// Equipos de la cohorte: el correo de cada integrante solo lo ve quien edita la cohorte.
+$team = ['nombre' => 'Docentes', 'docentes' => [['id' => 3, 'rol' => 'Docencia', 'correo' => 'interno@x'], ['id' => 4, 'rol' => '']]];
+$private = new ReflectionMethod('FLACSO_Academic_API', 'without_private_fields');
+$GLOBALS['caps'] = [];
+$shown = $private->invoke(null, ['id' => 5, 'oferta_academica_id' => 100, 'equipos' => [$team]]);
+permissions_assert($shown === ['id' => 5, 'oferta_academica_id' => 100, 'equipos' => [['nombre' => 'Docentes', 'docentes' => [['id' => 3, 'rol' => 'Docencia'], ['id' => 4, 'rol' => '']]]]], 'el público ve integrantes y roles, sin correos');
+permissions_assert($private->invoke(null, ['id' => 5, 'oferta_academica_id' => 100, 'equipos' => '']) === ['id' => 5, 'oferta_academica_id' => 100, 'equipos' => ''], 'una cohorte sin equipos no falla');
+$GLOBALS['caps'] = ['edit_post:5' => true];
+permissions_assert($private->invoke(null, ['id' => 5, 'oferta_academica_id' => 100, 'equipos' => [$team]])['equipos'] === [$team], 'quien edita la cohorte ve los correos');
+$GLOBALS['caps'] = [];
+permissions_assert($private->invoke(null, ['id' => 6, 'equipos' => [$team]])['equipos'] === [$team], 'la respuesta de las ofertas no cambia');
+
 echo "OK academic API permissions: editar y borrar por registro\n";

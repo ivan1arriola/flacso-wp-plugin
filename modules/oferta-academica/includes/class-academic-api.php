@@ -146,6 +146,16 @@ final class FLACSO_Academic_API {
         if (isset($item['correo_oferta']) && !current_user_can('edit_post', $item['id'])) {
             unset($item['correo_oferta']);
         }
+        // Equipos de una cohorte: el correo por integrante es de uso interno.
+        if (isset($item['oferta_academica_id']) && is_array($item['equipos'] ?? null) && !current_user_can('edit_post', $item['id'])) {
+            foreach ($item['equipos'] as &$team) {
+                foreach ($team['docentes'] as &$member) {
+                    unset($member['correo']);
+                }
+                unset($member);
+            }
+            unset($team);
+        }
         return $item;
     }
 

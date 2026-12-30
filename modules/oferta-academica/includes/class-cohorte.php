@@ -47,6 +47,7 @@ final class FLACSO_Cohorte {
             // Información extra (promociones, becas) de la cohorte; la carta la muestra justo después de la sección 01.
             'carta_info_extra_html'  => ['type' => 'string', 'sanitize_callback' => 'wp_kses_post'],
             'carta_info_extra_hasta' => ['type' => 'string', 'sanitize_callback' => [self::class, 'sanitize_date']],
+            'equipos' => ['type' => 'array', 'sanitize_callback' => [FLACSO_Oferta_Academica::class, 'sanitize_teams']],
         ];
         foreach ($definitions as $key => $definition) {
             register_post_meta(self::POST_TYPE, $key, array_merge([
