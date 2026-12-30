@@ -105,9 +105,16 @@ panel_assert(!str_contains($form, '—'), 'seminarios: sin raya en los textos');
 
 $saved = FLACSO_Academic_Repository::save('seminarios', ['creditos' => '5'], 5);
 panel_assert(!is_wp_error($saved) && (float) $saved['creditos'] === 5.0 && $saved['presentacion'] === '<p>Hola</p>' && $saved['objetivos_especificos'] === ['Uno', 'Dos <em>x</em>'] && $saved['imagen_id'] === 71 && $saved['nombre'] === 'Seminario "A" & <b>', 'guardar un dato no toca los demás');
+$seminar_sections = FLACSO_Panel_Forms::sections('seminarios');
+panel_assert(array_keys(end($seminar_sections)['campos']) === ['imagen_id', 'etiqueta_encabezado'] && key($seminar_sections) === 'Encabezado de la página', 'la etiqueta va al final, con la imagen, y no junto al nombre');
+panel_assert(end($seminar_sections)['campos']['etiqueta_encabezado']['label'] === 'Etiqueta sobre el nombre', 'la etiqueta no se presenta como otro nombre');
+
 $saved = FLACSO_Academic_Repository::save('seminarios', ['forma_aprobacion' => $record['forma_aprobacion'], 'acredita_maestria' => true, 'acredita_doctorado' => false, 'correo_seminario' => [], 'composicion_academica' => [['titulo' => 'U', 'contenido' => '']], 'imagen_id' => '0'], 5);
 panel_assert(!is_wp_error($saved) && $saved['correo_seminario'] === [] && $saved['imagen_id'] === 0, 'acepta los formatos que envía el formulario: ' . ($saved->message ?? ''));
 panel_assert(FLACSO_Panel_Data::seminar(5)['heredados'] === [], 'una vez guardado deja de ser un texto anterior');
+$tagged = FLACSO_Academic_Repository::save('seminarios', ['etiqueta_encabezado' => 'Seminario de posgrado'], (int) $saved['id']);
+panel_assert(!is_wp_error($tagged) && $tagged['etiqueta_encabezado'] === 'Seminario de posgrado' && !array_key_exists('denominacion', $tagged), 'la etiqueta se guarda y se lee con su nombre nuevo');
+panel_assert(FLACSO_Academic_Repository::ignored_fields('seminarios', ['denominacion' => 'x']) === ['denominacion'], 'la API avisa que ignora el nombre viejo');
 foreach (['nombre' => ['', 'required_name'], 'programa_academico_id' => ['0', 'invalid_parent'], 'correo_seminario' => [['malo'], 'invalid_seminar_email']] as $field => [$value, $code]) {
     panel_assert((FLACSO_Academic_Repository::save('seminarios', [$field => $value], 5)->code ?? '') === $code, "{$field}: la API responde {$code}");
 }
@@ -118,7 +125,7 @@ $GLOBALS['meta'][1]['colores_presentacion'] = ['principal' => 'red;}'];
 $offer = static fn(int $id): int => FLACSO_Panel_Data::record('seminarios', $id)['oferta_academica_id'];
 panel_assert($offer(5) === 2, 'lee el posgrado desde la lista de la oferta');
 $form = $html('seminarios', FLACSO_Panel_Data::seminar(5));
-panel_assert(preg_match('/<option value="2" data-color="#6b1fad" selected/', $form) === 1 && str_contains($form, 'Hereda el color de <b>Diploma de prueba</b>'), 'muestra el posgrado elegido y su color');
+panel_assert(preg_match('/<option value="2" data-color="#6b1fad" data-programa="0" selected/', $form) === 1 && str_contains($form, 'Hereda el color de <b>Diploma de prueba</b>'), 'muestra el posgrado elegido y su color');
 panel_assert(!str_contains($form, 'red;}') && !str_contains($form, 'Seminario de prueba</option>'), 'un color inválido no llega a la página y otro seminario no es opción');
 $saved = FLACSO_Academic_Repository::save('seminarios', ['oferta_academica_id' => '1'], 5);
 panel_assert(!is_wp_error($saved) && $saved['oferta_academica_id'] === 1 && array_column(get_post_meta(2, 'seminarios'), 'seminario_id') === [4], 'pasar a otro posgrado lo saca del anterior y no toca a los demás');
@@ -139,5 +146,37 @@ $GLOBALS['denied'] = [2];
 $form = $html('seminarios', FLACSO_Panel_Data::seminar(5));
 panel_assert(preg_match('/data-field="oferta_academica_id"[^>]* disabled/', $form) === 1 && str_contains($form, 'Diploma de prueba'), 'quien no edita el posgrado lo ve pero no lo cambia');
 $GLOBALS['denied'] = [];
+
+// Programa académico: el seminario lleva siempre el de su posgrado, se guarde por donde se guarde.
+add_test_post(72, 'programa-academico', 'Otro programa');
+$program = static fn(int $id): int => (int) get_post_meta($id, 'programa_academico_id');
+$GLOBALS['meta'][1]['programa_academico_id'] = 72;
+panel_assert($program(5) === 70 && $offer(5) === 2, 'un posgrado sin programa no cambia el del seminario');
+$saved = FLACSO_Academic_Repository::save('seminarios', ['oferta_academica_id' => '1'], 5);
+panel_assert(!is_wp_error($saved) && $saved['programa_academico_id'] === 72, 'al elegir posgrado toma su programa');
+$result = FLACSO_Academic_Repository::save('seminarios', ['programa_academico_id' => '70', 'creditos' => '9'], 5);
+panel_assert(is_wp_error($result) && $result->code === 'program_mismatch' && $result->data['field'] === 'programa_academico_id' && $program(5) === 72 && (float) get_post_meta(5, 'creditos') === 2.0, 'la API rechaza un programa cruzado y no guarda nada');
+$result = FLACSO_Academic_Repository::save('seminarios', ['programa_academico_id' => '70', 'oferta_academica_id' => '1'], 5);
+panel_assert(is_wp_error($result) && $offer(5) === 1, 'tampoco lo acepta junto con el posgrado');
+panel_assert(!is_wp_error(FLACSO_Academic_Repository::save('seminarios', ['programa_academico_id' => '72', 'oferta_academica_id' => '1'], 5)), 'acepta el mismo programa del posgrado');
+update_post_meta(5, 'programa_academico_id', 70);
+panel_assert($program(5) === 72, 'un guardado que no pasa por la API tampoco lo cruza');
+update_post_meta(1, 'programa_academico_id', 70);
+panel_assert($program(5) === 70, 'si el posgrado cambia de programa, lo siguen sus seminarios');
+$form = $html('seminarios', FLACSO_Panel_Data::seminar(5));
+panel_assert(preg_match('/data-field="programa_academico_id"[^>]* disabled/', $form) === 1 && preg_match('/data-programa-heredado>/', $form) === 1 && str_contains($form, 'value="1" data-color="" data-programa="70"'), 'el editor lo muestra fijo y explica por qué');
+$created = FLACSO_Academic_Repository::save('seminarios', ['nombre' => 'Nuevo', 'oferta_academica_id' => '1']);
+panel_assert(!is_wp_error($created) && $created['programa_academico_id'] === 70 && $created['oferta_academica_id'] === 1, 'un alta con posgrado no necesita repetir el programa');
+$GLOBALS['meta'][2]['programa_academico_id'] = 72;
+$result = FLACSO_Academic_Repository::save('ofertas', ['seminarios' => [['seminario_id' => 5]]], 2);
+panel_assert(is_wp_error($result) && $result->code === 'seminar_has_offer' && $offer(5) === 1, 'una oferta no puede sumar un seminario de otro posgrado');
+panel_assert(!is_wp_error(FLACSO_Academic_Repository::save('ofertas', ['seminarios' => get_post_meta(1, 'seminarios')], 1)), 'una oferta puede volver a guardar los suyos');
+FLACSO_Academic_Repository::save('seminarios', ['oferta_academica_id' => '0'], 5);
+$saved = FLACSO_Academic_Repository::save('seminarios', ['programa_academico_id' => '72'], 5);
+panel_assert(!is_wp_error($saved) && $program(5) === 72, 'un seminario libre elige su programa');
+$form = $html('seminarios', FLACSO_Panel_Data::seminar(5));
+panel_assert(preg_match('/data-field="programa_academico_id"[^>]* disabled/', $form) === 0 && str_contains($form, 'data-programa-heredado hidden'), 'y el editor lo deja elegir');
+FLACSO_Academic_Repository::save('ofertas', ['seminarios' => array_merge(get_post_meta(1, 'seminarios'), [['seminario_id' => 5]])], 1);
+panel_assert($program(5) === 70 && $offer(5) === 1, 'al sumarlo desde la oferta también toma su programa');
 
 echo "OK panel forms: paridad con la API, personas, tablas y altas\n";

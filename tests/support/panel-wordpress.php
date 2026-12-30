@@ -87,6 +87,7 @@ function update_post_meta($id, $key, $value) {
     } elseif (get_post_type($id) === 'edicion') {
         FLACSO_Edicion::on_meta_change(0, $id, $key, $value);
     }
+    FLACSO_Oferta_Academica::sync_seminar_program(0, $id, $key);
 }
 function wp_update_post($data, $wp_error = false) {
     $GLOBALS['posts'][$data['ID']] = (object) array_merge((array) $GLOBALS['posts'][$data['ID']], $data, ['post_modified_gmt' => gmdate('Y-m-d H:i:s')]);

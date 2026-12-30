@@ -27,9 +27,8 @@ final class FLACSO_Panel_Forms {
             return [
                 __('Datos generales', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'nombre' => ['label' => __('Nombre', 'flacso-uruguay'), 'type' => 'text', 'full' => true, 'attrs' => ['required' => true]],
-                    'denominacion' => ['label' => __('Denominación', 'flacso-uruguay'), 'type' => 'text', 'full' => true, 'help' => __('Se muestra sobre el título, por ejemplo «Seminario de posgrado sobre Subjetividad y Trabajo». Si queda vacía, la página dice «Seminario».', 'flacso-uruguay')],
                     'oferta_academica_id' => ['label' => __('Pertenece a', 'flacso-uruguay'), 'type' => 'offer', 'full' => true],
-                    'programa_academico_id' => ['label' => __('Programa académico', 'flacso-uruguay'), 'type' => 'parent', 'of' => 'programas-academicos'],
+                    'programa_academico_id' => ['label' => __('Programa académico', 'flacso-uruguay'), 'type' => 'program'],
                     'estado_publicacion' => $status,
                     'correo' => ['label' => __('Correo de contacto', 'flacso-uruguay'), 'type' => 'email'],
                     'correo_seminario' => ['label' => __('Correos que reciben las preinscripciones', 'flacso-uruguay'), 'type' => 'emails', 'help' => __('Uno por línea. Es independiente del correo de contacto.', 'flacso-uruguay')],
@@ -38,7 +37,6 @@ final class FLACSO_Panel_Forms {
                     'carga_horaria_descripcion' => ['label' => __('Descripción de la carga horaria', 'flacso-uruguay'), 'type' => 'text', 'full' => true],
                     'acredita_maestria' => ['label' => __('Acredita para Maestría', 'flacso-uruguay'), 'type' => 'checkbox'],
                     'acredita_doctorado' => ['label' => __('Acredita para Doctorado', 'flacso-uruguay'), 'type' => 'checkbox'],
-                    'imagen_id' => ['label' => __('Imagen destacada', 'flacso-uruguay'), 'type' => 'image', 'full' => true],
                 ]],
                 __('Presentación y objetivos', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'presentacion' => ['label' => __('Presentación del seminario', 'flacso-uruguay'), 'type' => 'editor', 'full' => true],
@@ -48,6 +46,10 @@ final class FLACSO_Panel_Forms {
                 __('Composición académica y aprobación', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'composicion_academica' => ['label' => __('Unidades o secciones académicas', 'flacso-uruguay'), 'type' => 'parts', 'full' => true],
                     'forma_aprobacion' => ['label' => __('Forma de aprobación', 'flacso-uruguay'), 'type' => 'editor', 'full' => true],
+                ]],
+                __('Encabezado de la página', 'flacso-uruguay') => ['ayuda' => __('Lo que acompaña al nombre arriba de la página del seminario.', 'flacso-uruguay'), 'campos' => [
+                    'imagen_id' => ['label' => __('Imagen destacada', 'flacso-uruguay'), 'type' => 'image', 'full' => true],
+                    'etiqueta_encabezado' => ['label' => __('Etiqueta sobre el nombre', 'flacso-uruguay'), 'type' => 'text', 'full' => true, 'help' => __('Opcional. Es el texto corto con fondo amarillo; si queda vacío, dice «Seminario». No cambia el nombre.', 'flacso-uruguay')],
                 ]],
             ];
         }
@@ -201,6 +203,12 @@ final class FLACSO_Panel_Forms {
                 }
                 echo "<select {$common}>" . self::options($names, (string) $value) . '</select>';
                 break;
+            case 'program':
+                $names = FLACSO_Panel_Data::names('programas-academicos');
+                $inherited = !empty($record['id']) && FLACSO_Oferta_Academica::program_of_offer((int) $record['id']);
+                echo "<select {$common}" . ($inherited ? ' disabled' : '') . '>' . self::options(isset($names[$value]) ? $names : [$value => __('Sin asignar', 'flacso-uruguay')] + $names, (string) $value) . '</select>';
+                echo '<small data-programa-heredado' . ($inherited ? '' : ' hidden') . '>' . esc_html__('Es el programa del posgrado. Para usar otro, cambiá «Pertenece a».', 'flacso-uruguay') . '</small>';
+                break;
             case 'offer':
                 self::offer_control((int) $value, $common);
                 break;
@@ -321,7 +329,7 @@ final class FLACSO_Panel_Forms {
         $locked = $current && !current_user_can('edit_post', $current);
         echo '<select ' . $common . ($locked ? ' disabled' : '') . '><option value="0"' . selected($current, 0, false) . '>' . esc_html__('Seminario libre (no integra un posgrado)', 'flacso-uruguay') . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Atributos escapados en render_field().
         foreach ($offers as $id => $offer) {
-            printf('<option value="%d" data-color="%s"%s>%s</option>', (int) $id, esc_attr($offer['color']), selected($id, $current, false), esc_html($offer['nombre'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() devuelve un atributo fijo.
+            printf('<option value="%d" data-color="%s" data-programa="%d"%s>%s</option>', (int) $id, esc_attr($offer['color']), (int) $offer['programa'], selected($id, $current, false), esc_html($offer['nombre'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() devuelve un atributo fijo.
         }
         echo '</select><p class="herencia" data-herencia' . ($current ? '' : ' hidden') . '>' . esc_html__('Hereda el color de', 'flacso-uruguay') . ' <b>' . esc_html($offers[$current]['nombre'] ?? '') . '</b></p>';
         echo '<p class="herencia" data-libre' . ($current ? ' hidden' : '') . '>' . esc_html__('Usa el azul institucional', 'flacso-uruguay') . '</p>';

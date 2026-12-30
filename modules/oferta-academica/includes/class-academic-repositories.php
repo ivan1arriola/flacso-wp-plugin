@@ -44,7 +44,7 @@ final class FLACSO_Academic_Repository {
                     'programa_academico_id', 'oferta_academica_id', 'correo', 'correo_seminario', 'presentacion', 'objetivo_general',
                     'objetivos_especificos', 'composicion_academica', 'forma_aprobacion',
                     'carga_horaria', 'carga_horaria_descripcion', 'creditos',
-                    'acredita_maestria', 'acredita_doctorado', 'denominacion',
+                    'acredita_maestria', 'acredita_doctorado', 'etiqueta_encabezado',
                 ],
             ],
             'ediciones' => [
@@ -174,6 +174,9 @@ final class FLACSO_Academic_Repository {
         }
         if ($id && get_post_type($id) !== $definition['post_type']) {
             return new WP_Error('not_found', __('Registro no encontrado.', 'flacso-uruguay'), ['status' => 404]);
+        }
+        if ($entity === 'seminarios' && !$id && !array_key_exists('programa_academico_id', $payload) && !empty($payload['oferta_academica_id'])) {
+            $payload['programa_academico_id'] = absint(get_post_meta(absint($payload['oferta_academica_id']), FLACSO_Oferta_Academica::META_PROGRAM_ID, true));
         }
         $validation = self::validate_payload($entity, $payload, $id);
         if (is_wp_error($validation)) {
@@ -384,6 +387,25 @@ final class FLACSO_Academic_Repository {
             $parent_id = array_key_exists($key, $payload) ? absint($payload[$key]) : absint($id ? get_post_meta($id, $key, true) : 0);
             if ($parent_id < 1 || get_post_type($parent_id) !== $type) {
                 return new WP_Error('invalid_parent', sprintf(__('El campo %s debe referir a un registro válido.', 'flacso-uruguay'), $key), ['status' => 400]);
+            }
+        }
+        if ($entity === 'seminarios' && array_key_exists('programa_academico_id', $payload)) {
+            $offer_id = array_key_exists('oferta_academica_id', $payload) ? absint($payload['oferta_academica_id']) : ($id ? FLACSO_Oferta_Academica::offer_of_seminar($id) : 0);
+            $program_id = $offer_id ? absint(get_post_meta($offer_id, FLACSO_Oferta_Academica::META_PROGRAM_ID, true)) : 0;
+            if ($program_id && $program_id !== absint($payload['programa_academico_id'])) {
+                /* translators: 1: programa académico, 2: posgrado. */
+                $message = sprintf(__('El programa académico debe ser «%1$s», el mismo de «%2$s».', 'flacso-uruguay'), get_the_title($program_id), get_the_title($offer_id));
+                return new WP_Error('program_mismatch', $message, ['status' => 400, 'field' => 'programa_academico_id']);
+            }
+        }
+        if ($entity === 'ofertas' && is_array($payload['seminarios'] ?? null)) {
+            foreach (array_column(FLACSO_Oferta_Academica::sanitize_seminars($payload['seminarios']), 'seminario_id') as $seminar_id) {
+                $offer_id = FLACSO_Oferta_Academica::offer_of_seminar($seminar_id);
+                if ($offer_id && $offer_id !== $id) {
+                    /* translators: 1: seminario, 2: posgrado. */
+                    $message = sprintf(__('«%1$s» ya pertenece a «%2$s». Un seminario integra un solo posgrado.', 'flacso-uruguay'), get_the_title($seminar_id), get_the_title($offer_id));
+                    return new WP_Error('seminar_has_offer', $message, ['status' => 409, 'field' => 'seminarios']);
+                }
             }
         }
         // Correos propios (lista), opcionales e independientes del correo de contacto.
