@@ -1,0 +1,149 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/** Lecturas del panel sobre el repositorio académico. */
+final class FLACSO_Panel_Data {
+    /** Entidad con fechas => entidad a la que pertenece. */
+    public const PARENTS = ['cohortes' => 'ofertas', 'ediciones' => 'seminarios'];
+
+    /** Todos los registros: el repositorio entrega como máximo 200 por página. */
+    private static function all(string $entity, int $parent_id = 0): array {
+        $items = [];
+        $page = 1;
+        do {
+            $result = FLACSO_Academic_Repository::list_paged($entity, ['per_page' => 200, 'page' => $page, 'parent_id' => $parent_id]);
+            $items = array_merge($items, $result['items']);
+        } while ($page++ < $result['pages']);
+        return $items;
+    }
+
+    /** null si no existe, es de otro tipo o está en la papelera. */
+    public static function record(string $entity, int $id): ?array {
+        $record = $id > 0 ? FLACSO_Academic_Repository::to_array($entity, $id) : [];
+        return $record && in_array($record['estado_publicacion'], FLACSO_Academic_Repository::POST_STATUSES, true) ? $record : null;
+    }
+
+    /** Cohortes de una oferta o ediciones de un seminario, la más reciente primero. */
+    public static function children(string $entity, int $parent_id): array {
+        return $parent_id > 0 ? self::newest_first(self::all($entity, $parent_id)) : [];
+    }
+
+    /** Ofertas o seminarios por nombre, cada uno con `ultima`, su cohorte o edición más reciente, y si tiene alguna `abierta`. */
+    public static function parents(string $entity): array {
+        $child = (string) array_search($entity, self::PARENTS, true);
+        $key = FLACSO_Academic_Repository::parent_key($child);
+        $latest = [];
+        $open = [];
+        foreach (self::newest_first(self::all($child)) as $item) {
+            $latest[(int) $item[$key]] ??= $item;
+            $open[(int) $item[$key]] = !empty($open[(int) $item[$key]]) || $item['preinscripcion']['abierta'];
+        }
+        $parents = array_map(static fn(array $parent): array => $parent + ['ultima' => $latest[$parent['id']] ?? null, 'abierta' => $open[$parent['id']] ?? false], self::all($entity));
+        usort($parents, static fn(array $a, array $b): int => self::compare_names($a['nombre'], $b['nombre']));
+        return $parents;
+    }
+
+    /** @return array<int,string> Nombre por id, en orden alfabético. */
+    public static function names(string $entity): array {
+        $names = array_column(self::all($entity), 'nombre', 'id');
+        uasort($names, [self::class, 'compare_names']);
+        return $names;
+    }
+
+    private static function compare_names(string $a, string $b): int {
+        return strcasecmp(remove_accents($a), remove_accents($b));
+    }
+
+    /** @return array{proximos:array,abiertas:array<string,int>,incompletos:array} */
+    public static function home(): array {
+        $today = current_time('Y-m-d');
+        $home = ['proximos' => [], 'abiertas' => [], 'incompletos' => []];
+        foreach (self::PARENTS as $entity => $parent_entity) {
+            $names = self::names($parent_entity);
+            $key = FLACSO_Academic_Repository::parent_key($entity);
+            $open = [];
+            foreach (self::all($entity) as $item) {
+                $parent_id = (int) $item[$key];
+                $item += ['entidad' => $entity, 'padre' => $names[$parent_id] ?? ''];
+                if ($item['preinscripcion']['abierta']) {
+                    $open[$parent_id] = true;
+                }
+                $start = (string) $item['fecha_inicio'];
+                if (in_array($item['estado'], ['finalizada', 'cancelada'], true) || ($start !== '' && $start < $today)) {
+                    continue;
+                }
+                if ($start !== '') {
+                    $home['proximos'][] = $item;
+                }
+                $item['faltan'] = self::missing($entity, $item);
+                if ($item['faltan']) {
+                    $home['incompletos'][] = $item;
+                }
+            }
+            $home['abiertas'][$parent_entity] = count($open);
+        }
+        $by_start = static fn(array $a, array $b): int => [$a['fecha_inicio'], $a['padre']] <=> [$b['fecha_inicio'], $b['padre']];
+        usort($home['proximos'], $by_start);
+        usort($home['incompletos'], $by_start);
+        return $home;
+    }
+
+    /** @return string[] Datos que faltan para publicar una cohorte o edición por comenzar. */
+    private static function missing(string $entity, array $item): array {
+        return array_keys(array_filter([
+            __('fecha de inicio', 'flacso-uruguay') => (string) $item['fecha_inicio'] === '',
+            __('tabla de precios', 'flacso-uruguay') => !(int) $item['tabla_precio_id'] && empty($item['es_gratuito']),
+            __('docentes', 'flacso-uruguay') => $entity === 'ediciones' && empty($item['docentes']),
+        ]));
+    }
+
+    /** Por qué no se puede abrir la preinscripción, o '' si se puede. */
+    public static function registration_block(string $entity, array $item): string {
+        $states = ['finalizada' => __('finalizada', 'flacso-uruguay'), 'cancelada' => __('cancelada', 'flacso-uruguay')];
+        $blocked = $entity === 'cohortes' ? ['finalizada', 'cancelada'] : ['cancelada'];
+        if (in_array($item['estado'], $blocked, true)) {
+            /* translators: %s: finalizada o cancelada. */
+            return sprintf(__('No se puede abrir porque está %s.', 'flacso-uruguay'), $states[$item['estado']]);
+        }
+        // Abrir cierra a las hermanas: un borrador dejaría a la oferta sin ninguna abierta en el sitio.
+        if ($item['estado_publicacion'] !== 'publish') {
+            return __('Para abrirla, primero publicá y guardá.', 'flacso-uruguay');
+        }
+        if ($entity === 'ediciones') {
+            $until = FLACSO_Edicion::registration_availability($item['id'])['until'];
+            if (!$until) {
+                return __('No se puede abrir sin fecha de inicio.', 'flacso-uruguay');
+            }
+            // Abrir una edición vencida cierra a sus hermanas antes de rechazarla.
+            if (strtotime($until) < time()) {
+                /* translators: %s: fecha. */
+                return sprintf(__('El plazo venció el %s.', 'flacso-uruguay'), self::short_date(substr($until, 0, 10)));
+            }
+        }
+        return '';
+    }
+
+    public static function short_date(string $date): string {
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        return $parsed ? $parsed->format('j/n/Y') : '';
+    }
+
+    /** Comienzo de una cohorte o edición con la precisión que se publica. */
+    public static function start(array $item): string {
+        $date = (string) $item['fecha_inicio'];
+        $precision = $item['precision_fecha_inicio'] ?? 'dia';
+        if ($date === '' || $precision === 'anio') {
+            return (string) (($item['anio_inicio'] ?? '') ?: substr($date, 0, 4));
+        }
+        return $precision === 'mes' ? substr(self::short_date($date), strpos(self::short_date($date), '/') + 1) : self::short_date($date);
+    }
+
+    private static function newest_first(array $items): array {
+        $key = static fn(array $item): array => [(string) ($item['fecha_inicio'] ?: ($item['anio_inicio'] ?? '')), (int) ($item['numero'] ?? 0), $item['id']];
+        usort($items, static fn(array $a, array $b): int => $key($b) <=> $key($a));
+        return $items;
+    }
+}

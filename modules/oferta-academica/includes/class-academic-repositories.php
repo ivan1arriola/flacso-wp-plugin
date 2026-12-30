@@ -240,6 +240,9 @@ final class FLACSO_Academic_Repository {
         if ($entity === 'ediciones') {
             FLACSO_Edicion::sync_title((int) $post_id);
         }
+        if ($entity === 'cohortes') {
+            FLACSO_Cohorte::sync_title((int) $post_id); // El título puesto arriba no lleva la oferta.
+        }
         if ($entity === 'cohortes' && array_key_exists('preinscripcion_habilitada', $payload)) {
             FLACSO_Preinscription_Ajax_Handlers::close_sibling_cohorts((int) $post_id);
         }

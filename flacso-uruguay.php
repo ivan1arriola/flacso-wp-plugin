@@ -182,6 +182,7 @@ class FLACSO_Uruguay_Plugin {
         $loader->load_module('preguntas-frecuentes'); // FAQ administrables
         $loader->load_module('preinscripciones'); // Preinscripciones REST v1 y configuración
         $loader->load_module('main-page');  // Landing Page y Secciones
+        $loader->load_module('panel');      // Panel propio en /wp-flacso-admin/
     }
     
     public static function activate() {

@@ -37,6 +37,7 @@ function update_post_meta($id, $key, $value) {
 }
 function get_post($id) { return $GLOBALS['posts'][$id] ?? null; }
 function get_post_type($id) { return $GLOBALS['posts'][$id]->post_type ?? false; }
+function get_the_title($id) { return $GLOBALS['posts'][$id]->post_title ?? ''; }
 function get_the_post_thumbnail_url(...$args) { return false; }
 function get_post_thumbnail_id($post) { return 0; }
 function mysql_to_rfc3339($date) { return str_replace(' ', 'T', $date); }
