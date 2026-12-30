@@ -1,6 +1,7 @@
 ## Unreleased
 
 ### Cambios
+- Nuevo tipo de contenido Publicación (Contenido del sitio, «Publicaciones»): libros, artículos, informes y otras obras, con datos bibliográficos, personas e instituciones con su rol, vínculos con programas y ofertas, recursos digitales e índice. Catálogo con buscador y filtros en `/publicaciones/` y ficha en `/publicaciones/<nombre>/`. Sin título o sin una persona o institución no se publica. `scripts/migrar-publicaciones.php` carga diez obras como borradores; cada entrada de libro redirige a su ficha cuando esta se publica. Detalle en `docs/publicaciones.md`.
 - Panel propio en `/wp-flacso-admin/`, fuera de wp-admin, para Administrador, Editor y Gestión web (solo lo que tiene asignado): próximos comienzos, ofertas y seminarios, y alta y edición de cohortes y ediciones con su preinscripción. Lo nuevo nace en borrador y con la preinscripción cerrada. `admin.php?page=flacso-panel` no cambia.
 - Panel propio: el seminario y su edición se editan en la misma página, en dos bloques separados y con un solo guardado que envía solo lo que cambió. Los textos del formato anterior se muestran y se publican al guardar el seminario. La cabecera dice el rol de la persona y «Cerrar sesión».
 - Seminario: el campo «Denominación» (`denominacion`) pasa a llamarse «Etiqueta sobre el nombre» (`etiqueta_encabezado`) en los formularios, la API y el dato guardado, y va al final, junto a la imagen: no es otro nombre. Al instalar hay que pasar el dato existente a la clave nueva.

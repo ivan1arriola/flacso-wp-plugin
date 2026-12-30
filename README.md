@@ -54,6 +54,7 @@ flacso-uruguay-plugin/
 │   ├── eventos/
 │   ├── autoridades/
 │   ├── convenios/
+│   ├── publicaciones/
 │   ├── formularios/
 │   ├── consultas/
 │   ├── preinscripciones/

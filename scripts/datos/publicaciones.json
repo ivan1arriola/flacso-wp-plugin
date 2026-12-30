@@ -1,0 +1,1718 @@
+{
+ "obras": [
+  {
+   "origen": 16987,
+   "titulo": "Aportes de los estudios de género a las políticas públicas",
+   "subtitulo": "18 años de FLACSO Uruguay",
+   "tipo": "libro",
+   "areas": [
+    "genero",
+    "politicas-publicas"
+   ],
+   "participantes": [
+    {
+     "nombre": "Lena Fontela Kopl",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Elizabeth Oria Giordan",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Paula Pereira Ferreyra",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Ana Gómez",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Leonardo Ferraro",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "Silvana Ferraro",
+     "rol": "maquetacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2024,
+    "mes_publicacion": "9",
+    "isbn": "978-9915-9590-2-3",
+    "tiraje": 300,
+    "deposito_legal": "379.261",
+    "concurso_origen": "15 años aportando análisis y perspectiva de género a las políticas públicas en América Latina",
+    "anio_concurso": 2021
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 16990,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo",
+     "autores": "Ana Gabriela Fernández",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "presentacion",
+     "titulo": "El recorrido hacia la publicación de los artículos del concurso «15 años aportando análisis y perspectiva de género a las políticas públicas en América Latina»",
+     "autores": "Lena Fontela, Elizabeth Oria y Paula Pereira",
+     "pagina_inicio": "9"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La agenda de cuidados en la negociación colectiva del sector privado",
+     "autores": "Alejandra Gallo Lombardi",
+     "pagina_inicio": "19"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Los sesgos de género en la política pública cardiovascular de Montevideo",
+     "autores": "Daiana Moyano",
+     "pagina_inicio": "41"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Varones cuidadores y corresponsabilidad de género en el Programa de Asistentes Personales",
+     "autores": "Inés Martínez Echagüe",
+     "pagina_inicio": "65"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La sujeta universal en el espejo. Una investigación de la paridad política impulsada por la RMAAM del MERCOSUR, desde un enfoque interseccional de raza y género",
+     "autores": "Izabel Belloc",
+     "pagina_inicio": "87"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Las perspectivas de género e interseccionalidad en los abordajes del acoso moral laboral",
+     "autores": "Ana Verónica Mássimo Vidarte",
+     "pagina_inicio": "107"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La trata laboral de personas en el Uruguay desde una perspectiva de género: del problema al diseño de políticas públicas",
+     "autores": "Natalia Guidobono Genisans",
+     "pagina_inicio": "127"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La inclusión de la perspectiva de género en el Instituto de Formación en Servicio del Consejo de Educación Inicial y Primaria: fortalezas, limitaciones y desafíos. Uruguay, 2018",
+     "autores": "Patricia Soledad Píriz Bonilla",
+     "pagina_inicio": "147"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Género y violencia sexual en el terrorismo de Estado uruguayo. Análisis de los pedidos de procesamiento efectuados por la Fiscalía Especializada en Crímenes de Lesa Humanidad, 2018-2020",
+     "autores": "Florencia Retamosa Torres",
+     "pagina_inicio": "167"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Reflexiones desde América Latina a los treinta años de la Conferencia Mundial de Derechos Humanos de 1993",
+     "autores": "Anya Victoria-Delgado",
+     "pagina_inicio": "187"
+    }
+   ],
+   "ofertas": [
+    "maestria-en-genero"
+   ],
+   "notas": [
+    "El depósito legal 379.261 figura también en «El arte del buen pensar». Verificar cuál corresponde."
+   ]
+  },
+  {
+   "origen": 16981,
+   "titulo": "El arte del buen pensar",
+   "subtitulo": "",
+   "tipo": "libro",
+   "areas": [
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Silvana Darré",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Gabriela Salsamendi",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Rosina Balboa",
+     "rol": "edicion"
+    },
+    {
+     "nombre": "Rosina Balboa",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Leonardo Ferraro",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "Silvana Ferraro",
+     "rol": "maquetacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2024,
+    "mes_publicacion": "1",
+    "isbn": "978-9915-9569-9-2",
+    "tiraje": 300,
+    "deposito_legal": "379.261",
+    "concurso_origen": "Concurso de artículos científicos en homenaje a Carlos Vaz Ferreira",
+    "anio_concurso": 2022
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 15258,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "presentacion",
+     "titulo": "Presentación",
+     "autores": "Silvana Darré y Gabriela Salsamendi",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Vaz Ferreira y el eterno problema de lo humano",
+     "autores": "Marcia Collazo",
+     "pagina_inicio": "13"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Las representaciones sociales de la infancia en los manuales de lectura escolar de la serie graduada de Figueira y de Abadie Soriano y Zarrilli, 1900-1934",
+     "autores": "Silvana Espiga Dorado",
+     "pagina_inicio": "25",
+     "distincion": "Primer premio artículos doctorales"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La enseñanza de la Historia reciente en Bachillerato. Relecturas, pertinencia y perspectivas para su discusión a cincuenta años del golpe de Estado en Uruguay",
+     "autores": "Carla María Bernardoni Pedreira",
+     "pagina_inicio": "55",
+     "distincion": "Primer premio artículos de maestría"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Trayectorias escolares en contexto de encierro",
+     "autores": "María Fernanda Alanís Moreno",
+     "pagina_inicio": "77",
+     "distincion": "Segundo premio artículos de maestría"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La profesionalización del/la profesor/a adscripto/a de Enseñanza Media en el Uruguay entre 1985 y 2019",
+     "autores": "María Beatriz Dos Santos Yamgotchian",
+     "pagina_inicio": "99",
+     "distincion": "Tercer premio artículos de maestría"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Cooperación educativa internacional. Potencial latente que demanda una política de Estado en Uruguay",
+     "autores": "Guzmán Moresco González",
+     "pagina_inicio": "123",
+     "distincion": "Mención especial artículos de maestría"
+    }
+   ],
+   "ofertas": [
+    "maestria-educacion-sociedad-politica"
+   ],
+   "notas": [
+    "El depósito legal 379.261 figura también en «Aportes de los estudios de género a las políticas públicas». Verificar cuál corresponde."
+   ]
+  },
+  {
+   "origen": 25069,
+   "titulo": "Explotación sexual hacia niñas, niños y adolescentes",
+   "subtitulo": "Un diagnóstico de los abordajes en Uruguay",
+   "tipo": "libro",
+   "areas": [
+    "infancias-y-adolescencias",
+    "derechos-humanos",
+    "politicas-publicas"
+   ],
+   "participantes": [
+    {
+     "nombre": "Ana Gabriela Fernández Saavedra",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Lena Fontela Kopl",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Magdalena Caccia Lijtenstein",
+     "rol": "investigacion"
+    },
+    {
+     "nombre": "Carolina Camilo Zabala",
+     "rol": "investigacion"
+    },
+    {
+     "nombre": "Elizabeth Oria Giordan",
+     "rol": "investigacion"
+    },
+    {
+     "nombre": "Isabel Pérez de Sierra",
+     "rol": "investigacion"
+    },
+    {
+     "nombre": "Laura Osta Vázquez",
+     "rol": "prologo"
+    },
+    {
+     "nombre": "Lucía Vernazza",
+     "rol": "revision",
+     "institucion": "UNICEF"
+    },
+    {
+     "nombre": "María Gutiérrez",
+     "rol": "revision",
+     "institucion": "UNICEF"
+    },
+    {
+     "nombre": "Valeria Ramos",
+     "rol": "revision",
+     "institucion": "UNFPA"
+    },
+    {
+     "nombre": "Ana Gómez",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Carlos Ramón Sanabria",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "Fernando Lagarde",
+     "rol": "fotografia"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Uruguay",
+     "rol": "editorial"
+    },
+    {
+     "nombre": "UNFPA",
+     "rol": "colaboradora"
+    },
+    {
+     "nombre": "UNICEF",
+     "rol": "colaboradora"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2023,
+    "mes_publicacion": "12"
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 14981,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo",
+     "autores": "Laura Osta Vázquez",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "introduccion",
+     "titulo": "Introducción",
+     "pagina_inicio": "9"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Objetivos",
+     "pagina_inicio": "10"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Metodología y descripción de la parte empírica de la investigación",
+     "pagina_inicio": "11"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Mapeo de actores",
+     "pagina_inicio": "15"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Conceptualización de la explotación sexual de niñas, niños y adolescentes",
+     "pagina_inicio": "19"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Estándares internacionales",
+     "pagina_inicio": "24"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Información cuantitativa: estado de la cuestión",
+     "pagina_inicio": "43"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La política pública de ESNNA según las instituciones nacionales y locales",
+     "pagina_inicio": "59"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Conclusiones",
+     "pagina_inicio": "91"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Recomendaciones de política pública",
+     "pagina_inicio": "98"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Referencias bibliográficas",
+     "pagina_inicio": "105"
+    }
+   ],
+   "sin_resena": true,
+   "notas": [
+    "La obra no declara ISBN.",
+    "Los créditos nombran a UNFPA y UNICEF sin aclarar su rol: quedaron como instituciones colaboradoras. Confirmar."
+   ]
+  },
+  {
+   "origen": 1564,
+   "titulo": "Primera infancia e igualdad de género en las prácticas cotidianas de educación y cuidados",
+   "subtitulo": "Una trama en construcción",
+   "tipo": "libro",
+   "areas": [
+    "genero",
+    "infancias-y-adolescencias",
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Isabel Pérez de Sierra",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Mariana Monné",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "sujetos editores",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "sujetos editores",
+     "rol": "maquetacion"
+    },
+    {
+     "nombre": "Troche",
+     "rol": "ilustracion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "Flacso Editores",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2022,
+    "isbn": "978-9915-9329-3-4",
+    "tiraje": 500
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 10123,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo",
+     "pagina_inicio": "13"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "Parte I. Políticas, herramientas y experiencias. La institucionalización de la perspectiva de género en los ámbitos de la primera infancia",
+     "pagina_inicio": "17"
+    },
+    {
+     "tipo": "introduccion",
+     "titulo": "Introducción",
+     "pagina_inicio": "21"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Evaluar las prácticas institucionales en primera infancia a partir de la perspectiva de igualdad de género. La construcción de la herramienta Cuidando con Igualdad",
+     "autores": "Isabel Pérez de Sierra",
+     "pagina_inicio": "23"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La experiencia de acompañamiento a equipos de primera infancia para la promoción de prácticas de igualdad de género",
+     "autores": "Isabel Pérez de Sierra, Magdalena Caccia y Leticia Palumbo",
+     "pagina_inicio": "49"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Aprender en el hacer: el testimonio del centro de educación inicial Creciendo en Sueños de Colores",
+     "autores": "Ana Moraes",
+     "pagina_inicio": "61"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La consolidación de una formación en género y diversidad para el trabajo con la primera infancia. Fundamentos conceptuales y metodológicos",
+     "autores": "Maia Calvo, Magdalena Caccia, Roxana Fernández, Paula Pereira e Isabel Pérez de Sierra",
+     "pagina_inicio": "67"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La perspectiva de género y las políticas de educación y cuidados en la primera infancia",
+     "autores": "Ivanna Chessa y Muriel Presno",
+     "pagina_inicio": "87"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Un caso paradigmático: programa de apoyo estatal a la continuidad educativa de estudiantes de enseñanza media con hijos e hijas en la primera infancia",
+     "autores": "María Gabriela Casotti Zengotita",
+     "pagina_inicio": "121"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "Parte II. Teoría y prácticas educativas y de cuidados. Una conversación en construcción",
+     "pagina_inicio": "185"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Deconstruirse, preguntarse y revisar… Una mirada a nuestro rol como agentes educativos y de cuidado de la primera infancia. Construyendo nuevas formas",
+     "autores": "Lucía Alonso, Alfonsina Elhordoy y Lía Sosa",
+     "pagina_inicio": "189"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Socialización de género en la primera infancia. Desafíos y oportunidades de la actividad docente para la igualdad",
+     "autores": "Clarisa Azambuya Rocha",
+     "pagina_inicio": "207"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La integración del enfoque de igualdad de género en un CAIF a partir de la formulación de un problema de desigualdad de género",
+     "autores": "María Isabel Giraldoni",
+     "pagina_inicio": "227"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Atención y educación en primera infancia: promoviendo la igualdad de género",
+     "autores": "Jennifer Maidana",
+     "pagina_inicio": "249"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Analizar las prácticas en busca de una transformación posible",
+     "autores": "Laura Rodríguez",
+     "pagina_inicio": "265"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Reproducción de estereotipos de género en centros de cuidado y educación en primera infancia. Una propuesta de abordaje a través del trabajo con los equipos",
+     "autores": "Magdalena Solsona Battagliotti",
+     "pagina_inicio": "277"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Hacia la construcción colectiva de discursos y prácticas igualitarias desde la primera infancia",
+     "autores": "Mercedes Vega Cabrera",
+     "pagina_inicio": "297"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Roles y estereotipos de género desiguales entre hombres y mujeres en el ámbito del CAIF",
+     "autores": "Patricia da Silva",
+     "pagina_inicio": "317"
+    }
+   ],
+   "notas": [
+    "El depósito legal impreso en el libro es un marcador (000.000): quedó vacío."
+   ]
+  },
+  {
+   "origen": 3300,
+   "titulo": "Las tecnologías en (y para) la educación",
+   "subtitulo": "",
+   "tipo": "libro",
+   "areas": [
+    "tecnologias-educativas",
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "José Miguel García",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Sofía García Cabeza",
+     "rol": "compilacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "anio_publicacion": 2020,
+    "mes_publicacion": "12"
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "web",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/issue/view/3",
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo e introducción",
+     "autores": "Carmen Beramendi, José Miguel García y Sofía García Cabeza",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/18"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Planificar la educación en la pospandemia: de la educación remota de emergencia a los modelos híbridos",
+     "autores": "María Teresa Lugo y Florencia Loiácono",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/19"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "¿Nuevo rol o nueva identidad docente en la era digital?",
+     "autores": "Isabel Achard",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/20"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El diseño de cursos virtuales: conceptos, enfoques y procesos pedagógicos",
+     "autores": "Manuel Area Moreira",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/21"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "De lo hipermedial a lo performativo: el devenir de los materiales didácticos digitales",
+     "autores": "Valeria Odetti",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/22"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Retrato de un aprendizaje. Haciendo visible mi camino",
+     "autores": "María Barberis",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/23"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Evaluar con tecnología, en contextos inesperados",
+     "autores": "Pablo Bongiovanni",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/24"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Tutorías virtuales: una mirada desde adentro",
+     "autores": "Corina Rogovsky",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/25"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La robótica educativa como proceso de aprendizaje",
+     "autores": "José Miguel García",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/26"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El pensamiento computacional, una cuarta competencia clave planteada por la nueva alfabetización",
+     "autores": "Miguel Zapata-Ros",
+     "url": "https://publicaciones.flacso.edu.uy/index.php/edutic/article/view/27"
+    }
+   ],
+   "portada": 3301,
+   "notas": [
+    "El sitio de publicaciones la presenta como Vol. 3 Núm. 1 (2020) de «Educación y Tecnología» y a la vez como libro. Se cargó como libro, igual que en la entrada original.",
+    "No se encontró un PDF de la obra completa ni ISBN."
+   ]
+  },
+  {
+   "origen": 3231,
+   "titulo": "En la frontera: investigaciones en educación",
+   "subtitulo": "",
+   "tipo": "libro",
+   "areas": [
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Silvana Darré",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Lena Fontela Kopl",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Rosina Balboa",
+     "rol": "edicion"
+    },
+    {
+     "nombre": "Rosina Balboa",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Leonardo Ferraro",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "Silvana Ferraro",
+     "rol": "maquetacion"
+    },
+    {
+     "nombre": "Dina Yael",
+     "rol": "ilustracion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2020,
+    "mes_publicacion": "11",
+    "isbn": "978-9915-9329-1-0",
+    "tiraje": 300,
+    "concurso_origen": "Concurso de artículos científicos Armonía Somers/Etchepare",
+    "anio_concurso": 2019
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 5002,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "presentacion",
+     "titulo": "Presentación",
+     "autores": "Carmen Beramendi, Lena Fontela y Silvana Darré",
+     "pagina_inicio": "9"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La frontera que no cesa. Aproximación a la obra de Armonía Etchepare/Somers",
+     "autores": "Alejandro Gortázar Belvis",
+     "pagina_inicio": "15"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "PISA: evaluación y gobernanza. Análisis de los discursos sobre los resultados",
+     "autores": "Miriam Márquez Píriz",
+     "pagina_inicio": "23",
+     "distincion": "Primer premio"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "El rol de las prácticas en la enseñanza de la Química en la Educación Media Superior. Entre los programas oficiales, los discursos y la realidad del aula",
+     "autores": "Oraides Mireya Carvalho Pereira",
+     "pagina_inicio": "41",
+     "distincion": "Segundo premio"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La enseñanza de la Historia reciente y su contribución a la construcción de ciudadanía",
+     "autores": "Carla Bernardoni Pedreira",
+     "pagina_inicio": "63",
+     "distincion": "Tercer premio"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Noveles docentes de Chile y Uruguay: tensiones entre la formación inicial y la docencia en la neorruralidad",
+     "autores": "María del Carmen Andrioli",
+     "pagina_inicio": "85",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Acciones institucionales para la retención estudiantil en Ciclo Básico de Educación Media",
+     "autores": "Susana Lilian Bentancor Castro",
+     "pagina_inicio": "106",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La intervención a partir de acciones inclusivas y su influencia en los resultados de la Evaluación Infantil Temprana",
+     "autores": "Alba Marina Cabris Apud",
+     "pagina_inicio": "126",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La educación pública uruguaya en mujeres privadas de libertad. Estudio de caso del programa Educación en Contexto de Encierro (ECE) 2010-2017",
+     "autores": "Andrea Cantarelli",
+     "pagina_inicio": "146",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Las TIC en la educación inclusiva. Incorporación de las Aulas Virtuales como estrategia para la enseñanza y el aprendizaje de ciencias en ProCES Semipresencial",
+     "autores": "María Graciela García Pereira",
+     "pagina_inicio": "169",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "El rol de los tutores y las tutoras en el análisis de las prácticas en el Profesorado de Sociología de Uruguay",
+     "autores": "Rosa Garrido Kellemberger",
+     "pagina_inicio": "185",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Tensiones entre el discurso y la práctica en la enseñanza de las Ciencias Naturales en contextos de inclusión digital",
+     "autores": "Mariela González Lombardi",
+     "pagina_inicio": "205",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Lectura y mediación en Biología e Historia: ausencias y presencias",
+     "autores": "Liliana Gros",
+     "pagina_inicio": "225",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La inclusión de la juventud rural: desafío compartido entre la educación formal y no formal",
+     "autores": "Laura Marchales Márquez",
+     "pagina_inicio": "247",
+     "distincion": "Mención"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "La interpelación del Plan CEIBAL al magisterio uruguayo y la generación de su posición docente",
+     "autores": "Mercedes Villalba",
+     "pagina_inicio": "265",
+     "distincion": "Mención"
+    }
+   ],
+   "ofertas": [
+    "maestria-educacion-sociedad-politica"
+   ]
+  },
+  {
+   "origen": 1914,
+   "titulo": "Educación inclusiva, un camino a recorrer",
+   "subtitulo": "",
+   "tipo": "libro",
+   "areas": [
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Patricia Mauri",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Sofía García Cabeza",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Sofía García Cabeza",
+     "rol": "coordinacion_editorial"
+    },
+    {
+     "nombre": "Área de Comunicación de UNICEF",
+     "rol": "coordinacion_editorial"
+    },
+    {
+     "nombre": "Héctor Florit",
+     "rol": "prologo"
+    },
+    {
+     "nombre": "Luz Ángela Melo",
+     "rol": "prologo"
+    },
+    {
+     "nombre": "Carmen Beramendi",
+     "rol": "prologo"
+    },
+    {
+     "nombre": "María José Caramés",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Taller de Comunicación",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "P. Cabot",
+     "rol": "revision"
+    },
+    {
+     "nombre": "M. Mancebo",
+     "rol": "revision"
+    },
+    {
+     "nombre": "P. Mauri",
+     "rol": "revision"
+    },
+    {
+     "nombre": "L. Peile",
+     "rol": "revision"
+    },
+    {
+     "nombre": "K. Sabah",
+     "rol": "revision"
+    },
+    {
+     "nombre": "S. Ravazzani",
+     "rol": "revision"
+    },
+    {
+     "nombre": "A. Williman",
+     "rol": "revision"
+    },
+    {
+     "nombre": "C. Castellano",
+     "rol": "evaluacion"
+    },
+    {
+     "nombre": "A. Briozzo",
+     "rol": "evaluacion"
+    },
+    {
+     "nombre": "P. Mauri",
+     "rol": "evaluacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Uruguay",
+     "rol": "editorial"
+    },
+    {
+     "nombre": "CEIP",
+     "rol": "coeditorial"
+    },
+    {
+     "nombre": "UNICEF",
+     "rol": "coeditorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "anio_publicacion": 2019,
+    "isbn": "978-9974-8576-9-8",
+    "licencia": "cc-by-nc-sa",
+    "referencia_bibliografica": "Mauri, P., García, S. (Coords.) (2019). <em>Educación inclusiva, un camino a recorrer</em>. Montevideo: Flacso Uruguay, CEIP, UNICEF."
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": "https://flacso.edu.uy/wp-content/uploads/2019/11/Educacion-inclusiva_WEB-1.pdf",
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "parte",
+     "titulo": "Prólogos",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo FLACSO",
+     "pagina_inicio": "9"
+    },
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo CEIP. Hacia una educación inclusiva con y para todos y todas: un camino recorrido y a recorrer",
+     "pagina_inicio": "13"
+    },
+    {
+     "tipo": "prologo",
+     "titulo": "Prólogo UNICEF",
+     "pagina_inicio": "17"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "Introducción",
+     "pagina_inicio": "19"
+    },
+    {
+     "tipo": "introduccion",
+     "titulo": "Introducción",
+     "pagina_inicio": "21"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "1. Educación inclusiva, un camino a recorrer",
+     "pagina_inicio": "29"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Hacer educación en comunidad y en conversación: ¿qué significa estar juntos en las escuelas?",
+     "autores": "Carlos Skliar",
+     "pagina_inicio": "31"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Los incluidos de siempre: interseccionalidad y discriminaciones múltiples",
+     "autores": "Silvana Darré",
+     "pagina_inicio": "45"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "2. Aprender haciendo",
+     "pagina_inicio": "53"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Robótica inclusiva: aprendizajes para armar",
+     "autores": "José Miguel García",
+     "pagina_inicio": "55"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Ciencias en la huerta",
+     "autores": "Mariela Berón, Sabrina Cioffi y María Paula Lladó",
+     "pagina_inicio": "65"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El espacio, un lugar de encuentro y de aprendizaje",
+     "autores": "Stella Quiroga",
+     "pagina_inicio": "73"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Nuevas estrategias de aprendizaje: DUA en la educación inclusiva de niños con TEA",
+     "autores": "Verónica García Pereira, Cristina Silveira y Sandra Menézez",
+     "pagina_inicio": "79"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Obstáculos y herramientas para una educación inclusiva",
+     "autores": "Mara Álvarez Olivera",
+     "pagina_inicio": "87"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El mundo de las brujas",
+     "autores": "María Andrea Calero Cabrera, Sandra Jacqueline Farías García y María Eugenia González Cruz",
+     "pagina_inicio": "93"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Tus palabras valen",
+     "autores": "Melissa Giles Bico",
+     "pagina_inicio": "101"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "3. Desarrollo de competencias para el siglo XXI",
+     "pagina_inicio": "107"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Competencias de alfabetización digital en inclusión educativa",
+     "autores": "Valeria Odetti",
+     "pagina_inicio": "109"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Anécdotas: propuesta de intervención en el marco del DUA",
+     "autores": "Bernardino González",
+     "pagina_inicio": "119"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "¿Es posible lograr aprendizajes profundos por medio de la inclusión educativa utilizando las TIC?",
+     "autores": "Natalia Barragán Suárez y Deyanyra Carrizo Silva",
+     "pagina_inicio": "127"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Intervención pedagógica en el desarrollo de la conducta y las emociones: narración de una experiencia escolar inclusiva",
+     "autores": "Matilde Pesquera Soubes",
+     "pagina_inicio": "133"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Estrategias de lectura en segundo grado",
+     "autores": "Patricia Orlando",
+     "pagina_inicio": "139"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Hacia una educación inclusiva: el arte de incluir",
+     "autores": "María Beatriz Almada y Natalia Yaqueline Silva",
+     "pagina_inicio": "147"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El diseño universal para el aprendizaje (DUA), ¿es la llave que garantiza la verdadera educación inclusiva?",
+     "autores": "Andrea Carolina Arévalo Ríos y Silvana Noemí Villarreal Valero",
+     "pagina_inicio": "153"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "4. Evaluar como oportunidad",
+     "pagina_inicio": "161"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Celebrar los logros",
+     "autores": "Rebeca Anijovich",
+     "pagina_inicio": "163"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Andamiajes para la construcción de un aula inclusiva",
+     "autores": "Silvana Arbelo Hernández y Lucía Pérez Prada",
+     "pagina_inicio": "167"
+    },
+    {
+     "tipo": "parte",
+     "titulo": "5. Gestión del cambio institucional",
+     "pagina_inicio": "175"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Pensando juntos la continuidad educativa: egreso escolar",
+     "autores": "Ana Sáez y Gelen Piñeyro",
+     "pagina_inicio": "177"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Rompiendo barreras: una escuela para todos y todas",
+     "autores": "Leticia di Carlo Rubilar, Vanesa Pérez Franca y María Victoria Varela Mortalena",
+     "pagina_inicio": "185"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Gestionando el cambio: una mirada a los formatos escolares y a los modos de construir procesos de inclusión en la escuela común",
+     "autores": "Janet Bartora y Marisa Tort",
+     "pagina_inicio": "193"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La gestión de las prácticas y el acompañamiento en una institución educativa inclusiva",
+     "autores": "Patricia Verónica Carrasco Acosta",
+     "pagina_inicio": "199"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Abordaje de la diversidad: repensando nuestras prácticas a la luz del DUA",
+     "autores": "Marianela Ripoll Alcoba e Irma Lorena Romero González",
+     "pagina_inicio": "207"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Escuelas inclusivas: apoyos y ajustes razonables",
+     "autores": "Carla Farías y Andrea Gonzaga",
+     "pagina_inicio": "215"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La educación inclusiva: una forma de intervenir en el currículo",
+     "autores": "Elisa Araujo",
+     "pagina_inicio": "223"
+    }
+   ],
+   "portada": 1915,
+   "notas": [
+    "Quienes revisaron y evaluaron figuran solo con la inicial del nombre en los créditos. Completar si se conocen."
+   ]
+  },
+  {
+   "origen": 594,
+   "titulo": "Aportes a las políticas públicas desde la perspectiva de género",
+   "subtitulo": "10 años de FLACSO Uruguay",
+   "tipo": "libro",
+   "areas": [
+    "genero",
+    "politicas-publicas"
+   ],
+   "participantes": [
+    {
+     "nombre": "Silvana Darré",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Alvimann",
+     "rol": "fotografia"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2016,
+    "mes_publicacion": "9",
+    "isbn": "978-9974-8576-0-5",
+    "tiraje": 300,
+    "concurso_origen": "Aportes a las políticas públicas desde la perspectiva de género. 10 años de FLACSO Uruguay",
+    "anio_concurso": 2015
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 595,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "presentacion",
+     "titulo": "Presentación. Aportes a las políticas públicas desde la perspectiva de género. 10 años de FLACSO Uruguay",
+     "autores": "Carmen Beramendi",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Lecciones aprendidas para el desarrollo de posgrados internacionales: la experiencia de FLACSO Uruguay en la Maestría en Políticas Públicas y Género (2012-2016)",
+     "autores": "Carmen Beramendi, Silvana Darré, Luciana Fainstain, Lena Fontela y Fernanda Sosa",
+     "pagina_inicio": "9"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Marcos interpretativos del “cuidado” en la agenda de gobierno: la construcción de una Política de Cuidados en Uruguay",
+     "autores": "Isabel Pérez de Sierra",
+     "pagina_inicio": "25",
+     "distincion": "Primer premio compartido"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Hacia la construcción de una política de acceso a la tierra y desarrollo rural con perspectiva de género; atendiendo las desigualdades existentes",
+     "autores": "Verónica Camors Montañez",
+     "pagina_inicio": "53",
+     "distincion": "Primer premio compartido"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "El consumo de psicofármacos en mujeres en el Uruguay: hacia una transversalización de género en los planes y programas de salud mental y uso de drogas",
+     "autores": "Cecilia Núñez Zina",
+     "pagina_inicio": "83",
+     "distincion": "Segundo premio"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Población trans masculina y femenina en las acciones, programas y políticas públicas en el Uruguay. La invisibilidad dentro de la invisibilidad",
+     "autores": "Fernanda Ramos Monza",
+     "pagina_inicio": "113",
+     "distincion": "Tercer premio compartido"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "El Programa de reasentamiento de personas sirias refugiadas y la violencia de género contra las mujeres: La Representación de la Otredad. Uruguay 2014/2015",
+     "autores": "Auria Camila Acosta Tomás",
+     "pagina_inicio": "143",
+     "distincion": "Tercer premio compartido"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Género y currículo en la enseñanza de la Historia",
+     "autores": "Gustavo Faget",
+     "pagina_inicio": "175",
+     "distincion": "Tercer premio compartido"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Sexualidades, prostitución y aborto en Argentina. Reflexiones biopolíticas en perspectiva poscolonial",
+     "autores": "Mabel Alicia Campagnoli",
+     "pagina_inicio": "201"
+    },
+    {
+     "tipo": "articulo",
+     "titulo": "Mujeres bellas, mujeres buenas. La visibilización de los cuerpos femeninos a partir de acciones simbólicas en la ciudad de Cuenca (Ecuador)",
+     "autores": "María José Machado Arévalo y José María Valcuende del Río",
+     "pagina_inicio": "225"
+    }
+   ],
+   "portada": 597,
+   "notas": [
+    "El depósito legal impreso en el libro es un marcador (000.000): quedó vacío."
+   ]
+  },
+  {
+   "origen": 418,
+   "titulo": "Aula en línea",
+   "subtitulo": "Rediseño de prácticas educativas para entornos virtuales",
+   "tipo": "libro",
+   "areas": [
+    "tecnologias-educativas",
+    "educacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Graciela Rabajoli",
+     "rol": "compilacion"
+    },
+    {
+     "nombre": "Sofía García Cabeza",
+     "rol": "compilacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Uruguay",
+     "rol": "editorial"
+    },
+    {
+     "nombre": "Consejo de Formación en Educación",
+     "rol": "colaboradora"
+    },
+    {
+     "nombre": "El Abrojo",
+     "rol": "colaboradora"
+    },
+    {
+     "nombre": "Fundación Telefónica Movistar",
+     "rol": "financiadora"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "anio_publicacion": 2018,
+    "licencia": "cc-by-nc-sa"
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": 391,
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "presentacion",
+     "titulo": "Presentación",
+     "pagina_inicio": "11"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Trabajo colaborativo: planificación de una salida de campo",
+     "autores": "María Isabel Vomero Lara",
+     "pagina_inicio": "15"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "¡Vamos Uruguay! Un recorrido de estudio e investigación para el tratamiento del conteo en la enseñanza media básica",
+     "autores": "Mariela Rey Cabrera",
+     "pagina_inicio": "23"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Los áfidos y la circulación de productos de la fotosíntesis",
+     "autores": "María Inés Vique",
+     "pagina_inicio": "31"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Resolviendo problemas en Historia del Arte",
+     "autores": "Carlos Hoyo",
+     "pagina_inicio": "42"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Tareas situadas en contextos reales: la nomofobia y su manejo dentro del aula",
+     "autores": "Julieta Revetria García",
+     "pagina_inicio": "49"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Descubriendo el pensamiento con problemas abiertos o de múltiples respuestas correctas",
+     "autores": "Elizabeth Scheggiati",
+     "pagina_inicio": "58"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Una propuesta de investigación: La pluralización del verbo haber existencial en el español hablado en Montevideo",
+     "autores": "Marcelo Taibo",
+     "pagina_inicio": "65"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "La resolución de problemas como estrategia didáctica en la formación de profesorado en Ciencias Biológicas",
+     "autores": "Silvana López",
+     "pagina_inicio": "72"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Promoviendo la participación equitativa en el aula de educación media. Una mirada desde la práctica docente de los estudiantes de didáctica",
+     "autores": "Pedro Casullo",
+     "pagina_inicio": "78"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Descubriendo a Azorín",
+     "autores": "Marta Kandratavicius",
+     "pagina_inicio": "87"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El personaje “de espejos y reflejos”",
+     "autores": "Susana Carle Balao",
+     "pagina_inicio": "93"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Construcción interdialógica de roles. Situación problema, repensar la enseñanza del tema isomería",
+     "autores": "Isabel Duglio",
+     "pagina_inicio": "98"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "El pensamiento político de Thomas Hobbes",
+     "autores": "Jaén Motta Méndez",
+     "pagina_inicio": "104"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "¿Qué opinamos sobre los efectos de la marihuana? Una propuesta para investigar las opiniones de la población",
+     "autores": "Federico de Olivera",
+     "pagina_inicio": "115"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Sobre el origen del maíz: la hipótesis del Teocintle",
+     "autores": "María Laura Harispe",
+     "pagina_inicio": "119"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Los avances tecno-científicos en el campo de la histología",
+     "autores": "Verónica Perrone",
+     "pagina_inicio": "126"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "VIH/SIDA: Situación en Uruguay",
+     "autores": "Lucía Varela",
+     "pagina_inicio": "133"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Estudio Comparativo de las diferentes clases de animales que comprenden el subfilo vertebrados",
+     "autores": "Gustavo Ferrando",
+     "pagina_inicio": "141"
+    },
+    {
+     "tipo": "capitulo",
+     "titulo": "Conceptualizar a partir de textos filosóficos cortos: ¿Qué es? ¿Cómo se hace? ¿Para qué?",
+     "autores": "Gabriela López Massa",
+     "pagina_inicio": "146"
+    }
+   ],
+   "notas": [
+    "La obra no declara ISBN.",
+    "El rol de las instituciones se tomó de los créditos: confirmar."
+   ]
+  },
+  {
+   "origen": 0,
+   "titulo": "Antología de ensayos",
+   "subtitulo": "Oralidad, lectura y escritura en contextos diversos",
+   "tipo": "libro",
+   "areas": [
+    "educacion",
+    "comunicacion"
+   ],
+   "participantes": [
+    {
+     "nombre": "Iris Caramés",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Lourdes García",
+     "rol": "coordinacion"
+    },
+    {
+     "nombre": "Carina Bóveda",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "Silvana Carolina Campanini Tejerina",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "Eugenia Dávila",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "María Eduarda Duarte Vidal",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "María Eugenia Gallinares Ucar",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "Lucía Magallanes Corrales",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "Raquel Souto",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "María Judith Zunino Umpiérrez",
+     "rol": "autoria"
+    },
+    {
+     "nombre": "Rodrigo Barbano",
+     "rol": "edicion"
+    },
+    {
+     "nombre": "Rodrigo Barbano",
+     "rol": "correccion"
+    },
+    {
+     "nombre": "Rodrigo Barbano",
+     "rol": "diseno"
+    },
+    {
+     "nombre": "Rodrigo Barbano",
+     "rol": "maquetacion"
+    },
+    {
+     "nombre": "Rodrigo Barbano",
+     "rol": "ilustracion"
+    },
+    {
+     "nombre": "Noelia Carrancio",
+     "rol": "evaluacion"
+    },
+    {
+     "nombre": "Mariana Concepción",
+     "rol": "evaluacion"
+    },
+    {
+     "nombre": "Carmen Larrosa",
+     "rol": "evaluacion"
+    },
+    {
+     "nombre": "Paula Machín",
+     "rol": "evaluacion"
+    }
+   ],
+   "instituciones": [
+    {
+     "nombre": "FLACSO Programa Uruguay",
+     "rol": "editorial"
+    }
+   ],
+   "campos": {
+    "lugar_publicacion": "Montevideo, Uruguay",
+    "idioma": [
+     "es"
+    ],
+    "edicion": "Primera edición",
+    "licencia": "reservados",
+    "anio_publicacion": 2026,
+    "isbn": "978-9915-9590-4-7",
+    "paginas": 250
+   },
+   "recursos": [
+    {
+     "etiqueta": "Libro completo",
+     "tipo": "pdf",
+     "archivo": "antologia",
+     "principal": true
+    }
+   ],
+   "contenidos": [
+    {
+     "tipo": "prefacio",
+     "titulo": "Prefacio",
+     "pagina_inicio": "7"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "La gramática en las clases de Lengua: ¿enemiga o aliada?",
+     "autores": "Carina Bóveda",
+     "pagina_inicio": "11"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "Enseñanza de la redacción científica: estrategias, recursos y experiencias",
+     "autores": "Silvana Carolina Campanini Tejerina",
+     "pagina_inicio": "65"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "Sin sepultura: violencias desenterradas por la narrativa de Dolores Reyes",
+     "autores": "Eugenia Dávila",
+     "pagina_inicio": "95"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "El portuñol: fenómeno híbrido en la oralidad estudiantil y las estrategias docentes en contextos de frontera",
+     "autores": "María Eduarda Duarte Vidal",
+     "pagina_inicio": "127"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "Contexto y circulación discursiva en los titulares de Montevideo Portal: una reflexión sobre la reasignación de sentido",
+     "autores": "María Eugenia Gallinares Ucar",
+     "pagina_inicio": "151"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "Formación Profesional Básica (FPB): un plan de estudios constructor de aprendizajes en un escenario inclusivo",
+     "autores": "Lucía Magallanes Corrales",
+     "pagina_inicio": "183"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "La vigencia y el alcance de la técnica persuasiva en la nueva oralidad",
+     "autores": "Raquel Souto",
+     "pagina_inicio": "203"
+    },
+    {
+     "tipo": "ensayo",
+     "titulo": "Nombrar, interpretar, transformar: una mirada hermenéutica sobre la infancia en la escuela",
+     "autores": "María Judith Zunino Umpiérrez",
+     "pagina_inicio": "229"
+    }
+   ],
+   "palabras": [
+    "Oralidad",
+    "Lectura",
+    "Escritura",
+    "Educación",
+    "Comunicación",
+    "Lingüística",
+    "Análisis del discurso",
+    "Producción de textos"
+   ],
+   "ofertas": [
+    "especializacion-en-analisis-produccion-y-edicion-de-textos"
+   ],
+   "sin_resena": true,
+   "notas": [
+    "La portada menciona un concurso de ensayos. Completar nombre y año del concurso si corresponde.",
+    "El sitio ubica la oferta EAPET dentro del programa Producción de Textos. Confirmar antes de asociar ese programa."
+   ]
+  }
+ ],
+ "candidatas": [
+  {
+   "entrada": 26793,
+   "titulo": "La extensión como aporte a la construcción de tramas para las políticas públicas. El caso de FLACSO Uruguay en la etapa inicial del Sistema Nacional de Cuidados"
+  },
+  {
+   "entrada": 8581,
+   "titulo": "II Informe Regional del Sistema FLACSO"
+  },
+  {
+   "entrada": 621,
+   "titulo": "Por el Juego y por tus derechos Orientaciones para una transformación cultural a través del fútbol infantil"
+  },
+  {
+   "entrada": 607,
+   "titulo": "La integración de la perspectiva de género en la gestión del riesgo de desastres: de los ODM a los ODS"
+  },
+  {
+   "entrada": 108,
+   "titulo": "Planificación Estratégica Territorial"
+  }
+ ]
+}
