@@ -169,7 +169,7 @@ La Oferta Académica **no guarda el número de cohorte ni la fecha de inicio de 
 |---|---|---|
 | Identidad | nombre, id, slug, imagen, resumen, estado_publicacion | Datos públicos y publicación del seminario. |
 | Programa | programa_academico_id | Programa Académico al que se vincula. |
-| Asociación adicional | oferta_academica_id | Vínculo directo presente en el modelo técnico; no sustituye la lista explícita de seminarios de una oferta. |
+| Posgrado | oferta_academica_id | Oferta que integra; vacío (0) si es un seminario libre. Se calcula desde la lista de seminarios de cada oferta y, al cambiarlo, modifica esa lista. |
 | Contacto | correo | Correo de referencia. |
 | Presentación | presentacion | Descripción general. |
 | Objetivos | objetivo_general, objetivos_especificos | Objetivo principal y lista de objetivos. |
@@ -264,7 +264,7 @@ Hay tres relaciones distintas que deben conservarse separadas:
 - Las entidades públicas principales son *programa-academico*, *oferta-academica* y *seminario*. *cohorte* y *edicion* son dependientes y no tienen URL pública propia.
 - Los metadatos de Oferta actualmente registrados priorizan **presentación, composición, perfiles, malla, documentos, equipos y certificaciones**. Campos como **objetivo_general, objetivos_especificos, forma_aprobacion y acreditacion** pueden encontrarse en documentación anterior o datos heredados de ofertas, pero **no forman parte del listado principal de metadatos activos de Oferta** en *class-oferta-academica.php*. En cambio, algunos sí están activos para **Seminario**.
 - *colores_presentacion* está registrado en el modelo de Oferta y se edita por el administrador; no figura en el listado de campos del repositorio REST académico *class-academic-repositories.php*. Lo mismo ocurre con la presentación de Programa: existe en el editor, pero no está en ese listado REST. **«Registrado» no implica «expuesto por todas las APIs»**.
-- El campo técnico *oferta_academica_id* está registrado en Seminario, además de la relación *Oferta.seminarios*. Para comprender la composición académica de una oferta, la lista explícita de seminarios de Oferta es la referencia que contiene **orden, carácter y créditos reconocidos**.
+- *oferta_academica_id* de Seminario no se guarda aparte: se calcula desde *Oferta.seminarios*, la única fuente, que contiene **orden, carácter y créditos reconocidos**.
 - Los nombres internos y sus reglas pueden variar entre la interfaz WordPress, el repositorio académico y las plantillas. Esta guía distingue conceptos de usuario y claves de persistencia, sin afirmar que todos los campos se editan desde la misma pantalla o API.
 
 ### Fuentes del repositorio

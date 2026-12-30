@@ -35,6 +35,24 @@ final class FLACSO_Panel_Data {
         return $record && in_array($record['estado_publicacion'], FLACSO_Academic_Repository::POST_STATUSES, true) ? $record : null;
     }
 
+    /** Seminario con los textos que solo están en el formato anterior; `heredados` dice cuáles son. */
+    public static function seminar(int $id): ?array {
+        $record = self::record('seminarios', $id);
+        if (!$record) {
+            return null;
+        }
+        $record['heredados'] = [];
+        foreach (FLACSO_Academic_Repository::definition('seminarios')['fields'] as $field) {
+            $legacy = false;
+            $value = FLACSO_Seminario_Admin_Fields::value($id, $field, $legacy);
+            if ($legacy && $value) {
+                $record[$field] = $value;
+                $record['heredados'][] = $field;
+            }
+        }
+        return $record;
+    }
+
     /** Cohortes de una oferta o ediciones de un seminario, la más reciente primero. */
     public static function children(string $entity, int $parent_id): array {
         return $parent_id > 0 ? self::newest_first(self::all($entity, $parent_id)) : [];
@@ -55,16 +73,32 @@ final class FLACSO_Panel_Data {
         return $parents;
     }
 
-    /** @return array<int,string> Nombre por id, en orden alfabético. */
+    /** @return array<int,string> Nombre por id, en orden alfabético. De ofertas y seminarios, solo los que la persona puede editar. */
     public static function names(string $entity): array {
         $names = array_column(get_posts([
             'post_type' => FLACSO_Academic_Repository::definition($entity)['post_type'],
             'post_status' => FLACSO_Academic_Repository::POST_STATUSES,
             'posts_per_page' => -1,
         ]), 'post_title', 'ID');
-        $names = array_filter($names, static fn(int $id): bool => current_user_can('edit_post', $id), ARRAY_FILTER_USE_KEY);
+        if (in_array($entity, self::PARENTS, true)) {
+            $names = array_filter($names, static fn(int $id): bool => current_user_can('edit_post', $id), ARRAY_FILTER_USE_KEY);
+        }
         uasort($names, [self::class, 'compare_names']);
         return $names;
+    }
+
+    /** @return array<int,array{nombre:string,color:string}> Ofertas que la persona puede editar, más la actual. */
+    public static function offers_with_color(int $current = 0): array {
+        $names = self::names('ofertas');
+        if ($current && !isset($names[$current])) {
+            $names = [$current => get_the_title($current)] + $names;
+        }
+        $offers = [];
+        foreach ($names as $id => $name) {
+            $color = strtolower((string) (FLACSO_Academic_Repository::to_array('ofertas', $id)['color_principal'] ?? ''));
+            $offers[$id] = ['nombre' => $name, 'color' => preg_match('/^#[0-9a-f]{6}$/D', $color) ? $color : ''];
+        }
+        return $offers;
     }
 
     private static function compare_names(string $a, string $b): int {

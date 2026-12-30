@@ -393,6 +393,55 @@ final class FLACSO_Oferta_Academica {
         return $result;
     }
 
+    /** Posgrado que integra el seminario; 0 si es un seminario libre. */
+    public static function offer_of_seminar(int $seminar_id): int {
+        foreach (self::offers_with_seminar($seminar_id) as $offer_id => $list) {
+            return $offer_id;
+        }
+        return 0;
+    }
+
+    /** Pasa el seminario a un solo posgrado (0: seminario libre) y conserva su carácter y créditos. */
+    public static function assign_seminar(int $seminar_id, int $offer_id): void {
+        if (self::offer_of_seminar($seminar_id) === $offer_id) {
+            return;
+        }
+        $item = ['seminario_id' => $seminar_id];
+        foreach (self::offers_with_seminar($seminar_id) as $previous_id => $list) {
+            foreach ($list as $key => $entry) {
+                if ($entry['seminario_id'] === $seminar_id) {
+                    $item = $entry;
+                    unset($list[$key]);
+                }
+            }
+            if ($list) {
+                update_post_meta($previous_id, self::META_SEMINARIOS, array_values($list));
+            } else {
+                delete_post_meta($previous_id, self::META_SEMINARIOS);
+            }
+        }
+        if ($offer_id) {
+            $list = self::sanitize_seminars(get_post_meta($offer_id, self::META_SEMINARIOS, true));
+            $item['orden'] = $list ? max(array_column($list, 'orden')) + 1 : 0;
+            update_post_meta($offer_id, self::META_SEMINARIOS, array_merge($list, [$item]));
+        }
+        if (class_exists('FLACSO_Page_Cache')) {
+            FLACSO_Page_Cache::purge(); // También cambia la página de cada posgrado, que no se guardó.
+        }
+    }
+
+    /** @return array<int,array> Lista de seminarios de cada oferta que incluye a este. */
+    private static function offers_with_seminar(int $seminar_id): array {
+        $offers = [];
+        foreach (get_posts(['post_type' => self::POST_TYPE, 'post_status' => FLACSO_Academic_Repository::POST_STATUSES, 'posts_per_page' => -1]) as $offer) {
+            $list = self::sanitize_seminars(get_post_meta($offer->ID, self::META_SEMINARIOS, true));
+            if (in_array($seminar_id, array_column($list, 'seminario_id'), true)) {
+                $offers[(int) $offer->ID] = $list;
+            }
+        }
+        return $offers;
+    }
+
     public static function sanitize_seminars($value): array {
         if (!is_array($value)) {
             return [];

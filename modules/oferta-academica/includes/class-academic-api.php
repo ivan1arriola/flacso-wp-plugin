@@ -177,6 +177,16 @@ final class FLACSO_Academic_API {
         }
         $parent_key = ['cohortes' => 'oferta_academica_id', 'ediciones' => 'seminario_id'][$entity] ?? '';
         $parent_id = absint($payload[$parent_key] ?? 0);
+        // Cambiar el posgrado de un seminario modifica al que lo pierde y al que lo recibe.
+        if ($entity === 'seminarios' && array_key_exists('oferta_academica_id', $payload)) {
+            $from = $id ? FLACSO_Oferta_Academica::offer_of_seminar($id) : 0;
+            $to = absint($payload['oferta_academica_id']);
+            foreach ($from === $to ? [] : array_filter([$from, $to]) as $offer_id) {
+                if (!current_user_can('edit_post', $offer_id)) {
+                    return false;
+                }
+            }
+        }
         return !$parent_id || FLACSO_Academic_Assistant::can_manage_academic_post($parent_id);
     }
 

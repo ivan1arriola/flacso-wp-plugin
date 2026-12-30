@@ -2,6 +2,8 @@
 
 ### Cambios
 - Panel propio en `/wp-flacso-admin/`, fuera de wp-admin, para Administrador, Editor y Gestión web (solo lo que tiene asignado): próximos comienzos, ofertas y seminarios, y alta y edición de cohortes y ediciones con su preinscripción. Lo nuevo nace en borrador y con la preinscripción cerrada. `admin.php?page=flacso-panel` no cambia.
+- Panel propio: el seminario y su edición se editan en la misma página, en dos bloques separados y con un solo guardado que envía solo lo que cambió. Los textos del formato anterior se muestran y se publican al guardar el seminario. La cabecera dice el rol de la persona y «Cerrar sesión».
+- Un seminario pertenece a un solo posgrado o es un seminario libre, y se elige en el panel. `oferta_academica_id` de `/seminarios` se lee y se escribe sobre la lista `seminarios` de cada oferta, que sigue siendo la única fuente; cambiarlo exige permiso sobre los posgrados afectados.
 - API académica: las cohortes incluyen `equipos` (el correo de cada integrante solo lo ve quien puede editar la cohorte). Crear una edición ya no exige `nombre`, y guardar una cohorte conserva la oferta en su título interno.
 - Consultas: WordPress espera hasta 15 segundos (antes 4) a que Mautic confirme el envío de un correo. Una demora de Amazon SES dejaba la consulta sin confirmar y sin acuse.
 - API: un cambio parcial ya no pierde datos. Las fichas académicas conservan título y estado de publicación; la portada conserva lo que no se envía; `/update-content` conserva los atributos de los bloques.

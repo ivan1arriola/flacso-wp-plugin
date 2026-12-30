@@ -147,6 +147,7 @@ final class FLACSO_Academic_Repository {
         }
         if ($entity === 'seminarios') {
             $data['correo_seminario'] = FLACSO_Seminario::get_notification_emails((int) $post->ID);
+            $data['oferta_academica_id'] = FLACSO_Oferta_Academica::offer_of_seminar((int) $post->ID);
         }
         if ($entity === 'cohortes') {
             $data['nombre'] = FLACSO_Cohorte::display_name(absint($data['numero']));
@@ -232,6 +233,10 @@ final class FLACSO_Academic_Repository {
         if ($entity === 'seminarios' && array_key_exists('correo_seminario', $payload)) {
             $payload['correo_seminario'] = FLACSO_Notification_Emails::sanitize($payload['correo_seminario']);
         }
+        if ($entity === 'seminarios' && array_key_exists('oferta_academica_id', $payload)) {
+            FLACSO_Oferta_Academica::assign_seminar((int) $post_id, absint($payload['oferta_academica_id']));
+            unset($payload['oferta_academica_id']); // La lista de seminarios de cada oferta es la única fuente.
+        }
         foreach ($definition['fields'] as $field) {
             if (array_key_exists($field, $payload)) {
                 $value = $payload[$field];
@@ -302,6 +307,10 @@ final class FLACSO_Academic_Repository {
         }
         if ($entity === 'ofertas' && array_key_exists('tipo', $payload) && !isset(FLACSO_Oferta_Academica::tipos()[(string) $payload['tipo']])) {
             return self::invalid_field('tipo', array_keys(FLACSO_Oferta_Academica::tipos()));
+        }
+
+        if ($entity === 'seminarios' && !empty($payload['oferta_academica_id']) && (!is_numeric($payload['oferta_academica_id']) || get_post_type((int) $payload['oferta_academica_id']) !== FLACSO_Oferta_Academica::POST_TYPE)) {
+            return self::invalid_field('oferta_academica_id');
         }
 
         $enums = [

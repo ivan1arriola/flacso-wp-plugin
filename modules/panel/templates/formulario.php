@@ -25,20 +25,13 @@ FLACSO_Panel_Page::breadcrumb($steps);
 <?php if ($is_new) : ?>
     <p class="nota"><?php esc_html_e('La preinscripción se abre después de guardar.', 'flacso-uruguay'); ?></p>
 <?php else :
-    $open = (bool) $record['preinscripcion']['abierta'];
-    $block = FLACSO_Panel_Data::registration_block($entity, $record);
-    $siblings = $parent ? array_filter(FLACSO_Panel_Data::children($entity, $parent['id']), static fn(array $item): bool => $item['id'] !== $record['id'] && $item['preinscripcion']['abierta']) : [];
-    $describe = static fn(array $item): string => $item['nombre'] . ' (' . (FLACSO_Panel_Data::start($item) ?: __('sin fecha', 'flacso-uruguay')) . ')';
-    ?>
-    <section class="preins<?php echo $open ? ' es-abierta' : ''; ?>" id="preinscripcion" aria-labelledby="preinscripcion-estado" data-nombre="<?php echo esc_attr($page['title']); ?>" data-hermanas="<?php echo esc_attr(implode(', ', array_map($describe, $siblings))); ?>"<?php echo $open ? ' data-abierta' : ''; ?>>
-        <div><h2 id="preinscripcion-estado"><?php echo $open ? esc_html__('Preinscripción abierta', 'flacso-uruguay') : esc_html__('Preinscripción cerrada', 'flacso-uruguay'); ?></h2><p><?php echo esc_html($block ?: ($open ? __('El portal recibe preinscripciones.', 'flacso-uruguay') : __('No recibe preinscripciones.', 'flacso-uruguay'))); ?></p></div>
-        <?php if ($parent && ($open || $block === '')) : ?><button type="button" class="boton" id="alternar"><?php echo $open ? esc_html__('Cerrar preinscripción', 'flacso-uruguay') : esc_html__('Abrir preinscripción', 'flacso-uruguay'); ?></button><?php endif; ?>
-    </section>
-<?php endif; ?>
+    $level = 2;
+    include __DIR__ . '/preinscripcion.php';
+endif; ?>
 <form id="formulario" novalidate>
-    <?php FLACSO_Panel_Forms::render($entity, $record); ?>
+    <div data-entidad="<?php echo esc_attr($entity); ?>"><?php FLACSO_Panel_Forms::render($entity, $record); ?></div>
     <div class="guardar"><p id="estado-guardado" role="status"><?php esc_html_e('Sin cambios', 'flacso-uruguay'); ?></p><a class="boton" href="<?php echo esc_url(FLACSO_Panel_Page::url($parent_path)); ?>"><?php echo $cohorts ? esc_html__('Volver a la oferta', 'flacso-uruguay') : esc_html__('Volver al seminario', 'flacso-uruguay'); ?></a><button class="boton boton--fuerte" id="guardar" disabled><?php echo $is_new ? ($cohorts ? esc_html__('Crear cohorte', 'flacso-uruguay') : esc_html__('Crear edición', 'flacso-uruguay')) : esc_html__('Guardar cambios', 'flacso-uruguay'); ?></button></div>
 </form>
 <?php FLACSO_Panel_Forms::render_people(); ?>
-<dialog id="dialogo" aria-labelledby="dialogo-titulo"><h2 id="dialogo-titulo"></h2><p id="dialogo-texto"></p><form method="dialog"><button class="boton" value=""><?php esc_html_e('Cancelar', 'flacso-uruguay'); ?></button><button class="boton boton--fuerte" value="si" id="dialogo-si"></button></form></dialog>
-<script type="application/json" id="panel-config"><?php echo FLACSO_Panel_Page::config($entity, $record); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con < > & escapados. ?></script>
+<?php include __DIR__ . '/dialogo.php'; ?>
+<script type="application/json" id="panel-config"><?php echo FLACSO_Panel_Page::config([$entity => $record]); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con < > & escapados. ?></script>
