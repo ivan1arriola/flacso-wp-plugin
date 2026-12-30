@@ -1,6 +1,6 @@
 # Panel propio en /wp-flacso-admin: etapa 1
 
-**Estado:** propuesto, pendiente de aprobación. No hay código todavía.
+**Estado:** diseño y boceto aprobados por la persona usuaria el 2026-12-30. El diseño visual y el prototipo se aprueban por separado.
 
 ## Intención
 
