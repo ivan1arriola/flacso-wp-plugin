@@ -1,7 +1,7 @@
 ## Unreleased
 
 ### Cambios
-- Nuevo tipo de contenido Libro (Contenido del sitio, «Libros»): autores de Equipo o con nombre libre, PDF o enlace externo, tapa, resumen y datos bibliográficos. Listado en `/libros/` y ficha en `/libros/<nombre>/`. Sin título, autores y PDF o enlace no se publica. `scripts/migrar-libros.php` copia las 9 entradas existentes como borradores; cada entrada redirige a su libro cuando este se publica.
+- Nuevo tipo de contenido Publicación (Contenido del sitio, «Publicaciones»): libros, artículos, informes y otras obras, con datos bibliográficos, personas e instituciones con su rol, vínculos con programas y ofertas, recursos digitales e índice. Catálogo con buscador y filtros en `/publicaciones/` y ficha en `/publicaciones/<nombre>/`. Sin título o sin una persona o institución no se publica. `scripts/migrar-publicaciones.php` carga diez obras como borradores; cada entrada de libro redirige a su ficha cuando esta se publica. Detalle en `docs/publicaciones.md`.
 - Panel propio en `/wp-flacso-admin/`, fuera de wp-admin, para Administrador, Editor y Gestión web (solo lo que tiene asignado): próximos comienzos, ofertas y seminarios, y alta y edición de cohortes y ediciones con su preinscripción. Lo nuevo nace en borrador y con la preinscripción cerrada. `admin.php?page=flacso-panel` no cambia.
 - API académica: las cohortes incluyen `equipos` (el correo de cada integrante solo lo ve quien puede editar la cohorte). Crear una edición ya no exige `nombre`, y guardar una cohorte conserva la oferta en su título interno.
 - Consultas: WordPress espera hasta 15 segundos (antes 4) a que Mautic confirme el envío de un correo. Una demora de Amazon SES dejaba la consulta sin confirmar y sin acuse.

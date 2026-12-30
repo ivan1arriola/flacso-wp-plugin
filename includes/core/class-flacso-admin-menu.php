@@ -18,7 +18,7 @@ class FLACSO_Admin_Menu {
 
     private const POST_TYPES = [
         'oferta-academica', 'plan-articulacion', 'seminario', 'docente', 'programa-academico',
-        'tabla-precio', 'convenio', 'evento', 'pregunta-frecuente', 'carta_info', 'libro',
+        'tabla-precio', 'convenio', 'evento', 'pregunta-frecuente', 'carta_info', 'publicacion',
     ];
 
     // shortcut: etiquetas sin i18n, pasar a __() si el sitio se traduce.
@@ -43,7 +43,7 @@ class FLACSO_Admin_Menu {
             'flacso-main-page' => 'Portada',
             'edit.php?post_type=evento' => 'Eventos',
             'visualizador_eventos' => 'Visualizador de eventos',
-            'edit.php?post_type=libro' => 'Libros',
+            'edit.php?post_type=publicacion' => 'Publicaciones',
             'edit.php?post_type=pregunta-frecuente' => 'Preguntas frecuentes',
             'flacso-autoridades' => 'Autoridades',
         ],

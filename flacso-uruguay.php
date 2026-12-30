@@ -176,7 +176,7 @@ class FLACSO_Uruguay_Plugin {
         $loader->load_module('seminarios'); // CPT Seminarios
         $loader->load_module('eventos');    // CPT Eventos
         $loader->load_module('convenios');  // CPT Convenios y migracion desde entradas
-        $loader->load_module('libros');     // CPT Libros y redirección desde sus entradas
+        $loader->load_module('publicaciones'); // CPT Publicaciones y redirección desde las entradas de libros
         $loader->load_module('oferta-academica'); // Oferta Academica
         $loader->load_module('formularios'); // Formularios
         $loader->load_module('mailing'); // Suscripciones al mailing
