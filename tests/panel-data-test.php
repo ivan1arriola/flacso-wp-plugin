@@ -68,6 +68,17 @@ panel_assert($block('cohortes', 14) === 'No aparece en el portal porque ya está
 $GLOBALS['posts'][11]->post_status = 'draft';
 panel_assert($block('cohortes', 14) !== '', 'la cancelada publicada también cuenta como más nueva');
 
+// Gestión web: solo lo que tiene asignado. La API ya rechaza el resto.
+$GLOBALS['posts'][11]->post_status = 'publish';
+$GLOBALS['meta'][20]['fecha_inicio'] = '2027-02-10';
+$GLOBALS['denied'] = [2, 12, 4, 20, 21, 22];
+panel_assert($ids(FLACSO_Panel_Data::parents('ofertas')) === [1] && FLACSO_Panel_Data::names('ofertas') === [1 => 'Maestría de prueba'], 'lista y selector: solo la oferta asignada');
+panel_assert(FLACSO_Panel_Data::parents('seminarios') === [] && FLACSO_Panel_Data::children('ediciones', 4) === [], 'sin seminarios asignados');
+$home = FLACSO_Panel_Data::home();
+panel_assert($ids($home['proximos']) === [14, 11] && $home['abiertas'] === ['ofertas' => 1, 'seminarios' => 0] && !array_intersect([12, 20], $ids($home['incompletos'])), 'inicio: solo lo asignado');
+panel_assert(FLACSO_Panel_Data::record('cohortes', 12) === null && FLACSO_Panel_Data::record('ofertas', 2) === null && FLACSO_Panel_Data::record('cohortes', 11) !== null, 'no abre por dirección lo que no puede editar');
+$GLOBALS['denied'] = [];
+
 // Más de 200 registros: el repositorio pagina.
 for ($i = 1000; $i < 1250; $i++) {
     add_test_post($i, 'cohorte', 'X', $cohort(2, $i - 999, '2020-01-01', ['estado' => 'finalizada']));

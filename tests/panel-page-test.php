@@ -37,4 +37,10 @@ panel_assert(!str_contains($html['/wp-flacso-admin/ediciones/20/0'], 'id="altern
 panel_assert(!str_contains($html['/wp-flacso-admin/cohortes/11/0'], 'id="alternar"'), 'sin oferta: no ofrece abrir');
 panel_assert(!str_contains($html['/wp-flacso-admin/cohortes/nueva/1'], 'id="alternar"'), 'alta: la preinscripción se abre después');
 
+$GLOBALS['denied'] = [1, 4];
+ob_start();
+FLACSO_Panel_Page::render(FLACSO_Panel_Page::page(['view' => 'ofertas', 'id' => 0]));
+panel_assert(str_contains((string) ob_get_clean(), 'No tenés ofertas asignadas'), 'sin asignaciones dice qué hacer, no que la búsqueda falló');
+panel_assert(FLACSO_Panel_Page::page(['view' => 'cohorte', 'id' => 0], 1)['template'] === 'no-encontrado', 'no crea en una oferta ajena');
+
 echo "OK panel page: rutas, documentos y configuración\n";

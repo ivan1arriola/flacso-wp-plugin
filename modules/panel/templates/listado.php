@@ -7,6 +7,11 @@ if (!defined('ABSPATH')) {
 /** @var array<string,mixed> $page */
 $offers = $page['section'] === 'ofertas';
 ?>
+<?php if (!$page['items']) : ?>
+    <div class="cabeza"><h1><?php echo esc_html($page['title']); ?></h1></div>
+    <div class="vacio"><h2><?php echo $offers ? esc_html__('No tenés ofertas asignadas', 'flacso-uruguay') : esc_html__('No tenés seminarios asignados', 'flacso-uruguay'); ?></h2><p><?php esc_html_e('Pedí la asignación a quien administra el sitio.', 'flacso-uruguay'); ?></p></div>
+    <?php return; ?>
+<?php endif; ?>
 <div class="cabeza"><div><h1><?php echo esc_html($page['title']); ?></h1><p id="cuenta" role="status"><?php echo count($page['items']); ?> <?php esc_html_e('en total', 'flacso-uruguay'); ?></p></div></div>
 <div class="filtros">
     <div class="campo"><label for="buscar"><?php esc_html_e('Buscar por nombre', 'flacso-uruguay'); ?></label><input id="buscar" type="search" autocomplete="off"></div>
@@ -27,4 +32,4 @@ $offers = $page['section'] === 'ofertas';
         <?php endforeach; ?>
     </tbody>
 </table>
-<div class="vacio" id="nada"<?php echo $page['items'] ? ' hidden' : ''; ?>><h2><?php esc_html_e('No hay resultados', 'flacso-uruguay'); ?></h2><p><?php esc_html_e('Ningún nombre coincide con lo que buscás.', 'flacso-uruguay'); ?></p><button type="button" class="boton" id="limpiar"><?php esc_html_e('Ver todo', 'flacso-uruguay'); ?></button></div>
+<div class="vacio" id="nada" hidden><h2><?php esc_html_e('No hay resultados', 'flacso-uruguay'); ?></h2><p><?php esc_html_e('Ningún nombre coincide con lo que buscás.', 'flacso-uruguay'); ?></p><button type="button" class="boton" id="limpiar"><?php esc_html_e('Ver todo', 'flacso-uruguay'); ?></button></div>

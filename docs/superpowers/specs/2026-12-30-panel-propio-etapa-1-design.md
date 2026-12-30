@@ -31,6 +31,7 @@ Fuera de esta etapa: formularios de ofertas, seminarios, programas y tablas de p
 ## Acceso
 
 - Entran quienes tienen el rol `administrator` o `editor`. Ambos ven lo mismo en esta etapa.
+- También entra `gestion_web`, por decisión de la persona usuaria posterior a la instalación (2026-12-30). Ve y edita solo las ofertas y seminarios que tiene asignados, con sus cohortes y ediciones.
 - Los demás usuarios con sesión reciben un 403 con un enlace al sitio.
 - Sin sesión se va al login y se vuelve a la página pedida.
 - `gestion_web` y `administracion_contenido` **no se borran ni se modifican**: puede haber personas que los usen y seguirían trabajando en `wp-admin`. No se comprobó cuántas hay.
