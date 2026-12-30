@@ -31,7 +31,7 @@ FLACSO_Panel_Page::breadcrumb($steps);
     $describe = static fn(array $item): string => $item['nombre'] . ' (' . (FLACSO_Panel_Data::start($item) ?: __('sin fecha', 'flacso-uruguay')) . ')';
     ?>
     <section class="preins<?php echo $open ? ' es-abierta' : ''; ?>" id="preinscripcion" aria-labelledby="preinscripcion-estado" data-nombre="<?php echo esc_attr($page['title']); ?>" data-hermanas="<?php echo esc_attr(implode(', ', array_map($describe, $siblings))); ?>"<?php echo $open ? ' data-abierta' : ''; ?>>
-        <div><h2 id="preinscripcion-estado"><?php echo $open ? esc_html__('Preinscripción abierta', 'flacso-uruguay') : esc_html__('Preinscripción cerrada', 'flacso-uruguay'); ?></h2><p role="status"><?php echo $open ? esc_html__('El portal recibe preinscripciones.', 'flacso-uruguay') : esc_html($block ?: __('No recibe preinscripciones.', 'flacso-uruguay')); ?></p></div>
+        <div><h2 id="preinscripcion-estado"><?php echo $open ? esc_html__('Preinscripción abierta', 'flacso-uruguay') : esc_html__('Preinscripción cerrada', 'flacso-uruguay'); ?></h2><p><?php echo esc_html($block ?: ($open ? __('El portal recibe preinscripciones.', 'flacso-uruguay') : __('No recibe preinscripciones.', 'flacso-uruguay'))); ?></p></div>
         <?php if ($parent && ($open || $block === '')) : ?><button type="button" class="boton" id="alternar"><?php echo $open ? esc_html__('Cerrar preinscripción', 'flacso-uruguay') : esc_html__('Abrir preinscripción', 'flacso-uruguay'); ?></button><?php endif; ?>
     </section>
 <?php endif; ?>

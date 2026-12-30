@@ -12,6 +12,7 @@ $GLOBALS['user'] = new WP_User();
 $GLOBALS['log'] = [];
 function add_action(...$args): void { $GLOBALS['hooks'][] = $args; }
 function wp_unslash($value) { return $value; }
+function esc_url(string $url): string { return $url; }
 function esc_url_raw(string $url): string { return $url; }
 function esc_html__(string $text, string $domain = ''): string { return $text; }
 function home_url(string $path = ''): string { return 'https://flacso.test' . $path; }

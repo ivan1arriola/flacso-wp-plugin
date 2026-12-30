@@ -61,7 +61,12 @@ $GLOBALS['meta'][20]['fecha_inicio'] = '';
 panel_assert($block('ediciones', 20) === 'No se puede abrir sin fecha de inicio.', 'ni una edición sin fecha');
 
 $GLOBALS['posts'][11]->post_status = 'draft';
-panel_assert($block('cohortes', 11) === 'Para abrirla, primero publicá y guardá.', 'ni un borrador: cerraría a la que está publicada');
+panel_assert($block('cohortes', 11) === 'No aparece en el portal hasta que la publiques y guardes.', 'ni un borrador: cerraría a la que está publicada');
+panel_assert(FLACSO_Panel_Data::home()['abiertas']['ofertas'] === 0 && !FLACSO_Panel_Data::parents('ofertas')[1]['abierta'], 'un borrador abierto no cuenta como preinscripción abierta');
+$GLOBALS['posts'][11]->post_status = 'publish';
+panel_assert($block('cohortes', 14) === 'No aparece en el portal porque ya está publicada Cohorte IX, que es más nueva.', 'ni una cohorte anterior: el portal solo ofrece la última publicada');
+$GLOBALS['posts'][11]->post_status = 'draft';
+panel_assert($block('cohortes', 14) !== '', 'la cancelada publicada también cuenta como más nueva');
 
 // Más de 200 registros: el repositorio pagina.
 for ($i = 1000; $i < 1250; $i++) {

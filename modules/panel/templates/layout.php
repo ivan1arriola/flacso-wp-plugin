@@ -15,8 +15,10 @@ $sections = ['inicio' => [__('Inicio', 'flacso-uruguay'), ''], 'ofertas' => [__(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?php echo esc_html($page['title'] . ' · ' . __('Panel de FLACSO Uruguay', 'flacso-uruguay')); ?></title>
+<?php // phpcs:disable WordPress.WP.EnqueuedResources -- Documento propio, sin wp_head(): encolar no imprimiría nada. ?>
 <link rel="stylesheet" href="<?php echo esc_url($asset('panel.css')); ?>">
 <script src="<?php echo esc_url($asset('panel.js')); ?>" defer></script>
+<?php // phpcs:enable WordPress.WP.EnqueuedResources ?>
 </head>
 <body>
 <a class="saltar" href="#contenido"><?php esc_html_e('Ir al contenido', 'flacso-uruguay'); ?></a>

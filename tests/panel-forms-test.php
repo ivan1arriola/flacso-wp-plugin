@@ -57,10 +57,22 @@ panel_assert(substr_count($edition, 'data-k="coordina" checked') === 1, 'marca a
 $blank = $html('cohortes', FLACSO_Panel_Forms::blank('cohortes', 1));
 panel_assert(str_contains($blank, "<option value=\"draft\" selected='selected'>") && str_contains($blank, "<option value=\"1\" selected='selected'>Maestría de prueba"), 'un alta nace en borrador y con su oferta');
 
+$orphan = $html('cohortes', ['oferta_academica_id' => 999] + FLACSO_Panel_Data::record('cohortes', 10));
+panel_assert(str_contains($orphan, "<option value=\"999\" selected='selected'>No disponible (999)"), 'una oferta borrada no se muestra como si fuera otra');
+panel_assert(!str_contains($cohort, 'id="fecha_fin"') && str_contains($html('cohortes', ['fecha_fin' => '2020-01-01'] + FLACSO_Panel_Data::record('cohortes', 10)), 'id="fecha_fin"'), 'una fecha de fin vieja se muestra: si no, impediría guardar');
+panel_assert(str_contains($edition, 'cierra 10 días') && str_contains($html('ediciones', (static function (): array { $GLOBALS['meta'][20]['dias_cierre_post_inicio'] = '3'; return FLACSO_Panel_Data::record('ediciones', 20); })()), 'cierra 3 días'), 'el plazo propio de la edición');
+$GLOBALS['meta'][10]['equipos'] = [['rol' => 'Tutoría', 'docentes' => [80]]];
+$old = FLACSO_Panel_Data::record('cohortes', 10)['equipos'];
+panel_assert($old[0]['nombre'] === 'Tutoría' && $old[0]['docentes'][0]['id'] === 80, 'lee equipos guardados con el formato anterior');
+
 // Guardar desde la API conserva el título interno que ordena el listado de WordPress.
 $saved = FLACSO_Academic_Repository::save('cohortes', ['modalidad' => 'virtual'], 10);
 panel_assert(!is_wp_error($saved) && get_the_title(10) === 'Maestría de prueba — Cohorte IX', 'el título interno conserva la oferta: ' . get_the_title(10));
 $created = FLACSO_Academic_Repository::save('cohortes', ['numero' => '10', 'oferta_academica_id' => '1', 'tabla_precio_id' => '0', 'instancias_presenciales' => false, 'estado_publicacion' => 'draft']);
 panel_assert(!is_wp_error($created) && $created['estado_publicacion'] === 'draft', 'crea con los valores que envía el formulario');
+
+$new = FLACSO_Academic_Repository::save('ediciones', ['seminario_id' => '4', 'fecha_inicio' => '2028-02-10', 'preinscripcion_habilitada' => false]);
+panel_assert(!is_wp_error($new), 'crea la edición: ' . ($new->message ?? ''));
+panel_assert($new['preinscripcion']['abierta'] === false, 'una edición nueva nace cerrada');
 
 echo "OK panel forms: paridad con la API, personas, tablas y altas\n";

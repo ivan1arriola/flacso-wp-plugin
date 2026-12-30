@@ -5,7 +5,7 @@ const { changedFields, newFields, validate, mapError } = require('../modules/pan
 // Solo se envía lo que cambió; vaciar también es cambiar.
 assert.deepEqual(changedFields({ a: '1', b: 'x', c: [1, 2] }, { a: '1', b: '', c: [2, 1] }), { b: '', c: [2, 1] });
 assert.deepEqual(changedFields({ a: [{ id: 1 }] }, { a: [{ id: 1 }] }), {});
-assert.deepEqual(newFields({ a: '', b: [], c: false, d: '0', e: 'x' }), { c: false, d: '0', e: 'x' });
+assert.deepEqual(newFields({ a: '', b: [], c: false, d: '0', e: 'x' }), { c: false, d: '0', e: 'x', preinscripcion_habilitada: false });
 
 const errors = (entity, values) => Object.keys(validate(entity, values).errors);
 assert.deepEqual(errors('cohortes', { numero: '1' }), []);

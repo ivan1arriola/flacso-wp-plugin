@@ -156,12 +156,14 @@ $root = dirname(__DIR__, 2);
 require_once $root . '/modules/oferta-academica/includes/class-notification-emails.php';
 require_once $root . '/modules/oferta-academica/includes/class-oferta-academica.php';
 require_once $root . '/modules/oferta-academica/includes/class-cohorte.php';
+require_once $root . '/modules/oferta-academica/includes/class-academic-team-editor.php';
 require_once $root . '/modules/oferta-academica/includes/class-cpt-programa-academico.php';
 require_once $root . '/modules/seminarios/includes/class-seminario.php';
 require_once $root . '/modules/seminarios/includes/class-edicion.php';
 require_once $root . '/modules/oferta-academica/includes/class-academic-repositories.php';
 require_once $root . '/modules/panel/init.php';
 FLACSO_Cohorte::register();
+FLACSO_Academic_Team_Editor::register_meta();
 FLACSO_Edicion::register();
 
 function panel_assert(bool $ok, string $message): void {

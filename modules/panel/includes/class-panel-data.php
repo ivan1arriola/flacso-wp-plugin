@@ -15,7 +15,13 @@ final class FLACSO_Panel_Data {
         $page = 1;
         do {
             $result = FLACSO_Academic_Repository::list_paged($entity, ['per_page' => 200, 'page' => $page, 'parent_id' => $parent_id]);
-            $items = array_merge($items, $result['items']);
+            foreach ($result['items'] as $item) {
+                // El portal solo recibe preinscripciones de lo publicado.
+                if ($item['estado_publicacion'] !== 'publish') {
+                    $item['preinscripcion']['abierta'] = false;
+                }
+                $items[] = $item;
+            }
         } while ($page++ < $result['pages']);
         return $items;
     }
@@ -48,7 +54,11 @@ final class FLACSO_Panel_Data {
 
     /** @return array<int,string> Nombre por id, en orden alfabético. */
     public static function names(string $entity): array {
-        $names = array_column(self::all($entity), 'nombre', 'id');
+        $names = array_column(get_posts([
+            'post_type' => FLACSO_Academic_Repository::definition($entity)['post_type'],
+            'post_status' => FLACSO_Academic_Repository::POST_STATUSES,
+            'posts_per_page' => -1,
+        ]), 'post_title', 'ID');
         uasort($names, [self::class, 'compare_names']);
         return $names;
     }
@@ -100,7 +110,7 @@ final class FLACSO_Panel_Data {
         ]));
     }
 
-    /** Por qué no se puede abrir la preinscripción, o '' si se puede. */
+    /** Por qué abrir la preinscripción no serviría, o '' si sirve. */
     public static function registration_block(string $entity, array $item): string {
         $states = ['finalizada' => __('finalizada', 'flacso-uruguay'), 'cancelada' => __('cancelada', 'flacso-uruguay')];
         $blocked = $entity === 'cohortes' ? ['finalizada', 'cancelada'] : ['cancelada'];
@@ -110,7 +120,15 @@ final class FLACSO_Panel_Data {
         }
         // Abrir cierra a las hermanas: un borrador dejaría a la oferta sin ninguna abierta en el sitio.
         if ($item['estado_publicacion'] !== 'publish') {
-            return __('Para abrirla, primero publicá y guardá.', 'flacso-uruguay');
+            return __('No aparece en el portal hasta que la publiques y guardes.', 'flacso-uruguay');
+        }
+        if ($entity === 'cohortes') {
+            foreach (self::children($entity, (int) $item['oferta_academica_id']) as $sibling) {
+                if ($sibling['estado_publicacion'] === 'publish' && (int) $sibling['numero'] > (int) $item['numero']) {
+                    /* translators: %s: nombre de la cohorte. */
+                    return sprintf(__('No aparece en el portal porque ya está publicada %s, que es más nueva.', 'flacso-uruguay'), $sibling['nombre']);
+                }
+            }
         }
         if ($entity === 'ediciones') {
             $until = FLACSO_Edicion::registration_availability($item['id'])['until'];

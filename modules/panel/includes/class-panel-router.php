@@ -68,7 +68,7 @@ final class FLACSO_Panel_Router {
             wp_die(
                 esc_html__('Este panel es para los usuarios con rol Administrador o Editor.', 'flacso-uruguay'),
                 esc_html__('Sin acceso al panel', 'flacso-uruguay'),
-                ['response' => 403, 'link_url' => home_url('/'), 'link_text' => esc_html__('Ir al sitio de FLACSO Uruguay', 'flacso-uruguay')]
+                ['response' => 403, 'link_url' => esc_url(home_url('/')), 'link_text' => esc_html__('Ir al sitio de FLACSO Uruguay', 'flacso-uruguay')]
             );
         }
         status_header($route['view'] === '' ? 404 : 200);

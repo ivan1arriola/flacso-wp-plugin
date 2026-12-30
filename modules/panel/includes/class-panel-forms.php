@@ -13,7 +13,7 @@ final class FLACSO_Panel_Forms {
     ];
 
     /** @return array<string,array{ayuda:string,campos:array<string,array<string,mixed>>}> Secciones con sus campos. */
-    public static function sections(string $entity): array {
+    public static function sections(string $entity, array $record = []): array {
         $states = ['' => __('Sin completar', 'flacso-uruguay'), 'planificada' => __('Planificada', 'flacso-uruguay'), 'en_curso' => __('En curso', 'flacso-uruguay'), 'finalizada' => __('Finalizada', 'flacso-uruguay'), 'cancelada' => __('Cancelada', 'flacso-uruguay')];
         $modality = ['label' => __('Modalidad', 'flacso-uruguay'), 'type' => 'select', 'options' => ['' => __('Sin completar', 'flacso-uruguay')] + FLACSO_Cohorte::modality_options()];
         $status = [
@@ -22,13 +22,15 @@ final class FLACSO_Panel_Forms {
             'help' => __('En borrador no se muestra en el sitio.', 'flacso-uruguay'),
         ];
         if ($entity === 'cohortes') {
+            // La API compara esta fecha con la de inicio: si hay una vieja guardada, tiene que poder corregirse.
+            $end = empty($record['fecha_fin']) ? [] : ['fecha_fin' => ['label' => __('Fecha de fin', 'flacso-uruguay'), 'type' => 'date', 'help' => __('No se muestra en el sitio. Podés vaciarla.', 'flacso-uruguay')]];
             return [
                 __('Comienzo', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'numero' => ['label' => __('Número de cohorte', 'flacso-uruguay'), 'type' => 'number', 'attrs' => ['min' => 1, 'max' => 999, 'required' => true], 'help' => __('Se muestra en números romanos.', 'flacso-uruguay')],
                     'fecha_inicio' => ['label' => __('Fecha de inicio', 'flacso-uruguay'), 'type' => 'date', 'help' => __('Puede quedar vacía si solo se conoce el año.', 'flacso-uruguay')],
                     'precision_fecha_inicio' => ['label' => __('Mostrar en el sitio', 'flacso-uruguay'), 'type' => 'select', 'options' => ['' => __('Sin completar', 'flacso-uruguay'), 'dia' => __('Día exacto', 'flacso-uruguay'), 'mes' => __('Mes y año', 'flacso-uruguay'), 'anio' => __('Solo año', 'flacso-uruguay')]],
                     'anio_inicio' => ['label' => __('Año de inicio', 'flacso-uruguay'), 'type' => 'number', 'attrs' => ['min' => 2000, 'max' => 2100], 'help' => __('Si queda vacío, sale de la fecha.', 'flacso-uruguay')],
-                ]],
+                ] + $end],
                 __('Estado y precios', 'flacso-uruguay') => ['ayuda' => '', 'campos' => [
                     'oferta_academica_id' => ['label' => __('Oferta a la que pertenece', 'flacso-uruguay'), 'type' => 'parent', 'full' => true],
                     'estado' => ['label' => __('Estado', 'flacso-uruguay'), 'type' => 'select', 'options' => $states],
@@ -73,7 +75,7 @@ final class FLACSO_Panel_Forms {
                 'fecha_cierre_inscripcion' => ['label' => __('Inscripciones hasta', 'flacso-uruguay'), 'type' => 'date', 'help' => sprintf(
                     /* translators: %d: días después del inicio. */
                     __('Se cierra sola al terminar ese día. Si queda vacía, cierra %d días después del inicio.', 'flacso-uruguay'),
-                    FLACSO_Edicion::get_days_after_start_limit()
+                    FLACSO_Edicion::get_days_after_start_limit((int) ($record['id'] ?? 0))
                 )],
                 'fecha_descuento_anticipado' => ['label' => __('Descuento por inscripción anticipada hasta', 'flacso-uruguay'), 'type' => 'date', 'help' => __('Solo informa la fecha; no cambia los precios.', 'flacso-uruguay')],
                 'requisitos_ingreso' => ['label' => __('Cupos y requisitos de ingreso', 'flacso-uruguay'), 'type' => 'textarea', 'full' => true],
@@ -94,14 +96,14 @@ final class FLACSO_Panel_Forms {
 
     /** @param array<string,mixed> $record Vacío de `id` en un alta. */
     public static function render(string $entity, array $record): void {
-        foreach (self::sections($entity) as $title => $section) {
+        foreach (self::sections($entity, $record) as $title => $section) {
             echo '<section class="seccion"><header><h2>' . esc_html($title) . '</h2>';
             if ($section['ayuda'] !== '') {
                 echo '<p>' . esc_html($section['ayuda']) . '</p>';
             }
             echo '</header><div class="campos">';
             foreach ($section['campos'] as $name => $field) {
-                self::render_field($entity, $name, $field, $record);
+                self::render_field($entity, $name, $field + ['heading' => $title], $record);
             }
             echo '</div></section>';
         }
@@ -125,7 +127,7 @@ final class FLACSO_Panel_Forms {
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $common se escapa al armarlo.
             echo '<label class="opcion"><input type="checkbox" ' . $common . checked(rest_sanitize_boolean($value), true, false) . '> ' . esc_html($field['label']) . '</label>';
         } elseif ($list) {
-            echo '<h3 class="rotulo' . (isset(self::sections($entity)[$field['label']]) ? ' oculto' : '') . '" id="' . esc_attr($name) . '" tabindex="-1">' . esc_html($field['label']) . '</h3>';
+            echo '<h3 class="rotulo' . ($field['heading'] === $field['label'] ? ' oculto' : '') . '" id="' . esc_attr($name) . '" tabindex="-1">' . esc_html($field['label']) . '</h3>';
         } else {
             echo '<label for="' . esc_attr($name) . '">' . esc_html($field['label']) . (empty($field['attrs']['required']) ? '' : ' ' . esc_html__('(obligatorio)', 'flacso-uruguay')) . '</label>';
         }
@@ -147,7 +149,12 @@ final class FLACSO_Panel_Forms {
                 echo "<select {$common}>" . self::options($options, (string) $value) . '</select>';
                 break;
             case 'parent':
-                echo "<select {$common}>" . self::options(($value ? [] : ['' => __('Sin asignar', 'flacso-uruguay')]) + FLACSO_Panel_Data::names(FLACSO_Panel_Data::PARENTS[$entity]), (string) $value) . '</select>';
+                $names = FLACSO_Panel_Data::names(FLACSO_Panel_Data::PARENTS[$entity]);
+                if (!isset($names[$value])) {
+                    /* translators: %d: número de registro. */
+                    $names = [$value => $value ? sprintf(__('No disponible (%d)', 'flacso-uruguay'), $value) : __('Sin asignar', 'flacso-uruguay')] + $names;
+                }
+                echo "<select {$common}>" . self::options($names, (string) $value) . '</select>';
                 break;
             case 'price':
                 echo "<select {$common}><option value=\"0\">" . esc_html__('Sin tabla', 'flacso-uruguay') . '</option>';

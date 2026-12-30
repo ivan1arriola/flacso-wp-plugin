@@ -10,9 +10,9 @@
         return Object.fromEntries(Object.entries(after).filter(([key, value]) => !same(before[key], value)));
     }
 
-    /** Un alta no envía los campos que quedaron vacíos. */
+    /** Un alta no envía los campos vacíos y nace cerrada: sin ese dato, una edición queda abierta por fecha. */
     function newFields(values) {
-        return Object.fromEntries(Object.entries(values).filter(([, value]) => !isEmpty(value)));
+        return { ...Object.fromEntries(Object.entries(values).filter(([, value]) => !isEmpty(value))), preinscripcion_habilitada: false };
     }
 
     /** Reglas que la API no aplica o que aplicaría descartando datos sin avisar. */
@@ -266,6 +266,15 @@
         refreshState();
     }
 
+    /** Muestra lo guardado. No termina: la página se está yendo y el botón no debe reactivarse. */
+    function reload(message, url) {
+        root.removeEventListener('beforeunload', warnBeforeLeaving);
+        sessionStorage.setItem(savedKey, message);
+        if (url) root.location.assign(url);
+        else root.location.reload();
+        return new Promise(() => {});
+    }
+
     form.addEventListener('submit', event => {
         event.preventDefault();
         if (busy) return;
@@ -287,11 +296,7 @@
                 body: JSON.stringify(payload),
             });
             if (!result.ok) throw mapError(result.status, result.body);
-            root.removeEventListener('beforeunload', warnBeforeLeaving);
-            sessionStorage.setItem(savedKey, '1');
-            if (config.id) root.location.reload();
-            else root.location.assign(`${config.panel}${result.body.id}/`);
-            await new Promise(() => {}); // La página se está yendo: no reactivar el botón.
+            await reload('Cambios guardados', config.id ? '' : `${config.panel}${result.body.id}/`);
         });
     });
 
@@ -329,14 +334,11 @@
     const toggle = byId('alternar');
     if (toggle) {
         const dialog = byId('dialogo');
-        const paint = () => {
-            const open = registration.hasAttribute('data-abierta');
-            registration.classList.toggle('es-abierta', open);
-            byId('preinscripcion-estado').textContent = open ? 'Preinscripción abierta' : 'Preinscripción cerrada';
-            registration.querySelector('p').textContent = open ? 'El portal recibe preinscripciones.' : 'No recibe preinscripciones.';
-            toggle.textContent = open ? 'Cerrar preinscripción' : 'Abrir preinscripción';
-        };
         toggle.addEventListener('click', () => {
+            if (isDirty()) {
+                showNotice('Primero guardá los cambios', 'La preinscripción se abre o se cierra con los datos guardados.');
+                return;
+            }
             const open = registration.hasAttribute('data-abierta');
             const siblings = registration.dataset.hermanas;
             byId('dialogo-titulo').textContent = `¿${open ? 'Cerrar' : 'Abrir'} la preinscripción de ${registration.dataset.nombre}?`;
@@ -357,9 +359,7 @@
                     body: new URLSearchParams({ action: `flacso_${open ? 'cerrar' : 'abrir'}_preinscripcion_${kind}`, [`${kind}_id`]: config.id, _wpnonce: current.preinscripcionNonce }),
                 });
                 if (!result.ok || !result.body.success) throw { type: 'general', message: (result.body && result.body.data && result.body.data.message) || 'No se cambió la preinscripción. Probá de nuevo.' };
-                registration.toggleAttribute('data-abierta', !open);
-                registration.dataset.hermanas = '';
-                paint();
+                await reload(open ? 'Preinscripción cerrada' : 'Preinscripción abierta');
             });
         });
     }
@@ -377,9 +377,10 @@
         }
     });
     refreshState();
-    if (sessionStorage.getItem(savedKey)) {
+    const saved = sessionStorage.getItem(savedKey);
+    if (saved) {
         sessionStorage.removeItem(savedKey);
-        state.textContent = 'Cambios guardados';
+        state.textContent = saved;
         state.className = 'bien';
     }
 }(typeof window === 'undefined' ? globalThis : window));

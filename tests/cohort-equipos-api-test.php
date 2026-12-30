@@ -50,6 +50,7 @@ function wp_update_post($data, $wp_error = false) {
 $root = dirname(__DIR__);
 require_once $root . '/modules/oferta-academica/includes/class-oferta-academica.php';
 require_once $root . '/modules/oferta-academica/includes/class-cohorte.php';
+require_once $root . '/modules/oferta-academica/includes/class-academic-team-editor.php';
 require_once $root . '/modules/oferta-academica/includes/class-cpt-programa-academico.php';
 require_once $root . '/modules/seminarios/includes/class-seminario.php';
 require_once $root . '/modules/seminarios/includes/class-edicion.php';
@@ -64,6 +65,7 @@ foreach ([1 => 'oferta-academica', 5 => 'cohorte'] as $id => $type) {
 }
 $GLOBALS['meta'][5] = ['oferta_academica_id' => 1, 'numero' => 7, 'estado' => 'planificada'];
 FLACSO_Cohorte::register();
+FLACSO_Academic_Team_Editor::register_meta();
 
 $team = ['nombre' => '<b>Docentes</b>', 'descripcion' => '<p>Equipo</p>', 'importancia' => '1', 'docentes' => [
     ['id' => '3', 'rol' => 'Docencia', 'correo' => 'a@b.uy'],
