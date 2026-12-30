@@ -6,13 +6,21 @@ if (!defined('ABSPATH')) {
 
 /** @var array<string,mixed> $page */
 $offers = $page['section'] === 'ofertas';
+$create = !$offers && FLACSO_Panel_Page::can_create_seminar() ? '<a class="boton boton--fuerte" href="' . esc_url(FLACSO_Panel_Page::url('seminarios/nuevo/')) . '">' . esc_html__('Nuevo seminario', 'flacso-uruguay') . '</a>' : '';
+$trash = $offers ? [] : array_filter([
+    __('Papelera de seminarios', 'flacso-uruguay') => FLACSO_Panel_WP_Admin::trash_url('seminario'),
+    __('Papelera de ediciones', 'flacso-uruguay') => FLACSO_Panel_WP_Admin::trash_url('edicion'),
+]);
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $create se escapa al armarlo.
 ?>
 <?php if (!$page['items']) : ?>
-    <div class="cabeza"><h1><?php echo esc_html($page['title']); ?></h1></div>
+    <div class="cabeza"><h1><?php echo esc_html($page['title']); ?></h1><?php echo $create; ?></div>
     <div class="vacio"><h2><?php echo $offers ? esc_html__('No tenés ofertas asignadas', 'flacso-uruguay') : esc_html__('No tenés seminarios asignados', 'flacso-uruguay'); ?></h2><p><?php esc_html_e('Pedí la asignación a quien administra el sitio.', 'flacso-uruguay'); ?></p></div>
     <?php return; ?>
 <?php endif; ?>
-<div class="cabeza"><div><h1><?php echo esc_html($page['title']); ?></h1><p id="cuenta" role="status"><?php echo count($page['items']); ?> <?php esc_html_e('en total', 'flacso-uruguay'); ?></p></div></div>
+<div class="cabeza"><div><h1><?php echo esc_html($page['title']); ?></h1><p id="cuenta" role="status"><?php echo count($page['items']); ?> <?php esc_html_e('en total', 'flacso-uruguay'); ?></p>
+    <?php if ($trash) : ?><p class="enlaces"><?php foreach ($trash as $label => $url) : ?><a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a><?php endforeach; ?></p><?php endif; ?>
+</div><?php echo $create; ?></div>
 <div class="filtros">
     <div class="campo"><label for="buscar"><?php esc_html_e('Buscar por nombre', 'flacso-uruguay'); ?></label><input id="buscar" type="search" autocomplete="off"></div>
     <label class="opcion"><input type="checkbox" id="solo-abiertas"> <?php esc_html_e('Solo con preinscripción abierta', 'flacso-uruguay'); ?></label>

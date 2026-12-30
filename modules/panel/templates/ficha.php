@@ -15,6 +15,7 @@ FLACSO_Panel_Page::breadcrumb([[__('Ofertas', 'flacso-uruguay'), 'ofertas/'], [$
     <div><h1><?php echo esc_html($page['title']); ?></h1><p class="enlaces">
         <?php if ($record['estado_publicacion'] === 'publish') : ?><a href="<?php echo esc_url((string) get_permalink($record['id'])); ?>"><?php esc_html_e('Ver en el sitio', 'flacso-uruguay'); ?></a><?php endif; ?>
         <a href="<?php echo esc_url((string) get_edit_post_link($record['id'], 'raw')); ?>"><?php echo esc_html__('Editar la oferta en WordPress', 'flacso-uruguay'); ?></a>
+        <?php if (FLACSO_Panel_WP_Admin::trash_url('cohorte') !== '') : ?><a href="<?php echo esc_url(FLACSO_Panel_WP_Admin::trash_url('cohorte')); ?>"><?php esc_html_e('Papelera de cohortes', 'flacso-uruguay'); ?></a><?php endif; ?>
     </p></div>
     <?php if ($page['children']) : ?><a class="boton boton--fuerte" href="<?php echo esc_url($new); ?>"><?php echo esc_html($new_label); ?></a><?php endif; ?>
 </div>

@@ -21,7 +21,7 @@ class WP_User {
 }
 class FLACSO_Academic_Assistant {
     public static function post_type_capabilities(string $entity): array { return []; }
-    public static function is_assistant(): bool { return false; }
+    public static function is_assistant(): bool { return in_array('gestion_web', $GLOBALS['roles'] ?? [], true); }
 }
 class FLACSO_Preinscription_Ajax_Handlers {
     public static function offer_url(int $id): string { return "https://preinscripciones.flacso.edu.uy/oferta/{$id}/"; }
@@ -108,8 +108,9 @@ function add_filter(...$args): void {}
 function is_admin(): bool { return false; }
 function is_wp_error($value): bool { return $value instanceof WP_Error; }
 /** `$GLOBALS['denied']`: registros que la persona no puede editar. */
-function current_user_can($cap, $id = 0): bool { return !in_array($id, $GLOBALS['denied'] ?? [], true); }
-function wp_get_current_user(): WP_User { return new WP_User(1, ['editor']); }
+function current_user_can($cap, $id = 0): bool { return !in_array($id, $GLOBALS['denied'] ?? [], true) && !(str_starts_with($cap, 'delete_') && ($GLOBALS['roles'] ?? []) === ['gestion_web']); }
+function wp_get_current_user(): WP_User { return new WP_User(1, $GLOBALS['roles'] ?? ['editor']); }
+function get_post_type_object($type) { return (object) ['cap' => (object) ['delete_posts' => 'delete_posts']]; }
 function absint($value): int { return abs((int) $value); }
 function wp_slash($value) { return $value; }
 function rest_sanitize_boolean($value): bool { return is_string($value) ? !in_array(strtolower($value), ['', 'false', '0'], true) : (bool) $value; }

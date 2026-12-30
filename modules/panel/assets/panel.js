@@ -85,6 +85,15 @@
     }
 
     const byId = id => document.getElementById(id);
+    const savedKey = 'flacso-panel-guardado';
+    if (!byId('formulario') && sessionStorage.getItem(savedKey)) {
+        const message = document.createElement('p');
+        message.className = 'nota';
+        message.setAttribute('role', 'status');
+        message.textContent = sessionStorage.getItem(savedKey);
+        sessionStorage.removeItem(savedKey);
+        byId('contenido').prepend(message);
+    }
 
     /* Listados */
     const list = byId('listado');
@@ -121,7 +130,6 @@
     const state = byId('estado-guardado');
     const saveButton = byId('guardar');
     const personIds = new Map([...byId('personas').options].map(option => [option.value, Number(option.dataset.id)]));
-    const savedKey = 'flacso-panel-guardado';
     let busy = false;
     /** Seminario y edición comparten página: cada bloque tiene sus campos, su registro y lo último que se guardó. */
     const blocks = config.bloques.map(block => ({ ...block, box: form.querySelector(`[data-entidad="${block.entidad}"]`) }));
@@ -286,14 +294,15 @@
         busy = true;
         saveButton.disabled = true;
         const toggle = byId('alternar');
-        if (toggle) toggle.disabled = true;
+        const actions = [toggle, ...form.querySelectorAll('[data-papelera]')].filter(Boolean);
+        actions.forEach(button => { button.disabled = true; });
         state.textContent = message;
         try {
             await action();
         } catch (failure) {
             showFailure(failure);
         }
-        if (toggle) toggle.disabled = false;
+        actions.forEach(button => { button.disabled = false; });
         busy = false;
         refreshState();
     }
@@ -358,9 +367,9 @@
 
     /* Color y programa heredados del posgrado */
     form.addEventListener('change', event => {
-        if (event.target.dataset.field !== 'oferta_academica_id' || !event.target.closest('.bloque')) return;
+        const block = event.target.closest('[data-entidad="seminarios"]');
+        if (event.target.dataset.field !== 'oferta_academica_id' || !block) return;
         const option = event.target.selectedOptions[0];
-        const block = event.target.closest('.bloque');
         const inherits = block.querySelector('[data-herencia]');
         block.style.setProperty('--oferta', option.dataset.color || 'var(--azul)');
         inherits.hidden = option.value === '0';
@@ -401,6 +410,23 @@
         library.open();
     }
 
+    /* Calendario: la API guarda la dirección del PDF. */
+    let documents;
+    function choosePdf(control) {
+        if (!root.wp || !root.wp.media) {
+            showNotice('No se pudo abrir la biblioteca de medios', 'Guardá tus cambios, recargá la página y probá de nuevo.');
+            return;
+        }
+        if (!documents) {
+            documents = root.wp.media({ title: 'Calendario académico', library: { type: 'application/pdf' }, multiple: false, button: { text: 'Usar este PDF' } });
+            documents.on('select', () => {
+                control.value = documents.state().get('selection').first().toJSON().url;
+                refreshState();
+            });
+        }
+        documents.open();
+    }
+
     /* Filas repetibles */
     form.addEventListener('click', event => {
         const button = event.target.closest('button');
@@ -414,6 +440,11 @@
             target.lastElementChild.querySelector('input, textarea').focus();
         } else if ('elegirImagen' in button.dataset) {
             chooseImage();
+        } else if (button.dataset.elegirPdf) {
+            choosePdf(byId(button.dataset.elegirPdf));
+        } else if (button.dataset.papelera) {
+            moveToTrash(blocks.find(block => block.entidad === button.dataset.papelera));
+            return;
         } else if ('quitarImagen' in button.dataset) {
             setImage('0', '');
             form.querySelector('[data-elegir-imagen]').focus();
@@ -436,11 +467,46 @@
         refreshState();
     });
 
+    /* Confirmaciones */
+    const dialog = byId('dialogo');
+    let confirmed = null;
+    function confirmAction(title, text, label, action) {
+        byId('dialogo-titulo').textContent = title;
+        byId('dialogo-texto').textContent = text;
+        byId('dialogo-si').textContent = label;
+        confirmed = action;
+        dialog.returnValue = '';
+        dialog.showModal();
+    }
+    dialog.addEventListener('close', () => { if (dialog.returnValue === 'si') confirmed(); });
+
+    /* Papelera */
+    const TRASH = {
+        seminarios: ['el seminario', 'Seminario enviado a la papelera', () => 'seminarios/'],
+        ediciones: ['la edición', 'Edición enviada a la papelera', entered => `seminarios/${entered.seminario_id}/`],
+        cohortes: ['la cohorte', 'Cohorte enviada a la papelera', entered => (entered.oferta_academica_id === '0' ? 'ofertas/' : `ofertas/${entered.oferta_academica_id}/`)],
+    };
+    function moveToTrash(block) {
+        const [name, done, next] = TRASH[block.entidad];
+        if (dirtyBlocks().length) {
+            showNotice('Tenés cambios sin guardar', `Guardalos, o recargá la página para descartarlos, antes de mandar ${name} a la papelera.`);
+            return;
+        }
+        confirmAction(`¿Mandar ${name} a la papelera?`, 'Deja de verse en el sitio y de recibir preinscripciones. Se puede restaurar desde la papelera durante 30 días.', 'Mandar a la papelera', () => {
+            clearErrors();
+            exclusive('Enviando a la papelera…', async () => {
+                const current = await freshConfig();
+                const result = await request(`${block.rest}/${block.id}`, { method: 'DELETE', headers: { 'X-WP-Nonce': current.restNonce } });
+                if (!result.ok) throw mapError(result.status, result.body, block.entidad);
+                await reload(done, config.panel + next(block.initial));
+            });
+        });
+    }
+
     /* Preinscripción */
     const registration = byId('preinscripcion');
     const toggle = byId('alternar');
     if (toggle) {
-        const dialog = byId('dialogo');
         toggle.addEventListener('click', () => {
             if (dirtyBlocks().length) {
                 showNotice('Primero guardá los cambios', 'La preinscripción se abre o se cierra con los datos guardados.');
@@ -448,14 +514,9 @@
             }
             const open = registration.hasAttribute('data-abierta');
             const siblings = registration.dataset.hermanas;
-            byId('dialogo-titulo').textContent = `¿${open ? 'Cerrar' : 'Abrir'} la preinscripción de ${registration.dataset.nombre}?`;
-            byId('dialogo-texto').textContent = (open ? 'El portal deja de recibir preinscripciones.' : 'El portal empieza a recibir preinscripciones.') + (siblings ? ` También se cierra: ${siblings}.` : '');
-            byId('dialogo-si').textContent = open ? 'Cerrar preinscripción' : 'Abrir preinscripción';
-            dialog.returnValue = '';
-            dialog.showModal();
+            confirmAction(`¿${open ? 'Cerrar' : 'Abrir'} la preinscripción de ${registration.dataset.nombre}?`, (open ? 'El portal deja de recibir preinscripciones.' : 'El portal empieza a recibir preinscripciones.') + (siblings ? ` También se cierra: ${siblings}.` : ''), open ? 'Cerrar preinscripción' : 'Abrir preinscripción', switchRegistration);
         });
-        dialog.addEventListener('close', () => {
-            if (dialog.returnValue !== 'si') return;
+        const switchRegistration = () => {
             clearErrors();
             const open = registration.hasAttribute('data-abierta');
             const block = blocks[blocks.length - 1];
@@ -469,7 +530,7 @@
                 if (!result.ok || !result.body.success) throw { type: 'general', message: (result.body && result.body.data && result.body.data.message) || 'No se cambió la preinscripción. Probá de nuevo.' };
                 await reload(open ? 'Preinscripción cerrada' : 'Preinscripción abierta');
             });
-        });
+        };
     }
 
     function warnBeforeLeaving(event) { if (dirtyBlocks().length) event.preventDefault(); }

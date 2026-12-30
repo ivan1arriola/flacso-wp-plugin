@@ -54,6 +54,9 @@ final class FLACSO_Panel_Page {
                 $record = FLACSO_Panel_Data::record('ofertas', $route['id']);
                 return $record ? ['template' => 'ficha', 'title' => $record['nombre'], 'section' => 'ofertas', 'record' => $record, 'children' => FLACSO_Panel_Data::children('cohortes', $route['id'])] : $missing;
             case 'seminario':
+                if (!$route['id']) {
+                    return self::can_create_seminar() ? ['template' => 'formulario', 'title' => __('Nuevo seminario', 'flacso-uruguay'), 'section' => 'seminarios', 'entity' => 'seminarios', 'record' => ['estado_publicacion' => 'draft'], 'parent' => null] : $missing;
+                }
                 $record = FLACSO_Panel_Data::seminar($route['id']);
                 $editions = $record ? FLACSO_Panel_Data::children('ediciones', $route['id']) : [];
                 $selected = $edition === 'nueva' ? FLACSO_Panel_Forms::blank('ediciones', $route['id']) : ($edition === '' ? $editions[0] ?? null : array_column($editions, null, 'id')[$edition] ?? null);
@@ -85,6 +88,11 @@ final class FLACSO_Panel_Page {
         $dir = dirname(__DIR__);
         $asset = static fn(string $file): string => FLACSO_URUGUAY_URL . 'modules/panel/assets/' . $file . '?ver=' . filemtime($dir . '/assets/' . $file);
         include $dir . '/templates/layout.php';
+    }
+
+    /** Gestión web solo edita lo que tiene asignado: un seminario nuevo le quedaría fuera de alcance. */
+    public static function can_create_seminar(): bool {
+        return !FLACSO_Academic_Assistant::is_assistant();
     }
 
     /** La edición se edita en la página de su seminario; 0 es una nueva. */

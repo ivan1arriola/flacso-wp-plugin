@@ -38,7 +38,9 @@ FLACSO_Panel_Page::breadcrumb([[__('Seminarios', 'flacso-uruguay'), 'seminarios/
                 echo esc_html(sprintf(__('Estos datos vienen del formato anterior y hoy no se ven en el sitio: %s. Revisalos: se publican la próxima vez que guardes el seminario.', 'flacso-uruguay'), implode(', ', $labels)));
             ?></p>
         <?php endif; ?>
-        <?php FLACSO_Panel_Forms::render('seminarios', $seminar, 3); ?>
+        <?php FLACSO_Panel_Forms::render('seminarios', $seminar, 3);
+        [$entity, $record, $editions] = ['seminarios', $seminar, count($page['editions'])];
+        include __DIR__ . '/papelera.php'; ?>
     </section>
     <section class="bloque" data-entidad="ediciones" aria-labelledby="bloque-edicion">
         <header><h2 id="bloque-edicion"><?php esc_html_e('Edición', 'flacso-uruguay'); ?></h2>
@@ -61,6 +63,10 @@ FLACSO_Panel_Page::breadcrumb([[__('Seminarios', 'flacso-uruguay'), 'seminarios/
                 include __DIR__ . '/preinscripcion.php';
             endif;
             FLACSO_Panel_Forms::render('ediciones', $edition, 3);
+            if (!$is_new) {
+                [$entity, $record, $editions] = ['ediciones', $edition, 0];
+                include __DIR__ . '/papelera.php';
+            }
         endif; ?>
     </section>
     <div class="guardar"><p id="estado-guardado" role="status"><?php esc_html_e('Sin cambios', 'flacso-uruguay'); ?></p><a class="boton" href="<?php echo esc_url(FLACSO_Panel_Page::url('seminarios/')); ?>"><?php esc_html_e('Volver a seminarios', 'flacso-uruguay'); ?></a><button class="boton boton--fuerte" id="guardar" disabled><?php esc_html_e('Guardar cambios', 'flacso-uruguay'); ?></button></div>
