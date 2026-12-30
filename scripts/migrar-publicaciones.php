@@ -67,7 +67,7 @@ function flacso_publicaciones_resumen(string $html, string $titulo): string {
         // Un salto antes de minúscula corta una oración: viene de copiar el texto de un PDF.
         $dentro = (string) preg_replace('/\s*<br>\s*(?=\p{Ll})/u', ' ', $dentro);
         // «Nombre y Nombre (Comp)» o «Nombre Compiladora», solos o al comienzo de un párrafo.
-        $dentro = (string) preg_replace('/^[^<.]{1,120}(\(comps?\.?\)|\scompilador[ae]s?)\s*(<br>\s*)*(?=$|\p{Lu})/iu', '', trim($dentro));
+        $dentro = (string) preg_replace('/^[^<.]{1,120}(\(comps?\.?\)|\scompilador[ae]s?)\s*(<br>\s*)*(?=$|(?-i:\p{Lu}))/iu', '', trim($dentro));
         $dentro = (string) preg_replace('/^(\s*<br>\s*)+|(\s*<br>\s*)+$/', '', $dentro);
         $dentro = (string) preg_replace('/\s*<br>\s*/', '<br>', $dentro);
         $texto = trim(html_entity_decode(strip_tags($dentro), ENT_QUOTES));

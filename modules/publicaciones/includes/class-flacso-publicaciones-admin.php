@@ -196,9 +196,10 @@ final class FLACSO_Publicaciones_Admin {
         }
         // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- FLACSO_Publicaciones_Campos sanea cada valor.
         $enviado = (array) wp_unslash($_POST['publicacion'] ?? []);
-        $completas = array_intersect((array) ($_POST['publicacion_inicio'] ?? []), (array) ($_POST['publicacion_fin'] ?? []));
+        $inicio = (array) wp_unslash($_POST['publicacion_inicio'] ?? []);
+        $completas = array_intersect($inicio, (array) wp_unslash($_POST['publicacion_fin'] ?? []));
         // phpcs:enable
-        if (count($completas) < count((array) ($_POST['publicacion_inicio'] ?? []))) {
+        if (count($completas) < count($inicio)) {
             self::avisar(__('Una sección tiene demasiados datos para enviarla de una vez y no se guardó. Avisale al equipo técnico.', 'flacso-uruguay'));
         }
         $prefijo = FLACSO_Publicaciones_Campos::PREFIJO;
