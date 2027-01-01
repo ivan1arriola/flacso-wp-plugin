@@ -186,6 +186,10 @@
             params.content_ids = [offerCode];
         }
         trackGA4("begin_checkout", params);
+        // Alias de continuidad de la serie anterior al 10/12/2026 (ver meta-tracking.js y el mapa de eventos).
+        if (config.legacyClickAlias) {
+            trackGA4("preinscripcion_click", Object.assign({ alias_of: "begin_checkout" }, params));
+        }
     }
 
     function trackFormStart(form) {
